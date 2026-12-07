@@ -1,7 +1,7 @@
 /* =========================================================
    ECO LÓGICA García — kit visual
 
-   Las piezas de interfaz que comparten la portada, el panel interno y
+   Las piezas de interfaz que comparten la portada, nosotros.html y
    las páginas legales: fondos con aurora, tarjetas con borde que brilla
    siguiendo al cursor, botones magnéticos, navegación con foco móvil,
    rejillas tipo bento y superficies de vidrio.
@@ -199,7 +199,7 @@ body.dark-mode .aurora-capa { opacity: 0.72; }
    1b. La marca en grande, que se encoge al bajar
 
    --marca-p va de 0 (arriba del todo) a 1 (ya pasaste la transición), y
-   la escribe onScroll() en script.js. Todo lo de aquí se interpola con
+   la escribe onScroll() en js/components/navigation.js. Todo lo de aquí se interpola con
    esa sola variable: sin JS de animación, sin GSAP, y por tanto igual de
    fluido en un teléfono que en un monitor.
 
@@ -274,7 +274,7 @@ body.marca-activa:not(.marca-fuera) .site-header .logo {
   transition: opacity 0.35s ease;
 }
 
-/* OJO: --marca-p se declara SOLO en :root (lo escribe script.js). Llegó a
+/* OJO: --marca-p se declara SOLO en :root (lo escribe navigation.js). Llegó a
    estar también en .hero, y eso la sombreaba para todo lo de dentro: la
    marca grande se quedaba fija en 0 y no se encogía nunca. */
 
@@ -621,13 +621,6 @@ body.marca-activa:not(.marca-fuera) .site-header .logo:focus-visible {
 /* El pie de página hereda los enlaces con subrayado desplegable. */
 .footer-col a { position: relative; display: inline-block; }
 
-/* Panel interno: la pantalla de acceso ancla su propia aurora y recorta
-   las manchas que se salen. */
-.login-screen {
-  position: relative;
-  overflow: hidden;
-}
-
 /* Páginas legales: el encabezado ancla la suya. El contenido ya viene
    con su z-index desde legal.css, así que solo hace falta el anclaje. */
 .legal-header { position: relative; }
@@ -812,7 +805,7 @@ body.marca-activa:not(.marca-fuera) .site-header .logo:focus-visible {
      centrados dentro, conservando el accent-color de marca (por eso NO
      se usa appearance:none ni se redefine el tirador a mano). */
   /* El elemento mide 44 px para que el dedo lo agarre, pero la pista se
-     sigue viendo de 8 px: styles.css la dibuja con
+     sigue viendo de 8 px: css/sections.css la dibuja con
      ::-webkit-slider-runnable-track, que se centra sola dentro del alto.
      El fondo del propio elemento se quita para que no se vea una banda
      gruesa detrás. El tirador también crece, que es lo que se arrastra. */

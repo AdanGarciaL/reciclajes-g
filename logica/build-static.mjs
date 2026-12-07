@@ -72,11 +72,12 @@ const assetFiles = fs.existsSync(distAssetsDir)
   ? fs.readdirSync(distAssetsDir).map((f) => `./assets/${f}`)
   : [];
 
-const swContent = `const CACHE_NAME = 'ecologica-garcia-ic-v23';
+const swContent = `const CACHE_NAME = 'ecologica-garcia-ic-v25';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo-ecologica.png',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',

@@ -1,7 +1,161 @@
 {
-  "version": 1,
-  "updatedAt": "2026-11-07T00:00:00.000Z",
-  "updatedBy": "Eco Lógica García",
-  "deleted": {},
-  "chips": []
+    "version":  1,
+    "updatedAt":  "2026-12-05T20:32:10.037Z",
+    "updatedBy":  "iPhone (App)",
+    "reason":  "Auto-sincronización desde celular",
+    "deleted":  {
+                    "KMDP6001DA-B425":  "2026-11-12T23:44:19.978Z",
+                    "JZ777PRO":  "2026-11-12T23:44:19.978Z"
+                },
+    "pendingSuggestions":  {
+
+                           },
+    "resolvedSuggestions":  {
+
+                            },
+    "chips":  [
+                  {
+                      "code":  "JZ109",
+                      "partNumber":  "JZ109",
+                      "storage":  "64GB",
+                      "ram":  "4GB",
+                      "manufacturer":  "Micron",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-27T21:27:47.787Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "H9TQ25",
+                      "partNumber":  "H9TQ25",
+                      "storage":  "32GB",
+                      "ram":  "12GB",
+                      "manufacturer":  "SK Hynix",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-22T16:22:43.341Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "NCLDXC1MC512M32",
+                      "partNumber":  "NCLDXC1MC512M32",
+                      "storage":  "16GB",
+                      "ram":  "2GB",
+                      "manufacturer":  "Foresee",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-13T03:42:15.057Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMDL",
+                      "partNumber":  "KMDL",
+                      "storage":  "128GB",
+                      "ram":  "4GB",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-08T17:38:18.439Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMQD",
+                      "partNumber":  "KMQD",
+                      "storage":  "32GB",
+                      "ram":  "3GB",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-08T17:28:19.637Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMFE60012M",
+                      "partNumber":  "KMFE60012M",
+                      "storage":  "16GB",
+                      "ram":  "1GB LPDDR3",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "Samsung J2, Moto G3 8GB, LG K4, ZTE Blade A460",
+                      "updatedAt":  "2026-11-08T17:09:59.394Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMFE100012M",
+                      "partNumber":  "KMFE100012M",
+                      "storage":  "16GB",
+                      "ram":  "1GB",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-08T16:57:32.607Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMFE",
+                      "partNumber":  "KMFE",
+                      "storage":  "16GB",
+                      "ram":  "1GB",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-07T16:09:26.382Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMGP",
+                      "partNumber":  "KMGP",
+                      "storage":  "64GB",
+                      "ram":  "3GB",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-07T15:31:11.434Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMRX",
+                      "partNumber":  "KMRX",
+                      "storage":  "32GB",
+                      "ram":  "4GB",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-07T15:30:43.224Z",
+                      "source":  "Base Eco Lógica García"
+                  },
+                  {
+                      "code":  "KMDV",
+                      "partNumber":  "KMDV",
+                      "storage":  "128GB",
+                      "ram":  "4GB",
+                      "manufacturer":  "Samsung",
+                      "type":  "eMCP",
+                      "tech":  "eMCP",
+                      "package":  null,
+                      "notes":  "",
+                      "updatedAt":  "2026-11-05T17:59:26.215Z",
+                      "source":  "Base Eco Lógica García"
+                  }
+              ]
 }

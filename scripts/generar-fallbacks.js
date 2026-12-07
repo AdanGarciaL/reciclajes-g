@@ -9,9 +9,7 @@
    Uso (desde la raíz del repositorio):
      node scripts/generar-fallbacks.js
 
-   Cuándo correrlo: después de cambiar cualquier data/*.json a mano, o
-   periódicamente después de guardar cambios desde el panel (el panel
-   escribe data/*.json pero no este respaldo).
+   Cuándo correrlo: después de cambiar cualquier data/*.json a mano.
    ========================================================= */
 "use strict";
 const fs = require("fs");
@@ -53,6 +51,9 @@ ${lista(precios.celularTypes)}
   ],
   otherMaterials: [
 ${lista(precios.otherMaterials)}
+  ],
+  gbRates: [
+${lista(precios.gbRates || [])}
   ]
 };
 

@@ -1,5 +1,5 @@
 :root {
-  /* Mismas tipografías que el resto del sitio (styles.css/admin.css): las
+  /* Mismas tipografías que el resto del sitio (css/base.css): las
      páginas legales deben leerse como parte de la misma marca, no como un
      sitio aparte. */
   --font-display: "Archivo", "Segoe UI", sans-serif;
@@ -14,7 +14,7 @@
   --legal-line: rgba(32, 74, 44, 0.14);
   --legal-primary: #1b7f3a;
   /* Antes un teal (#13907f) ajeno a la paleta oficial; ahora el verde
-     señal de marca (--brand-signal en styles.css), para el degradado de
+     señal de marca (--brand-signal en css/base.css), para el degradado de
      botones y encabezados. */
   --legal-primary-2: #3FD86A;
   --legal-shadow: 0 20px 48px rgba(16, 36, 22, 0.12);

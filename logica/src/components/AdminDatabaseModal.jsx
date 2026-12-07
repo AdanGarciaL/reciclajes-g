@@ -47,6 +47,10 @@ import {
   pullCloudDatabase,
   pushChangesToCloudDatabase,
   syncCloudDatabaseBidirectional,
+  submitSuggestionsToCloud,
+  approvePendingSuggestionGlobal,
+  rejectPendingSuggestionGlobal,
+  deleteChipGlobal,
 } from '../services/icEngine';
 
 const CAPACITIES = ['4GB', '8GB', '16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB'];
@@ -90,8 +94,12 @@ export default function AdminDatabaseModal({
 }) {
   const [activeTab, setActiveTab] = useState('add');
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [contributorName, setContributorName] = useState(() => {
+    try { return localStorage.getItem('eco_contributor_name_v1') || ''; } catch { return ''; }
+  });
 
   // Sub-modo en la pestaña Agregar: 'single' (1 o varios códigos iguales) | 'multi' (tabla de varios chips distintos)
   const [entryMode, setEntryMode] = useState('single');
@@ -144,14 +152,15 @@ export default function AdminDatabaseModal({
       setErrorMsg('');
       setPinError('');
       setReviewData(null);
+      setShowAdminLogin(false);
 
-      // Sincronizar bidireccionalmente con la Base Global al abrir (sube cambios pendientes del iPhone y descarga los nuevos)
-      syncCloudDatabaseBidirectional({ promotePending: true })
+      // Sincronizar bidireccionalmente con la Base Global sin auto-aprobar sugerencias
+      syncCloudDatabaseBidirectional({ promotePending: false })
         .then((res) => {
           refreshLists();
           if (res?.pushed) {
             setStatusMsg(
-              `✓ Tus ${res.totalCount} chip(s) actualizados en este equipo se subieron automáticamente a la Base Global.`
+              `✓ Base sincronizada (${res.totalCount} chips activos).`
             );
           }
         })
@@ -166,6 +175,8 @@ export default function AdminDatabaseModal({
         setEntryMode('single');
         setActiveTab('add');
         setCode(normalizeCode(initialCode));
+      } else if (isAdminUnlocked && getPendingSuggestions().length > 0) {
+        setActiveTab('pending');
       }
     }
   }, [isOpen, initialCode, initialEditChip]);
@@ -220,7 +231,7 @@ export default function AdminDatabaseModal({
     setIsSyncingCloud(true);
     try {
       const res = await syncCloudDatabaseBidirectional({
-        promotePending: true,
+        promotePending: false,
         forcePushAllLocal: true,
         reasonNote,
       });
@@ -370,12 +381,25 @@ export default function AdminDatabaseModal({
     e.preventDefault();
     if (verifyAdminPin(pinInput)) {
       setIsAdminUnlocked(true);
+      setShowAdminLogin(false);
       setPinError('');
       setPinInput('');
-      setStatusMsg('Acceso verificado. Puedes agregar o editar chips con el paso de revisión.');
+      refreshLists();
+      const pendingNow = getPendingSuggestions();
+      if (pendingNow.length > 0 && !editingOriginalCode) {
+        setActiveTab('pending');
+        setStatusMsg(`Admin NIP verificado. Tienes ${pendingNow.length} sugerencia(s) por revisar en el buzón.`);
+      } else {
+        setStatusMsg('Admin NIP verificado. Puedes editar, aprobar o eliminar para todos.');
+      }
     } else {
-      setPinError('Código PIN incorrecto. Se requiere autorización para continuar.');
+      setPinError('Código NIP incorrecto.');
     }
+  }
+
+  function handleContributorChange(val) {
+    setContributorName(val);
+    try { localStorage.setItem('eco_contributor_name_v1', val); } catch {}
   }
 
   // PASO 1: Validar formulario y abrir PASO DE REVISIÓN (Individual / Edición)
@@ -494,9 +518,13 @@ export default function AdminDatabaseModal({
     });
   }
 
-  // PASO 2A: Confirmar revisión y APROBAR DIRECTO en Base Oficial
+  // PASO 2A: Confirmar revisión y APROBAR DIRECTO en Base Oficial (solo Admin NIP)
   function handleConfirmAndApplyOfficial() {
     if (!reviewData) return;
+    if (!isAdminUnlocked) {
+      handleSendToPendingReview();
+      return;
+    }
 
     let localMessage = '';
     let reasonNote = '';
@@ -541,34 +569,35 @@ export default function AdminDatabaseModal({
     }
   }
 
-  // PASO 2B: Guardar en Buzón de Revisión (Pendiente para verificación posterior)
-  function handleSendToPendingReview() {
+  // PASO 2B: Enviar sugerencia al Buzón Global del Admin (modo colaborador)
+  async function handleSendToPendingReview() {
     if (!reviewData) return;
 
-    if (reviewData.type === 'edit') {
-      addPendingSuggestion({
-        ...reviewData.payload,
-        isEdit: true,
-        originalCode: reviewData.originalCode,
-        originalData: reviewData.originalData,
-      });
-      setStatusMsg(`Edición de ${reviewData.payload.code} guardada en Buzón de Revisión pendiente.`);
-      setEditingOriginalCode(null);
-      setEditingPendingId(null);
-      setOriginalChipData(null);
-      setCode('');
-      setNotes('');
-    } else if (reviewData.type === 'single' || reviewData.type === 'multi') {
-      const count = addMultiplePendingSuggestions(reviewData.chips);
-      setStatusMsg(`${count} chip(s) guardados en el Buzón de Revisión pendiente.`);
-      setCode('');
-      setNotes('');
-    } else if (reviewData.type === 'import') {
-      const count = addMultiplePendingSuggestions(reviewData.chips);
-      setStatusMsg(`${count} chip(s) de la lista enviados al Buzón de Revisión.`);
-      setBulkText('');
+    const toSubmit = reviewData.type === 'edit'
+      ? [{
+          ...reviewData.payload,
+          isEdit: true,
+          originalCode: reviewData.originalCode,
+          originalData: reviewData.originalData,
+        }]
+      : (reviewData.chips || []);
+
+    setIsSyncingCloud(true);
+    const res = await submitSuggestionsToCloud(toSubmit, contributorName || 'Colaborador');
+    setIsSyncingCloud(false);
+
+    if (res.synced) {
+      setStatusMsg(`✓ ${res.count} sugerencia(s) enviadas al buzón del Administrador. Cuando las apruebe con su NIP se actualizarán para todos.`);
+    } else {
+      setStatusMsg(`✓ ${res.count} sugerencia(s) guardadas en tu buzón local (se enviarán al Admin al recuperar señal).`);
     }
 
+    setEditingOriginalCode(null);
+    setEditingPendingId(null);
+    setOriginalChipData(null);
+    setCode('');
+    setNotes('');
+    if (reviewData.type === 'import') setBulkText('');
     setReviewData(null);
     refreshLists();
   }
@@ -593,39 +622,47 @@ export default function AdminDatabaseModal({
     });
   }
 
-  function handleApproveSuggestion(sug) {
-    if (sug.isEdit && sug.originalCode) {
-      addOrUpdateCustomChip(
-        {
-          code: sug.code,
-          storage: sug.storage,
-          ram: sug.ram || null,
-          manufacturer: sug.manufacturer,
-          type: sug.type,
-          notes: sug.notes,
-        },
-        sug.originalCode
-      );
-    } else {
-      addOrUpdateCustomChip({
-        code: sug.code,
-        storage: sug.storage,
-        ram: sug.ram || null,
-        manufacturer: sug.manufacturer,
-        type: sug.type,
-        notes: sug.notes,
-      });
-    }
-    removePendingSuggestion(sug.id);
+  async function handleApproveSuggestion(sug) {
+    if (!isAdminUnlocked) return;
+    setIsSyncingCloud(true);
+    const res = await approvePendingSuggestionGlobal(sug);
+    setIsSyncingCloud(false);
     refreshLists();
-    autoSyncAfterLocalChange(
-      `aprobar ${sug.code} (${sug.storage})`,
-      `Revisión concluida: Código ${sug.code} aprobado.`
+    setStatusMsg(
+      res.synced
+        ? `✓ Sugerencia ${sug.code} (${sug.storage}) aprobada y sincronizada en todos los equipos.`
+        : `✓ Sugerencia ${sug.code} aprobada localmente (se subirá al recuperar señal).`
+    );
+  }
+
+  async function handleRejectSuggestion(sug) {
+    if (!isAdminUnlocked) return;
+    setIsSyncingCloud(true);
+    const res = await rejectPendingSuggestionGlobal(sug.id, sug.code);
+    setIsSyncingCloud(false);
+    refreshLists();
+    setStatusMsg(
+      res.synced
+        ? `Sugerencia ${sug.code} rechazada y eliminada del buzón global.`
+        : `Sugerencia ${sug.code} rechazada.`
+    );
+  }
+
+  async function handleDeleteCatalogChip(itemCode) {
+    if (!isAdminUnlocked) return;
+    setIsSyncingCloud(true);
+    const res = await deleteChipGlobal(itemCode);
+    setIsSyncingCloud(false);
+    refreshLists();
+    setStatusMsg(
+      res.synced
+        ? `✓ Chip ${itemCode} eliminado de la base global para todos los usuarios.`
+        : `Chip ${itemCode} eliminado localmente.`
     );
   }
 
   function handleApproveAllSuggestions() {
-    if (pendingList.length === 0) return;
+    if (!isAdminUnlocked || pendingList.length === 0) return;
     const totalApproved = pendingList.length;
     for (const sug of pendingList) {
       if (sug.isEdit && sug.originalCode) {
@@ -816,8 +853,8 @@ export default function AdminDatabaseModal({
               </h3>
               <p className="text-xs text-emerald-300/75 truncate">
                 {isAdminUnlocked
-                  ? 'PIN Verificado — Edición y altas protegidas con revisión obligatoria'
-                  : 'Acceso Protegido — Se requiere PIN para editar o agregar información'}
+                  ? 'Modo Administrador (NIP) — Aprobar sugerencias, editar y eliminar para todos'
+                  : 'Modo Colaborador — Sugiere chips nuevos o ediciones para revisión del Admin'}
               </p>
             </div>
           </div>
@@ -831,80 +868,90 @@ export default function AdminDatabaseModal({
           </button>
         </div>
 
-        {/* =========================================================================
-            CASO 1: BLOQUEO POR PIN (OBLIGATORIO PARA CUALQUIER ALTA O EDICIÓN)
-           ========================================================================= */}
-        {!isAdminUnlocked ? (
-          <div className="p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-4 my-auto">
-            <div className="w-16 h-16 rounded-3xl bg-amber-500/15 border-2 border-amber-400/40 flex items-center justify-center text-amber-300 shadow-xl">
-              <Lock className="w-8 h-8" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-lg sm:text-xl font-black text-white">
-                Se Requiere PIN de Autorización
-              </h4>
-              <p className="text-xs sm:text-sm text-emerald-200/80 max-w-md mx-auto">
-                {editingOriginalCode
-                  ? `Para editar el chip "${editingOriginalCode}", debes ingresar primero el PIN de Administrador.`
-                  : 'Para agregar nuevos chips o modificar información del catálogo, ingresa el código PIN de autorización.'}
-              </p>
-            </div>
-
-            <form onSubmit={handleUnlockPin} className="w-full max-w-xs space-y-3 pt-2">
-              <input
-                type="password"
-                inputMode="numeric"
-                autoFocus
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value)}
-                placeholder="Código PIN"
-                aria-label="Código PIN de Administrador"
-                className="w-full px-4 py-3 rounded-2xl bg-[#031209] border-2 border-emerald-500/40 text-center font-mono font-black text-xl text-white tracking-widest focus:outline-none focus:border-emerald-400 placeholder:text-gray-500 placeholder:font-sans placeholder:text-sm"
-              />
-              {pinError && (
-                <div className="p-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs text-rose-300 font-bold">
-                  {pinError}
-                </div>
-              )}
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="flex-1 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs shadow-lg transition"
-                >
-                  Desbloquear
-                </button>
-              </div>
-            </form>
-          </div>
-        ) : (
-          /* =========================================================================
-             CASO 2: SESIÓN DESBLOQUEADA CON PIN
-             ========================================================================= */
-          <>
-            {/* Barra de Sesión Admin Verificada */}
-            <div className="px-4 sm:px-5 py-2 bg-emerald-500/15 border-b border-emerald-500/30 flex items-center justify-between gap-2">
+        {/* Barra superior de Rol: Colaborador vs Admin con NIP */}
+        <div
+          className={`px-4 sm:px-5 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 ${
+            isAdminUnlocked
+              ? 'bg-emerald-500/15 border-emerald-500/30'
+              : 'bg-amber-500/10 border-amber-400/25'
+          }`}
+        >
+          {isAdminUnlocked ? (
+            <>
               <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5 min-w-0 truncate">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">PIN Verificado — Revisión obligatoria activa</span>
+                <span className="truncate">Admin NIP Verificado — Cambios sincronizados para todos</span>
               </span>
               <button
                 type="button"
                 onClick={() => {
                   setIsAdminUnlocked(false);
                   setReviewData(null);
+                  if (activeTab === 'pending' || activeTab === 'cloud' || activeTab === 'pin' || activeTab === 'import') {
+                    setActiveTab('add');
+                  }
                 }}
                 className="text-xs font-semibold text-emerald-200 hover:text-white underline shrink-0"
               >
-                Bloquear
+                Salir de Admin
               </button>
-            </div>
+            </>
+          ) : (
+            <>
+              <span className="text-xs font-semibold text-amber-200/90 flex items-center gap-1.5 min-w-0">
+                <Inbox className="w-4 h-4 text-amber-300 shrink-0" />
+                <span className="truncate">Tus altas y ediciones pasan por revisión del Administrador</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAdminLogin((v) => !v);
+                  setPinError('');
+                }}
+                className="relative px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs shadow transition flex items-center gap-1.5 shrink-0"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>{showAdminLogin ? 'Ocultar NIP' : 'Entrar Admin (NIP)'}</span>
+                {pendingList.length > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-black text-amber-300 text-[10px] font-black">
+                    {pendingList.length}
+                  </span>
+                )}
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Formulario compacto de desbloqueo Admin NIP (cuando se pulsa Entrar Admin) */}
+        {!isAdminUnlocked && showAdminLogin && (
+          <form
+            onSubmit={handleUnlockPin}
+            className="px-4 sm:px-5 py-3 bg-[#031209] border-b border-amber-400/30 flex flex-wrap items-center gap-2"
+          >
+            <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+            <input
+              type="password"
+              inputMode="numeric"
+              autoFocus
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              placeholder="Ingresa tu código NIP de Admin..."
+              aria-label="Código NIP de Administrador"
+              className="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-[#072414] border border-emerald-500/40 font-mono font-bold text-base sm:text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs transition shrink-0"
+            >
+              Verificar NIP
+            </button>
+            {pinError && (
+              <span className="w-full text-xs text-rose-300 font-bold">{pinError}</span>
+            )}
+          </form>
+        )}
+
+        <>
 
             {/* Barra Rápida de Sincronización con Base Global (Nube) */}
             <div
@@ -1012,6 +1059,24 @@ export default function AdminDatabaseModal({
 
             {/* Pestañas de Navegación */}
             <div className="w-full min-w-0 flex overflow-x-auto no-scrollbar gap-1.5 px-4 sm:px-5 pt-3 border-b border-emerald-500/20 bg-[#051a0e]">
+              {isAdminUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReviewData(null);
+                    setActiveTab('pending');
+                  }}
+                  className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
+                    activeTab === 'pending'
+                      ? 'border-amber-400 text-amber-300 bg-amber-500/15'
+                      : 'border-transparent text-gray-300 hover:text-white'
+                  }`}
+                >
+                  <Inbox className="w-4 h-4 text-amber-300" />
+                  <span>Buzón de Revisión ({pendingList.length})</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
@@ -1029,34 +1094,18 @@ export default function AdminDatabaseModal({
                 ) : (
                   <PlusCircle className="w-4 h-4" />
                 )}
-                {editingOriginalCode ? `Editando: ${editingOriginalCode}` : 'Agregar Chips'}
+                {editingOriginalCode
+                  ? `Editando: ${editingOriginalCode}`
+                  : isAdminUnlocked
+                  ? 'Agregar / Editar Directo'
+                  : 'Sugerir Chip Nuevo'}
               </button>
 
               <button
                 type="button"
                 onClick={() => {
                   setReviewData(null);
-                  setActiveTab('cloud');
-                }}
-                className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
-                  activeTab === 'cloud'
-                    ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
-                    : 'border-transparent text-gray-400 hover:text-white'
-                }`}
-              >
-                <Cloud className="w-4 h-4 text-emerald-400" />
-                <span>Base Global</span>
-                {syncStatus.unsyncedCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-black text-[10px] font-black">
-                    {syncStatus.unsyncedCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setReviewData(null);
+                  if (!isAdminUnlocked) setCatalogViewScope('all');
                   setActiveTab('catalog');
                 }}
                 className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
@@ -1066,56 +1115,65 @@ export default function AdminDatabaseModal({
                 }`}
               >
                 <Pencil className="w-3.5 h-3.5" />
-                Editar / Catálogo ({customList.length})
+                {isAdminUnlocked ? `Catálogo / Eliminar (${customList.length})` : 'Buscar / Sugerir Edición'}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setReviewData(null);
-                  setActiveTab('pending');
-                }}
-                className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
-                  activeTab === 'pending'
-                    ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
-                    : 'border-transparent text-gray-400 hover:text-white'
-                }`}
-              >
-                <Inbox className="w-4 h-4" />
-                Buzón de Revisión ({pendingList.length})
-              </button>
+              {isAdminUnlocked && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReviewData(null);
+                      setActiveTab('cloud');
+                    }}
+                    className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
+                      activeTab === 'cloud'
+                        ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
+                        : 'border-transparent text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <Cloud className="w-4 h-4 text-emerald-400" />
+                    <span>Base Global</span>
+                    {syncStatus.unsyncedCount > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-black text-[10px] font-black">
+                        {syncStatus.unsyncedCount}
+                      </span>
+                    )}
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setReviewData(null);
-                  setActiveTab('import');
-                }}
-                className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
-                  activeTab === 'import'
-                    ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
-                    : 'border-transparent text-gray-400 hover:text-white'
-                }`}
-              >
-                <Upload className="w-4 h-4" />
-                Pegar Lista / Excel
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReviewData(null);
+                      setActiveTab('import');
+                    }}
+                    className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
+                      activeTab === 'import'
+                        ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
+                        : 'border-transparent text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <Upload className="w-4 h-4" />
+                    Pegar Lista / Excel
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setReviewData(null);
-                  setActiveTab('pin');
-                }}
-                className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
-                  activeTab === 'pin'
-                    ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
-                    : 'border-transparent text-gray-400 hover:text-white'
-                }`}
-              >
-                <KeyRound className="w-4 h-4" />
-                PIN
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReviewData(null);
+                      setActiveTab('pin');
+                    }}
+                    className={`px-3.5 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
+                      activeTab === 'pin'
+                        ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
+                        : 'border-transparent text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <KeyRound className="w-4 h-4" />
+                    NIP
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Contenedor de Contenido Principal */}
@@ -1324,23 +1382,39 @@ export default function AdminDatabaseModal({
                     </button>
 
                     <div className="flex flex-col sm:flex-row gap-2">
-                      <button
-                        type="button"
-                        onClick={handleSendToPendingReview}
-                        className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-extrabold text-xs border border-amber-400/30 transition text-center"
-                        title="Guardar en buzón para que sea revisado más tarde"
-                      >
-                        Enviar a Buzón de Revisión
-                      </button>
+                      {!isAdminUnlocked ? (
+                        <button
+                          type="button"
+                          disabled={isSyncingCloud}
+                          onClick={handleSendToPendingReview}
+                          className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-black font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5"
+                        >
+                          <Inbox className="w-4 h-4" />
+                          <span>{isSyncingCloud ? 'Enviando al Admin...' : 'Enviar sugerencia a revisión del Admin'}</span>
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isSyncingCloud}
+                            onClick={handleSendToPendingReview}
+                            className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-extrabold text-xs border border-amber-400/30 transition text-center"
+                            title="Guardar en buzón para que sea revisado más tarde"
+                          >
+                            Guardar en Buzón
+                          </button>
 
-                      <button
-                        type="button"
-                        onClick={handleConfirmAndApplyOfficial}
-                        className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5"
-                      >
-                        <FileCheck className="w-4 h-4" />
-                        Revisión Concluida: Aprobar y Guardar
-                      </button>
+                          <button
+                            type="button"
+                            disabled={isSyncingCloud}
+                            onClick={handleConfirmAndApplyOfficial}
+                            className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5"
+                          >
+                            <FileCheck className="w-4 h-4" />
+                            Revisión Concluida: Aprobar y Publicar para todos
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1416,6 +1490,20 @@ export default function AdminDatabaseModal({
                       {/* MODO A: FORMULARIO INDIVIDUAL O VARIOS CÓDIGOS IGUALES */}
                       {(entryMode === 'single' || editingOriginalCode) && (
                         <form onSubmit={handleProceedToReview} className="space-y-4">
+                          {!isAdminUnlocked && (
+                            <div>
+                              <label className="block text-xs font-bold text-amber-300 mb-1">
+                                Tu nombre o local (opcional, para identificar tu sugerencia)
+                              </label>
+                              <input
+                                type="text"
+                                value={contributorName}
+                                onChange={(e) => handleContributorChange(e.target.value)}
+                                placeholder="Ej. Luis / Local 218 CDMX"
+                                className="w-full px-3.5 py-2 rounded-xl bg-[#031209] border border-amber-400/30 text-white text-base sm:text-xs focus:outline-none focus:border-amber-300"
+                              />
+                            </div>
+                          )}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <label className="block text-xs font-bold text-emerald-300 mb-1">
@@ -1885,22 +1973,16 @@ export default function AdminDatabaseModal({
                                   title="Editar este chip"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
-                                  <span>Editar</span>
+                                  <span>{isAdminUnlocked ? 'Editar' : 'Sugerir cambio'}</span>
                                 </button>
 
-                                {item.isCustom && (
+                                {isAdminUnlocked && (
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      deleteCustomChip(item.code);
-                                      refreshLists();
-                                      autoSyncAfterLocalChange(
-                                        `eliminar ${item.code}`,
-                                        `Chip personalizado ${item.code} eliminado.`
-                                      );
-                                    }}
-                                    className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 transition"
-                                    title="Eliminar código personalizado"
+                                    disabled={isSyncingCloud}
+                                    onClick={() => handleDeleteCatalogChip(item.code)}
+                                    className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 disabled:opacity-50 text-rose-300 transition"
+                                    title="Eliminar chip de la base para todos"
                                   >
                                     <Trash2 className="w-4 h-4" />
                                   </button>
@@ -1959,6 +2041,8 @@ export default function AdminDatabaseModal({
                               </div>
                               <p className="text-xs text-emerald-300/70 mt-0.5">
                                 {sug.manufacturer} · {sug.type}
+                                {sug.submittedBy ? ` · Enviado por: ${sug.submittedBy}` : ''}
+                                {sug.deviceName ? ` (${sug.deviceName})` : ''}
                                 {sug.originalData && sug.originalData.storage !== sug.storage && (
                                   <span className="text-amber-300 font-medium ml-1">
                                     (Cambia de {sug.originalData.storage} a {sug.storage})
@@ -1970,13 +2054,15 @@ export default function AdminDatabaseModal({
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 type="button"
+                                disabled={isSyncingCloud}
                                 onClick={() => handleApproveSuggestion(sug)}
-                                className="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs flex items-center gap-1"
+                                className="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 text-black font-bold text-xs flex items-center gap-1"
                               >
                                 <Check className="w-3.5 h-3.5" /> Aprobar
                               </button>
                               <button
                                 type="button"
+                                disabled={isSyncingCloud}
                                 onClick={() => startEditingChip(sug, sug.id)}
                                 className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 font-bold text-xs flex items-center gap-1"
                                 title="Editar antes de aprobar"
@@ -1985,14 +2071,12 @@ export default function AdminDatabaseModal({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  removePendingSuggestion(sug.id);
-                                  refreshLists();
-                                }}
-                                className="p-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30"
-                                title="Rechazar y eliminar"
+                                disabled={isSyncingCloud}
+                                onClick={() => handleRejectSuggestion(sug)}
+                                className="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 disabled:opacity-50 font-bold text-xs flex items-center gap-1"
+                                title="Rechazar y eliminar del buzón"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 className="w-3.5 h-3.5" /> Rechazar
                               </button>
                             </div>
                           </div>
@@ -2326,7 +2410,6 @@ export default function AdminDatabaseModal({
               )}
             </div>
           </>
-        )}
       </div>
     </div>
   );

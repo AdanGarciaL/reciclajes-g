@@ -7,13 +7,13 @@ const STORAGE_KEYS = {
   CUSTOM_DELETED: 'eco_custom_deleted_v1',
   AUTO_LEARNED_DB: 'eco_auto_learned_db_v2',
   PENDING_SUGGESTIONS: 'eco_pending_suggestions_v1',
-  ADMIN_PIN: 'eco_admin_pin_v2', // Actualizado a v2 con PIN maestro 252002
+  RESOLVED_SUGGESTIONS: 'eco_resolved_suggestions_v1',
+  ADMIN_PIN: 'eco_admin_pin_v2', // PIN maestro 252002
   RECENT_SEARCHES: 'eco_recent_searches_v1',
   BATCH_ITEMS: 'eco_batch_items_v1',
   USAGE_PROFILE: 'eco_usage_intelligence_v1',
 };
 
-// Mismas llaves que admin.js para compartir conexión con GitHub en el mismo dominio
 const GITHUB_TOKEN_KEY = 'ecoLogicaAdminGhToken';
 const GITHUB_USER_KEY = 'ecoLogicaAdminGhUser';
 const GITHUB_REPO_OWNER = 'AdanGarciaL';
@@ -1222,6 +1222,8 @@ export function getCloudCachedState() {
       updatedBy: saved.updatedBy || null,
       deleted: saved.deleted && typeof saved.deleted === 'object' ? saved.deleted : {},
       chips: Array.isArray(saved.chips) ? saved.chips : [],
+      pendingSuggestions: Array.isArray(saved.pendingSuggestions) ? saved.pendingSuggestions : [],
+      resolvedSuggestions: saved.resolvedSuggestions && typeof saved.resolvedSuggestions === 'object' ? saved.resolvedSuggestions : {},
       lastCheckedAt: saved.lastCheckedAt || null,
     };
   }
@@ -1231,8 +1233,91 @@ export function getCloudCachedState() {
     updatedBy: null,
     deleted: {},
     chips: [],
+    pendingSuggestions: [],
+    resolvedSuggestions: {},
     lastCheckedAt: null,
   };
+}
+
+function getLocalResolvedMap() {
+  const obj = safeGetStorage(STORAGE_KEYS.RESOLVED_SUGGESTIONS, {});
+  return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+}
+
+function saveLocalResolvedMap(mapObj) {
+  safeSetStorage(
+    STORAGE_KEYS.RESOLVED_SUGGESTIONS,
+    mapObj && typeof mapObj === 'object' ? mapObj : {}
+  );
+}
+
+function getLocalRawPendingList() {
+  const list = safeGetStorage(STORAGE_KEYS.PENDING_SUGGESTIONS, []);
+  return Array.isArray(list) ? list : [];
+}
+
+function sanitizeSuggestionEntry(sug) {
+  if (!sug || typeof sug !== 'object') return null;
+  const code = normalizeCode(sug.code);
+  if (!code || code.length < 3) return null;
+  const id = String(sug.id || `${Date.now()}-${code}`).trim();
+  return {
+    id,
+    code,
+    storage: String(sug.storage || '64GB').toUpperCase().trim(),
+    ram: sug.ram ? String(sug.ram).toUpperCase().trim() : '',
+    manufacturer: sug.manufacturer || 'Desconocido',
+    type: sug.type || 'eMCP',
+    notes: sug.notes || '',
+    submittedBy: sug.submittedBy || 'Colaborador',
+    deviceName: sug.deviceName || '',
+    createdAt: sug.createdAt || new Date().toISOString(),
+    isEdit: Boolean(sug.isEdit),
+    originalCode: sug.originalCode ? normalizeCode(sug.originalCode) : null,
+    originalData: sug.originalData || null,
+  };
+}
+
+function mergePendingQueues(localPending, localResolved, cloudPending, cloudResolved) {
+  const mergedResolved = {};
+  for (const [id, ts] of Object.entries(cloudResolved || {})) {
+    if (id && ts) mergedResolved[id] = ts;
+  }
+  for (const [id, ts] of Object.entries(localResolved || {})) {
+    if (!id || !ts) continue;
+    if (!mergedResolved[id] || parseIsoMs(ts) >= parseIsoMs(mergedResolved[id])) {
+      mergedResolved[id] = ts;
+    }
+  }
+
+  const byId = new Map();
+  for (const raw of [...(Array.isArray(cloudPending) ? cloudPending : []), ...(Array.isArray(localPending) ? localPending : [])]) {
+    const clean = sanitizeSuggestionEntry(raw);
+    if (!clean) continue;
+    const resIso = mergedResolved[clean.id];
+    if (resIso && parseIsoMs(resIso) >= parseIsoMs(clean.createdAt)) continue;
+    const prev = byId.get(clean.id);
+    if (!prev || parseIsoMs(clean.createdAt) >= parseIsoMs(prev.createdAt)) {
+      byId.set(clean.id, clean);
+    }
+  }
+
+  const pendingSuggestions = Array.from(byId.values()).sort(
+    (a, b) => parseIsoMs(b.createdAt) - parseIsoMs(a.createdAt)
+  );
+  return { pendingSuggestions, resolvedSuggestions: mergedResolved };
+}
+
+function isChipGloballyDeleted(code) {
+  const norm = normalizeCode(code);
+  if (!norm) return false;
+  const localDeleted = getLocalDeletedMap();
+  const cloudDeleted = getCloudCachedState().deleted || {};
+  const delIso = localDeleted[norm] || cloudDeleted[norm];
+  if (!delIso) return false;
+  // Si el chip existe en la base activa actualizada después de la eliminación, no está borrado
+  const active = getCustomDatabase().find((c) => normalizeCode(c.code) === norm);
+  return !active;
 }
 
 function saveCloudCachedState(nextState) {
@@ -1610,6 +1695,12 @@ function parseCloudPayload(rawObj) {
     updatedAt: target.updatedAt || null,
     updatedBy: target.updatedBy || null,
     deleted: target.deleted && typeof target.deleted === 'object' ? target.deleted : {},
+    pendingSuggestions: Array.isArray(target.pendingSuggestions)
+      ? target.pendingSuggestions.map(sanitizeSuggestionEntry).filter(Boolean)
+      : [],
+    resolvedSuggestions: target.resolvedSuggestions && typeof target.resolvedSuggestions === 'object'
+      ? target.resolvedSuggestions
+      : {},
     chips: target.chips
       .map((c) => sanitizeChipEntry(c, 'Base Global Eco Lógica García'))
       .filter(Boolean),
@@ -1619,6 +1710,8 @@ function parseCloudPayload(rawObj) {
 function combineMultipleCloudPayloads(payloads) {
   let accChips = [];
   let accDeleted = {};
+  let accPending = [];
+  let accResolved = {};
   let latestUpdatedAt = null;
   let latestUpdatedBy = null;
 
@@ -1628,6 +1721,9 @@ function combineMultipleCloudPayloads(payloads) {
     const merged = mergeChipDatasets(p.chips, p.deleted, accChips, accDeleted);
     accChips = merged.chips;
     accDeleted = merged.deleted;
+    const mergedQ = mergePendingQueues(p.pendingSuggestions, p.resolvedSuggestions, accPending, accResolved);
+    accPending = mergedQ.pendingSuggestions;
+    accResolved = mergedQ.resolvedSuggestions;
     if (!latestUpdatedAt || parseIsoMs(p.updatedAt) >= parseIsoMs(latestUpdatedAt)) {
       if (p.updatedAt) latestUpdatedAt = p.updatedAt;
       if (p.updatedBy) latestUpdatedBy = p.updatedBy;
@@ -1639,6 +1735,8 @@ function combineMultipleCloudPayloads(payloads) {
     updatedAt: latestUpdatedAt || new Date().toISOString(),
     updatedBy: latestUpdatedBy || 'Base Global Eco Lógica García',
     deleted: accDeleted,
+    pendingSuggestions: accPending,
+    resolvedSuggestions: accResolved,
     chips: accChips.map(({ fromCloud, ...rest }) => rest),
   };
 }
@@ -1744,17 +1842,20 @@ export async function pullCloudDatabase() {
   const combinedCloud = combineMultipleCloudPayloads(candidates);
   const prevCloud = getCloudCachedState();
 
-  const prevSerialized = JSON.stringify(
-    (prevCloud.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}:${c.manufacturer || ''}`)
-  );
-  const nextSerialized = JSON.stringify(
-    (combinedCloud.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}:${c.manufacturer || ''}`)
-  );
+  const prevSerialized = JSON.stringify({
+    chips: (prevCloud.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}:${c.manufacturer || ''}`),
+    pending: (prevCloud.pendingSuggestions || []).map((p) => `${p.id}:${p.code}:${p.storage}`)
+  });
+  const nextSerialized = JSON.stringify({
+    chips: (combinedCloud.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}:${c.manufacturer || ''}`),
+    pending: (combinedCloud.pendingSuggestions || []).map((p) => `${p.id}:${p.code}:${p.storage}`)
+  });
 
   const hasChanged =
     prevSerialized !== nextSerialized ||
     prevCloud.updatedAt !== combinedCloud.updatedAt ||
-    prevCloud.chips.length !== combinedCloud.chips.length;
+    prevCloud.chips.length !== combinedCloud.chips.length ||
+    (prevCloud.pendingSuggestions || []).length !== (combinedCloud.pendingSuggestions || []).length;
 
   saveCloudCachedState({
     ...combinedCloud,
@@ -1784,12 +1885,20 @@ export async function pushChangesToCloudDatabase(reasonNote = '') {
   const cloudState = getCloudCachedState();
   const localChips = getLocalDeviceCustomChips();
   const localDeleted = getLocalDeletedMap();
+  const localPending = getLocalRawPendingList();
+  const localResolved = getLocalResolvedMap();
 
   const merged = mergeChipDatasets(
     localChips,
     localDeleted,
     cloudState.chips,
     cloudState.deleted
+  );
+  const mergedQueue = mergePendingQueues(
+    localPending,
+    localResolved,
+    cloudState.pendingSuggestions,
+    cloudState.resolvedSuggestions
   );
 
   const nowIso = new Date().toISOString();
@@ -1799,6 +1908,8 @@ export async function pushChangesToCloudDatabase(reasonNote = '') {
     updatedBy: authorLabel,
     reason: reasonNote || 'Actualización de chips IC',
     deleted: merged.deleted,
+    pendingSuggestions: mergedQueue.pendingSuggestions,
+    resolvedSuggestions: mergedQueue.resolvedSuggestions,
     chips: merged.chips.map(({ fromCloud, ...rest }) => rest),
   };
 
@@ -1903,6 +2014,8 @@ export async function pushChangesToCloudDatabase(reasonNote = '') {
   });
   saveCustomDatabase(payloadObj.chips);
   saveLocalDeletedMap(merged.deleted);
+  safeSetStorage(STORAGE_KEYS.PENDING_SUGGESTIONS, payloadObj.pendingSuggestions);
+  saveLocalResolvedMap(payloadObj.resolvedSuggestions);
 
   return {
     ok: true,
@@ -1920,7 +2033,7 @@ export async function pushChangesToCloudDatabase(reasonNote = '') {
 // 2) Descarga cualquier cambio hecho en otros equipos y actualiza todo al instante.
 export async function syncCloudDatabaseBidirectional(options = {}) {
   const {
-    promotePending = true,
+    promotePending = false,
     forcePushAllLocal = false,
     reasonNote = '',
     reason = 'Auto-sincronización desde celular',
@@ -1931,6 +2044,8 @@ export async function syncCloudDatabaseBidirectional(options = {}) {
   if (promotePending) {
     const pending = getPendingSuggestions();
     if (Array.isArray(pending) && pending.length > 0) {
+      const resolvedMap = getLocalResolvedMap();
+      const nowIso = new Date().toISOString();
       for (const sug of pending) {
         if (sug && sug.code) {
           addOrUpdateCustomChip(
@@ -1944,21 +2059,25 @@ export async function syncCloudDatabaseBidirectional(options = {}) {
             },
             sug.isEdit && sug.originalCode ? sug.originalCode : null
           );
+          if (sug.id) resolvedMap[sug.id] = nowIso;
           promotedCount++;
         }
       }
       if (promotedCount > 0) {
         safeSetStorage(STORAGE_KEYS.PENDING_SUGGESTIONS, []);
+        saveLocalResolvedMap(resolvedMap);
       }
     }
   }
 
   const pullRes = await pullCloudDatabase();
   const statusAfterPull = getCloudSyncStatus();
+  const localPendingCount = getLocalRawPendingList().length;
 
   if (
     statusAfterPull.unsyncedCount > 0 ||
     promotedCount > 0 ||
+    localPendingCount > 0 ||
     (forcePushAllLocal && statusAfterPull.localCount > 0)
   ) {
     const countToUpload = statusAfterPull.unsyncedCount || statusAfterPull.localCount;
@@ -2026,12 +2145,14 @@ export function subscribeToCloudRealtime(onCloudUpdated) {
 
             const prevCloud = getCloudCachedState();
             const combined = combineMultipleCloudPayloads([prevCloud, incoming]);
-            const prevSerialized = JSON.stringify(
-              (prevCloud.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}`)
-            );
-            const nextSerialized = JSON.stringify(
-              (combined.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}`)
-            );
+            const prevSerialized = JSON.stringify({
+              chips: (prevCloud.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}`),
+              pending: (prevCloud.pendingSuggestions || []).map((p) => `${p.id}:${p.code}:${p.storage}`)
+            });
+            const nextSerialized = JSON.stringify({
+              chips: (combined.chips || []).map((c) => `${c.code}:${c.storage}:${c.ram || ''}`),
+              pending: (combined.pendingSuggestions || []).map((p) => `${p.id}:${p.code}:${p.storage}`)
+            });
 
             saveCloudCachedState({
               ...combined,
@@ -2041,6 +2162,7 @@ export function subscribeToCloudRealtime(onCloudUpdated) {
             if (prevSerialized !== nextSerialized && typeof onCloudUpdated === 'function') {
               onCloudUpdated({
                 totalCount: combined.chips.length,
+                pendingCount: (combined.pendingSuggestions || []).length,
                 updatedBy: incoming.updatedBy || 'Otro equipo',
               });
             }
@@ -2098,13 +2220,13 @@ export function getAllEditableCatalog() {
   }
   for (const item of auto) {
     const k = normalizeCode(item.code);
-    if (!k || seen.has(k) || seenBase.has(k.split('-')[0])) continue;
+    if (!k || seen.has(k) || seenBase.has(k.split('-')[0]) || isChipGloballyDeleted(k)) continue;
     seen.add(k);
     merged.push({ ...item, isAutoLearned: true });
   }
   for (const item of SEED_IC_CATALOG) {
     const k = normalizeCode(item.code);
-    if (!k || seen.has(k) || seenBase.has(k.split('-')[0])) continue;
+    if (!k || seen.has(k) || seenBase.has(k.split('-')[0]) || isChipGloballyDeleted(k)) continue;
     seen.add(k);
     merged.push({
       ...item,
@@ -2118,8 +2240,15 @@ export function getAllEditableCatalog() {
 }
 
 export function getPendingSuggestions() {
-  const list = safeGetStorage(STORAGE_KEYS.PENDING_SUGGESTIONS, []);
-  return Array.isArray(list) ? list : [];
+  const localPending = getLocalRawPendingList();
+  const localResolved = getLocalResolvedMap();
+  const cloudState = getCloudCachedState();
+  return mergePendingQueues(
+    localPending,
+    localResolved,
+    cloudState.pendingSuggestions,
+    cloudState.resolvedSuggestions
+  ).pendingSuggestions;
 }
 
 export function addPendingSuggestion(suggestion) {
@@ -2134,7 +2263,8 @@ export function addPendingSuggestion(suggestion) {
     manufacturer: suggestion.manufacturer || 'Desconocido',
     type: suggestion.type || 'eMCP',
     notes: suggestion.notes || '',
-    submittedBy: suggestion.submittedBy || 'Operador',
+    submittedBy: suggestion.submittedBy || 'Colaborador',
+    deviceName: detectDeviceName(),
     createdAt: new Date().toISOString(),
     isEdit: Boolean(suggestion.isEdit),
     originalCode: suggestion.originalCode ? normalizeCode(suggestion.originalCode) : null,
@@ -2162,7 +2292,8 @@ export function addMultiplePendingSuggestions(suggestionsArray) {
       manufacturer: suggestion.manufacturer || 'Desconocido',
       type: suggestion.type || 'eMCP',
       notes: suggestion.notes || '',
-      submittedBy: suggestion.submittedBy || 'Operador',
+      submittedBy: suggestion.submittedBy || 'Colaborador',
+      deviceName: detectDeviceName(),
       createdAt: new Date().toISOString(),
       isEdit: Boolean(suggestion.isEdit),
       originalCode: suggestion.originalCode ? normalizeCode(suggestion.originalCode) : null,
@@ -2179,9 +2310,82 @@ export function addMultiplePendingSuggestions(suggestionsArray) {
 }
 
 export function removePendingSuggestion(id) {
-  const next = getPendingSuggestions().filter((x) => x.id !== id);
+  const cleanId = String(id || '').trim();
+  const next = getPendingSuggestions().filter((x) => x.id !== cleanId);
   safeSetStorage(STORAGE_KEYS.PENDING_SUGGESTIONS, next);
+  if (cleanId) {
+    const resolved = getLocalResolvedMap();
+    resolved[cleanId] = new Date().toISOString();
+    saveLocalResolvedMap(resolved);
+  }
   return next;
+}
+
+export async function submitSuggestionsToCloud(suggestionsArray, submittedByName = '') {
+  const author = String(submittedByName || '').trim() || 'Colaborador';
+  const prepared = (Array.isArray(suggestionsArray) ? suggestionsArray : []).map((s) => ({
+    ...s,
+    submittedBy: author,
+  }));
+  const count = addMultiplePendingSuggestions(prepared);
+  if (!count) return { ok: false, count: 0, synced: false };
+
+  const firstCode = normalizeCode(prepared[0]?.code);
+  try {
+    const res = await pushChangesToCloudDatabase(`sugerencia (${count}): ${firstCode}`);
+    return { ok: true, count, synced: Boolean(res?.ok), cloudCount: res?.totalCount || 0 };
+  } catch (err) {
+    return {
+      ok: true,
+      count,
+      synced: false,
+      offline: true,
+      error: err?.message || 'Guardado en buzón local',
+    };
+  }
+}
+
+export async function approvePendingSuggestionGlobal(sug, overridePayload = null) {
+  if (!sug || !sug.code) return { ok: false };
+  const finalPayload = overridePayload || sug;
+  addOrUpdateCustomChip(
+    {
+      code: finalPayload.code,
+      storage: finalPayload.storage || '64GB',
+      ram: finalPayload.ram || null,
+      manufacturer: finalPayload.manufacturer || 'Samsung',
+      type: finalPayload.type || 'eMCP',
+      notes: finalPayload.notes || '',
+    },
+    sug.isEdit && sug.originalCode ? sug.originalCode : null
+  );
+  removePendingSuggestion(sug.id);
+  try {
+    const res = await pushChangesToCloudDatabase(`aprobar ${finalPayload.code} (${finalPayload.storage})`);
+    return { ok: true, synced: Boolean(res?.ok), totalCount: res?.totalCount || 0 };
+  } catch (err) {
+    return { ok: true, synced: false, error: err?.message || '' };
+  }
+}
+
+export async function rejectPendingSuggestionGlobal(sugId, codeLabel = '') {
+  removePendingSuggestion(sugId);
+  try {
+    const res = await pushChangesToCloudDatabase(`rechazar sugerencia ${codeLabel || sugId}`);
+    return { ok: true, synced: Boolean(res?.ok), totalCount: res?.totalCount || 0 };
+  } catch (err) {
+    return { ok: true, synced: false, error: err?.message || '' };
+  }
+}
+
+export async function deleteChipGlobal(code) {
+  deleteCustomChip(code);
+  try {
+    const res = await pushChangesToCloudDatabase(`eliminar ${code}`);
+    return { ok: true, synced: Boolean(res?.ok), totalCount: res?.totalCount || 0 };
+  } catch (err) {
+    return { ok: true, synced: false, error: err?.message || '' };
+  }
 }
 
 export function getAdminPin() {
@@ -2246,6 +2450,7 @@ function enrichWithSeedMetadata(resultObj) {
 
 function decodeSingleCandidateOffline(q) {
   if (!q || q.length < 2) return null;
+  if (isChipGloballyDeleted(q)) return null;
 
   // 1. Base de Datos Propia y Nube Global del Admin (Eco Lógica García) — Máxima Prioridad
   const customList = getCustomDatabase();
@@ -2477,6 +2682,7 @@ export function searchChipsInstant(rawQuery, limit = 10) {
   const pushUnique = (item) => {
     if (!item || !item.code) return;
     const key = normalizeCode(item.code);
+    if (isChipGloballyDeleted(key)) return;
     const baseKey = key.split('-')[0];
     if (seen.has(key)) return;
     seen.add(key);

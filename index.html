@@ -3,1018 +3,952 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ECO LÓGICA García | Compra de lógica de celular en México</title>
-  <meta name="description" content="ECO LÓGICA García compra lógica de celular, RAM, laptop y componentes electrónicos para reciclaje responsable en México. Cotiza por WhatsApp, sin registros ni formularios." />
   <meta name="theme-color" content="#0B3B22" />
-  <!-- El icono de la pestaña se dibuja a 16-32 px: pedía el archivo de
-       512 px (27 KB) para eso. Con el de 128 px bastan 5 KB. El de Apple
-       sí necesita resolución (la pantalla de inicio del iPhone lo pinta
-       grande), pero solo lo descarga iOS al guardar el sitio. -->
+  <title>ECO LÓGICA García | Compra de Lógica de Celular, RAM y Laptop por Kilo</title>
+  <meta name="description" content="Compra directa de placas lógicas de celular en clasificación general o nueva clasificación por GB limpia, memorias RAM, laptop y tablet en México. Mapa interactivo con plazas y encargados." />
+  <link rel="canonical" href="https://www.ecologicagarcia.com/" />
   <link rel="icon" href="icons/icono-128.png" type="image/png" />
   <link rel="apple-touch-icon" href="icons/icono-192.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="canonical" href="https://www.ecologicagarcia.com/" />
-
-  <!-- Vista previa al compartir el enlace en WhatsApp, Facebook, etc. -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_MX" />
   <meta property="og:site_name" content="ECO LÓGICA García" />
-  <meta property="og:title" content="ECO LÓGICA García | Compra de lógica de celular en México" />
-  <meta property="og:description" content="Compramos lógica de celular, RAM, laptop y componentes electrónicos para reciclaje responsable. Cotiza por WhatsApp, sin registros ni formularios." />
+  <meta property="og:title" content="ECO LÓGICA García | Compra de Lógica de Celular, RAM y Laptop por Kilo" />
+  <meta property="og:description" content="Compra directa por kilo en clasificación general y nueva clasificación por GB limpia. Ubica plazas y encargados en nuestro mapa de México." />
   <meta property="og:url" content="https://www.ecologicagarcia.com/" />
-  <!-- 1200x630 (y no el icono cuadrado): es la proporción que recortan bien
-       WhatsApp, Facebook y Twitter. Con el icono cuadrado la vista previa
-       salía recortada o como miniatura pequeña al lado del texto. -->
   <meta property="og:image" content="https://www.ecologicagarcia.com/icons/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="ECO LÓGICA García — compra de lógica de celular y componentes electrónicos" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ECO LÓGICA García | Compra de lógica de celular en México" />
-  <meta name="twitter:description" content="Compramos lógica de celular, RAM, laptop y componentes electrónicos para reciclaje responsable. Cotiza por WhatsApp." />
-  <meta name="twitter:image" content="https://www.ecologicagarcia.com/icons/og-image.png" />
-
-  <!-- Datos estructurados para buscadores (nombre, contacto, tipo de negocio) -->
-  <!-- www: el dominio sin www responde 308 hacia www (Vercel), así que
-       las URL canónicas, la imagen al compartir y los datos estructurados
-       apuntan directo a la dirección final, sin un salto de redirección. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": "https://www.ecologicagarcia.com/#negocio",
+    "@type": "RecyclingCenter",
     "name": "ECO LÓGICA García",
     "url": "https://www.ecologicagarcia.com/",
-    "logo": "https://www.ecologicagarcia.com/icons/icono.png",
-    "image": [
-      "https://www.ecologicagarcia.com/icons/og-image.png",
-      "https://www.ecologicagarcia.com/icons/icono.png"
-    ],
+    "logo": "https://www.ecologicagarcia.com/icons/icono-512.png",
     "telephone": "+52 222 754 8704",
-    "priceRange": "$$",
-    "currenciesAccepted": "MXN",
-    "paymentAccepted": "Efectivo, transferencia SPEI",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Puebla",
-      "addressRegion": "Puebla",
-      "addressCountry": "MX"
-    },
-    "areaServed": { "@type": "Country", "name": "México" },
-    "description": "Compra de lógica de celular, RAM, laptop y componentes electrónicos para reciclaje responsable en México.",
-    "sameAs": ["https://www.facebook.com/profile.php?id=100063747836703"]
+    "areaServed": "MX"
   }
   </script>
-
-  <!-- Abrir la conexión con cada CDN antes de necesitarla ahorra el ida y
-       vuelta de DNS + TLS, que en una red móvil mexicana es lo más caro de
-       todo. Estaban solo los de Google Fonts; faltaban los dos orígenes que
-       sirven los iconos y GSAP. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Iconos: solo los que usa el sitio (css/iconos.css, ~10 KB), en vez de
-       la librería completa del CDN (~216 KB). Ver scripts/generar-iconos.js. -->
-  <link rel="stylesheet" href="css/iconos.css" />
-  <link rel="preload" href="fonts/iconos.woff2?v=f2354e09" as="font" type="font/woff2" crossorigin />
-  <!-- leaflet.css se carga solo cuando hace falta (ver ensureLeafletCss en
-       script.js): el mapa vive hasta abajo, en "Cobertura", y no tenía
-       sentido bloquear el primer render de toda la página por un CSS que
-       tal vez el visitante nunca llegue a necesitar si no baja tanto. -->
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="styles.css?v=20261022b" />
-  <!-- kit.css va DESPUÉS de styles.css: sus piezas (bordes que brillan,
-       botones con halo, rejilla bento) reescriben algunos estilos de las
-       tarjetas y necesitan ganar la cascada. -->
-  <link rel="stylesheet" href="css/kit.css" />
-  <link rel="stylesheet" href="css/motion.css" />
-  <link rel="stylesheet" href="css/temporada.css?v=20261107xmas" />
-
-  <!-- Esta clase es el interruptor de todo el sistema de animación: el CSS
-       solo se atreve a esconder contenido si sabe que hay JS vivo para
-       volver a mostrarlo. Va aquí, en línea y antes de pintar, para que no
-       haya un parpadeo entre que se ve la página y que se esconde.
-       Si el visitante pidió menos movimiento, la clase no se pone y la
-       página se comporta como una página quieta de toda la vida. -->
   <script>
     (function () {
-      try {
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          document.documentElement.classList.add("js-motion");
-        }
-      } catch (_e) { /* sin matchMedia se queda sin animación, que es lo seguro */ }
-    })();
-  </script>
-</head>
-<body>
-  <!-- El tema se aplica AQUÍ, antes de pintar nada: si lo pone script.js
-       (que va con defer), quien usa modo oscuro ve un destello del tema
-       claro en cada carga. Sin preferencia guardada sigue al sistema. -->
-  <script>
-    (function () {
+      var reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_e) {}
+      if (!reduce) document.documentElement.classList.add("js-motion");
       try {
         var t = localStorage.getItem("theme-preference");
         if (t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          document.body.classList.add("dark-mode");
+          document.documentElement.dataset.theme = "dark";
         }
-      } catch (_e) { /* sin localStorage: se queda en claro */ }
+      } catch (_e) {}
     })();
   </script>
+  <link rel="preload" href="fonts/iconos.woff2?v=3dd80a75" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/iconos.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/hero.css" />
+  <link rel="stylesheet" href="css/sliders.css" />
+  <link rel="stylesheet" href="css/sections.css" />
+  <link rel="stylesheet" href="css/kit.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/temporada.css?v=20261107xmas" />
+</head>
+<body>
+  <script>
+    if (document.documentElement.dataset.theme === "dark") document.body.classList.add("dark-mode");
+  </script>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- RIEL DE PROGRESO Y NAVEGACIÓN DE SCROLL (ESCRITORIO) -->
-  <aside class="scroll-rail" id="scrollRail" aria-label="Progreso de lectura por secciones">
+  <nav class="scroll-rail" id="scrollRail" aria-label="Progreso por sección">
     <div class="scroll-rail-track" aria-hidden="true">
       <div class="scroll-rail-fill" id="scrollRailFill"></div>
       <div class="scroll-rail-thumb" id="scrollRailThumb"></div>
     </div>
-    <nav class="scroll-rail-dots" aria-label="Saltar a sección">
-      <a href="#inicio" class="scroll-rail-dot is-active" data-section="inicio" aria-label="Inicio"><span class="scroll-rail-label">Inicio</span></a>
-      <a href="#precios" class="scroll-rail-dot" data-section="precios" aria-label="Precios"><span class="scroll-rail-label">Precios</span></a>
-      <a href="#calculadora" class="scroll-rail-dot" data-section="calculadora" aria-label="Calculadora"><span class="scroll-rail-label">Cotizador</span></a>
-      <a href="#proceso" class="scroll-rail-dot" data-section="proceso" aria-label="Cómo funciona"><span class="scroll-rail-label">Proceso</span></a>
-      <a href="#sucursales" class="scroll-rail-dot" data-section="sucursales" aria-label="Sucursales"><span class="scroll-rail-label">Sucursales</span></a>
-      <a href="#cobertura" class="scroll-rail-dot" data-section="cobertura" aria-label="Cobertura"><span class="scroll-rail-label">Cobertura</span></a>
-      <a href="#galeria" class="scroll-rail-dot" data-section="galeria" aria-label="Galería"><span class="scroll-rail-label">Galería</span></a>
-      <a href="#faq" class="scroll-rail-dot" data-section="faq" aria-label="Preguntas"><span class="scroll-rail-label">Preguntas</span></a>
-      <a href="#app-logica" class="scroll-rail-dot scroll-rail-dot-app" data-section="app-logica" aria-label="App Detector IC"><span class="scroll-rail-label">Detector IC</span></a>
-    </nav>
-    <div class="scroll-rail-pct" id="scrollRailPct" aria-hidden="true">0%</div>
-  </aside>
+    <div class="scroll-rail-dots">
+      <a class="scroll-rail-dot is-active" href="#inicio" data-label="Inicio" aria-label="Ir a Inicio"></a>
+      <a class="scroll-rail-dot" href="#precios" data-label="Precios" aria-label="Ir a Precios"></a>
+      <a class="scroll-rail-dot" href="#guia-material" data-label="Reglas" aria-label="Ir a Reglas de entrega"></a>
+      <a class="scroll-rail-dot" href="#calculadora" data-label="Calculadora" aria-label="Ir a Calculadora"></a>
+      <a class="scroll-rail-dot" href="#cobertura" data-label="Mapa y Plazas" aria-label="Ir a Mapa de México"></a>
+      <a class="scroll-rail-dot" href="#galeria" data-label="Galería" aria-label="Ir a Galería"></a>
+      <a class="scroll-rail-dot" href="#app-logica" data-label="Detector IC" aria-label="Ir a Detector IC"></a>
+    </div>
+    <span class="scroll-rail-pct" id="scrollRailPct" aria-hidden="true">0%</span>
+  </nav>
 
   <div class="topbar">
     <div class="container topbar-inner">
-      <p>Compra · Venta · Reciclaje de componentes electrónicos</p>
-      <div class="topbar-right">
-        <div class="topbar-social js-social-links" hidden></div>
-        <p>Recolección a domicilio en Puebla · <strong><a class="js-wa-link js-wa-text" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">222 754 8704</a></strong></p>
+      <div class="topbar-info">
+        <span><i class="bi bi-whatsapp" aria-hidden="true"></i> Atención directa: <strong class="js-wa-text">222 754 8704</strong></span>
+        <span><i class="bi bi-clock" aria-hidden="true"></i> Lunes a sábado · Báscula a la vista</span>
       </div>
+      <div class="topbar-social js-social-links" aria-label="Redes sociales"></div>
     </div>
   </div>
 
   <header class="site-header" id="siteHeader">
-    <nav class="nav container">
-      <a href="#inicio" class="logo" aria-label="ECO LÓGICA García, ir al inicio">
-        <span class="logo-mark"><img src="icons/icono-128.png" alt="" width="52" height="52" /></span>
-        <span class="logo-text-wrap">
-          <span class="logo-text">ECO <span class="logo-kas">LÓGICA</span></span>
-          <span class="logo-subtext">García · Compra de lógica de celular</span>
+    <div class="container nav">
+      <a class="logo" href="#inicio">
+        <img class="logo-mark" src="icons/icono-128.png" width="42" height="42" alt="ECO LÓGICA García" />
+        <span class="logo-text">
+          <span class="logo-title">ECO LÓGICA <span>García</span></span>
+          <span class="logo-subtext">Compra directa por kilo</span>
         </span>
       </a>
-      <button class="menu-btn" id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false">Menú</button>
+
       <ul class="nav-links" id="navLinks">
-        <li><a class="enlace-linea" href="#precios">Precios</a></li>
-        <li><a class="enlace-linea" href="#calculadora">Calculadora</a></li>
-        <li><a class="enlace-linea" href="#proceso">Cómo funciona</a></li>
-        <li><a class="enlace-linea" href="#sucursales">Sucursales</a></li>
-        <li><a class="enlace-linea" href="#cobertura">Cobertura</a></li>
-        <li><a class="enlace-linea" href="#galeria">Galería</a></li>
-        <li><a class="enlace-linea" href="#faq">Preguntas</a></li>
-        <li id="navTeamItem" hidden><a class="enlace-linea" href="nosotros.html">Quiénes somos</a></li>
-        <li><a class="enlace-linea nav-app-pill" href="#app-logica"><i class="bi bi-cpu" aria-hidden="true"></i> Detector IC</a></li>
+        <li><a href="#precios">Precios</a></li>
+        <li><a href="#calculadora">Calculadora</a></li>
+        <li><a href="#cobertura">Mapa y Plazas</a></li>
+        <li><a href="#galeria">Galería</a></li>
+        <li id="navTeamItem"><a href="nosotros.html">Nosotros</a></li>
+        <li><a class="nav-app-pill" href="#app-logica"><i class="bi bi-cpu" aria-hidden="true"></i> Detector IC</a></li>
       </ul>
+
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a tema oscuro">
           <i class="bi bi-moon-fill" id="themeIcon" aria-hidden="true"></i>
         </button>
-        <a class="btn btn-kit magnetico btn-primary nav-cta js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Escríbenos</a>
+        <a class="btn btn-whatsapp btn-sm js-wa-link" data-wa-msg="Hola ECO LÓGICA García, quiero cotizar mi material." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-whatsapp" aria-hidden="true"></i> <span>Cotizar</span>
+        </a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir menú">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <section class="campaign-strip" id="campaignStrip" hidden aria-label="Campaña activa">
+  <div class="campaign-strip" id="campaignStrip" hidden>
     <div class="container campaign-strip-inner">
-      <p>Oferta de campaña: evaluación prioritaria de lotes grandes en menos de 24h.</p>
-      <a class="btn btn-kit magnetico btn-primary js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">Escribir ahora</a>
+      <span><strong>Nueva clasificación Por GB:</strong> consulta la tarifa del día con el encargado de tu zona en el mapa.</span>
+      <a class="btn btn-primary btn-sm" href="#cobertura">Ver mapa</a>
     </div>
-  </section>
+  </div>
 
   <main id="contenido" tabindex="-1">
-    <!-- PORTADA -->
+    <!-- ==================== 1. PORTADA HERO ==================== -->
     <section class="hero" id="inicio">
-      <!-- Fondo de la portada: tres manchas de los verdes de marca muy
-           desenfocadas, una rejilla que se pierde en el horizonte y un
-           grano fino encima. Todo decorativo, sin peso de red: son
-           degradados de CSS y un SVG en línea. -->
       <div class="aurora" aria-hidden="true">
         <span class="aurora-capa"></span>
-        <!-- Líneas de luz cayendo, como las pistas de un circuito. Se
-             mueven solo con transform, así que las resuelve el compositor
-             y no cuestan trabajo del hilo principal ni en un móvil.
-             Las medidas van en línea porque cada una necesita su propia
-             posición, largo, velocidad y retardo: sacarlas a clases serían
-             dieciséis reglas casi idénticas en el CSS. -->
-        <span class="lineas-luz">
-          <i style="left:4%;  height:16%; animation-duration:7.5s;  animation-delay:-1.2s; opacity:.30"></i>
-          <i style="left:11%; height:26%; animation-duration:11s;   animation-delay:-4.6s; opacity:.55"></i>
-          <i style="left:17%; height:11%; animation-duration:6.2s;  animation-delay:-0.4s; opacity:.22"></i>
-          <i style="left:24%; height:32%; animation-duration:13s;   animation-delay:-7.1s; opacity:.45"></i>
-          <i style="left:31%; height:14%; animation-duration:8.4s;  animation-delay:-2.9s; opacity:.28"></i>
-          <i style="left:38%; height:22%; animation-duration:10.2s; animation-delay:-5.8s; opacity:.50"></i>
-          <i style="left:44%; height:9%;  animation-duration:5.6s;  animation-delay:-1.9s; opacity:.20"></i>
-          <i style="left:52%; height:28%; animation-duration:12.4s; animation-delay:-8.3s; opacity:.42"></i>
-          <i style="left:59%; height:13%; animation-duration:7.1s;  animation-delay:-3.4s; opacity:.26"></i>
-          <i style="left:66%; height:24%; animation-duration:11.6s; animation-delay:-6.2s; opacity:.52"></i>
-          <i style="left:72%; height:10%; animation-duration:6.8s;  animation-delay:-0.9s; opacity:.24"></i>
-          <i style="left:79%; height:30%; animation-duration:13.8s; animation-delay:-9.5s; opacity:.44"></i>
-          <i style="left:85%; height:15%; animation-duration:8.9s;  animation-delay:-2.2s; opacity:.30"></i>
-          <i style="left:91%; height:20%; animation-duration:10.7s; animation-delay:-5.1s; opacity:.48"></i>
-          <i style="left:96%; height:12%; animation-duration:6.5s;  animation-delay:-3.8s; opacity:.22"></i>
-        </span>
-        <span class="rejilla-fuga"></span>
         <span class="grano"></span>
       </div>
 
-      <!-- LA MARCA EN GRANDE.
-           Arriba del todo se ve el logotipo centrado y a tamaño completo;
-           al bajar se encoge y se desvanece mientras aparece el de la
-           barra, que arranca oculto. La transición la calcula onScroll()
-           en script.js con una sola variable CSS, sin GSAP, para que
-           funcione igual en un teléfono.
-           aria-hidden porque es el MISMO logotipo que ya anuncia el enlace
-           de la barra: repetirlo solo ensuciaría el lector de pantalla. -->
-      <div class="marca-intro sobre-fondo" id="marcaIntro" aria-hidden="true">
-        <span class="marca-intro-mark">
-          <img src="icons/icono-192.png" alt="" width="192" height="192" />
-        </span>
-        <span class="marca-intro-texto">ECO <span class="logo-kas">LÓGICA</span></span>
-        <span class="marca-intro-sub">García · Compra de lógica de celular</span>
-      </div>
-
-      <div class="container hero-grid sobre-fondo">
-        <div class="hero-copy">
-          <p class="hero-badge-pill reveal"><span class="dot"></span>Cobertura activa en <span id="coverageActiveInline">10</span> estados · recolección en toda la República desde 10 kg</p>
-          <h1 class="reveal delay-1">Compramos tu lógica de celular al precio justo por kilo</h1>
-          <p class="lede reveal delay-2">
-            Trabajamos con técnicos, talleres, chatarreros y negocios. Damos precio por tipo, peso y estado
-            del material, y lo confirmamos antes de cerrar cualquier trato. Atención directa por WhatsApp,
-            sin formularios ni registros.
-          </p>
-          <div class="hero-cta reveal delay-3">
-            <a class="btn btn-kit magnetico btn-primary js-wa-link" data-wa-msg="Hola, tengo material para reciclar y quiero una cotización" href="https://wa.me/522227548704?text=Hola%2C%20tengo%20material%20para%20reciclar%20y%20quiero%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Pregunta por tu material</a>
-            <a class="btn btn-kit btn-ghost" href="#precios">Ver precios de hoy</a>
-            <a class="btn btn-kit btn-ghost hero-app-btn" href="#app-logica"><i class="bi bi-cpu" aria-hidden="true"></i> App Detector IC</a>
-          </div>
-
-          <div class="hero-stats reveal delay-4" id="heroStats">
-            <article><p class="stat-number" id="heroStatStates">10+</p><p class="stat-label">Estados activos, resto del país desde 10&nbsp;kg</p></article>
-            <article><p class="stat-number">24h</p><p class="stat-label">Meta de respuesta por WhatsApp</p></article>
-            <article><p class="stat-number" id="heroStatMaterials">6</p><p class="stat-label">Tipos de material que compramos</p></article>
-          </div>
-        </div>
-
-        <div class="hero-media reveal delay-2">
-          <div class="hero-media-frame">
-            <img src="Galeria/logica_celular.webp" alt="Lote real de lógicas de celular recibido para reciclaje"
-              width="526" height="701" fetchpriority="high" decoding="async" />
-            <!-- La misma foto, desenfocada, rellena los lados del marco: la
-                 foto es vertical y el marco horizontal, y antes quedaban dos
-                 bandas grises. Mismo archivo: no se descarga dos veces. -->
-            <img class="hero-media-fondo" src="Galeria/logica_celular.webp" alt="" aria-hidden="true" width="526" height="701" decoding="async" />
-            <div class="hero-media-tag"><span class="dot"></span><span class="label">Lote real recibido</span></div>
-          </div>
-          <div class="hero-media-foot">
-            <div>
-              <p class="foot-label">Mejor precio del catálogo</p>
-              <p class="foot-title" id="heroBestLabel">Lógica de celular · Tipo 1</p>
-            </div>
-            <p class="foot-price" id="heroBestPrice">$5,000&nbsp;– $10,000&nbsp;/kg</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GARANTÍAS DE COMPRA SEGURA -->
-    <section class="trust-strip" aria-label="Garantías de compra segura">
       <div class="container">
-        <div class="trust-grid bento reveal">
-          <div class="trust-card brillo-borde bento-ancho">
-            <span class="trust-icon"><i class="bi bi-camera-video-fill" aria-hidden="true"></i></span>
-            <div class="trust-info">
-              <strong class="trust-title">Pesaje transparente en vivo</strong>
-              <p class="trust-desc">Báscula calibrada frente a ti o en video para envíos foráneos. Cero sorpresas en tus kilos.</p>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-live-pill">
+              <span class="marca-kicker">
+                <span class="marca-pulse" aria-hidden="true"></span>
+                <span>Compra directa · <strong id="coverageActiveInline">10</strong> estados activos</span>
+              </span>
             </div>
-          </div>
-          <div class="trust-card brillo-borde bento-ancho">
-            <span class="trust-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
-            <div class="trust-info">
-              <strong class="trust-title">Pago inmediato en mano</strong>
-              <p class="trust-desc">Efectivo o transferencia SPEI al momento de entregar tu material antes de retirarte.</p>
+
+            <h1 class="hero-title">
+              Compramos tus <span class="hero-highlight">lógicas, RAM y celulares</span> por kilo.
+            </h1>
+
+            <p class="hero-lead">
+              Tarifas públicas en <strong>clasificación general</strong> y nueva compra <strong>Por GB limpia</strong> con tarifa diaria en cada local. Pago al instante.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-kit magnetico" href="#cobertura">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Mapa y locales
+              </a>
+              <a class="btn btn-secondary magnetico" href="#calculadora">
+                <i class="bi bi-calculator-fill" aria-hidden="true"></i> Calcular lote
+              </a>
             </div>
-          </div>
-          <div class="trust-card brillo-borde bento-ancho">
-            <span class="trust-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
-            <div class="trust-info">
-              <strong class="trust-title">Trato directo sin intermediarios</strong>
-              <p class="trust-desc">Somos recicladores directos: tabulador honesto y el mejor precio por kilo del mercado.</p>
-            </div>
-          </div>
-          <div class="trust-card brillo-borde bento-ancho">
-            <span class="trust-icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
-            <div class="trust-info">
-              <strong class="trust-title"><span id="trustPlazas">9</span> plazas y envíos nacionales</strong>
-              <p class="trust-desc">Entrega en tu sucursal más cercana o coordinamos recolección en toda la República desde 10 kg.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- PRECIOS RAPIDOS -->
-    <section id="precios">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <p class="eyebrow eyebrow-linea">Precios por kilo</p>
-            <h2>Lo que estamos comprando hoy</h2>
-          </div>
-          <p>Rangos referenciales. El precio final depende del estado del material y de la plaza donde se entrega.</p>
-        </div>
-        <div class="quick-prices-grid reveal delay-1" id="quickPricesGrid">
-          <div class="skeleton" style="height:180px"></div>
-          <div class="skeleton" style="height:180px"></div>
-          <div class="skeleton" style="height:180px"></div>
-        </div>
-
-        <div style="margin-top:14px" class="reveal delay-2">
-          <div class="price-table" id="priceTable">
-            <div class="skeleton" style="height:260px"></div>
-          </div>
-        </div>
-
-        <div class="precios-extra-hint reveal delay-3">
-          <p><strong>Importante:</strong> el material se compra para destrucción y desguace, por eso el precio es menor que una pieza funcional de reventa.</p>
-          <p>¿Tienes otro tipo de tarjeta o material? <button type="button" class="btn-link text-accent open-material-selector" style="font-weight:700">Explora el catálogo completo con fotos</button> o <a class="text-accent js-wa-link" style="font-weight:700" data-wa-msg="Hola, tengo material para reciclar que no veo en la lista, ¿me pueden cotizar?" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">pregúntanos por WhatsApp</a>.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- DETALLE DE MATERIAL (tipos de celular y otros materiales, unificado).
-         Va justo después de Precios, que es donde se pide ("Ver detalle").
-         Antes estaba después de la calculadora y de "Cómo funciona": el
-         visitante bajaba unos 4000 px, atravesando la sección fijada. -->
-    <section class="material-detail" id="materialDetail">
-      <div class="container">
-        <div class="section-head-solo reveal">
-          <button type="button" class="back-link" id="detailBack"><i class="bi bi-arrow-left" aria-hidden="true"></i> Elegir otro material</button>
-          <p class="eyebrow" id="detailEyebrow">Lógica de celular</p>
-          <h2 id="detailTitle">Tipos y precios según características</h2>
-        </div>
-
-        <div class="type-tabs" id="detailTabs" hidden></div>
-
-        <div class="detail-grid reveal delay-1">
-          <div class="detail-media">
-            <div class="carousel-viewport" id="carouselViewport">
-              <div class="carousel-track" id="carouselTrack"></div>
-              <button type="button" class="carousel-nav carousel-prev" id="carouselPrev" aria-label="Imagen anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
-              <button type="button" class="carousel-nav carousel-next" id="carouselNext" aria-label="Imagen siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-              <div class="carousel-dots" id="carouselDots"></div>
-            </div>
-            <div class="detail-media-foot">
-              <span class="foot-caption" id="detailCaption">Referencia</span>
-              <span class="foot-price" id="detailPrice">$0 – $0 /kg</span>
-            </div>
-          </div>
-          <div class="detail-info">
-            <div>
-              <p class="detail-eyebrow" id="detailInfoEyebrow">Consideraciones</p>
-              <h3>Consideraciones importantes</h3>
-            </div>
-            <ul class="spec-list" id="detailSpecs"></ul>
-            <div class="detail-actions">
-              <a class="btn btn-kit magnetico btn-primary" id="detailWaLink" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Tengo este material</a>
-              <a class="btn btn-kit btn-ghost js-wa-link" id="detailOtherBtn" data-wa-msg="Hola, tengo otro tipo de material para vender que no veo en su lista de precios." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Tengo otro tipo de material</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CALCULADORA DE GANANCIAS -->
-    <section class="calc-section" id="calculadora">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <p class="eyebrow eyebrow-linea"><i class="bi bi-calculator" aria-hidden="true"></i> Cotizador Express</p>
-            <h2>Calcula tus ganancias estimadas</h2>
-          </div>
-          <p>Selecciona tu tipo de material y la cantidad de kilos para calcular cuánto dinero en efectivo recibirás al momento.</p>
-        </div>
-
-        <div class="calc-wrapper reveal delay-1">
-          <div class="calc-inputs">
-            <div class="calc-field">
-              <label class="calc-label" id="calcMaterialLabel" for="calcMaterialSelect">1. Selecciona el tipo de material</label>
-              <div class="calc-material-chips" id="calcMaterialChips" role="radiogroup" aria-labelledby="calcMaterialLabel">
-                <div class="skeleton" style="height:44px;border-radius:10px"></div>
-                <div class="skeleton" style="height:44px;border-radius:10px"></div>
-                <div class="skeleton" style="height:44px;border-radius:10px"></div>
+            <div class="hero-stats" id="heroStats">
+              <div class="hero-stat">
+                <span class="hero-stat-num is-gold" id="heroBestPrice">$10,000</span>
+                <span class="hero-stat-label" id="heroBestLabel">Primera general /kg</span>
               </div>
-              <select id="calcMaterialSelect" class="calc-select" ></select>
+              <div class="hero-stat">
+                <span class="hero-stat-num" id="heroStatStates">10+</span>
+                <span class="hero-stat-label">Estados activos</span>
+              </div>
+              <div class="hero-stat">
+                <span class="hero-stat-num" id="heroStatMaterials">3 Plazas</span>
+                <span class="hero-stat-label">Locales físicos</span>
+              </div>
             </div>
+          </div>
 
-            <div class="calc-field">
-              <div class="calc-weight-header">
-                <label class="calc-label" for="calcWeightInput">2. Peso aproximado de tu lote</label>
-                <div class="calc-weight-fields">
-                  <div class="calc-stepper" title="Kilos enteros">
-                    <button type="button" class="calc-step-btn" id="calcMinusBtn" aria-label="Restar 1 kilo">−</button>
-                    <input type="number" id="calcWeightInput" class="calc-number-input" min="0" max="1000" value="3" step="any" inputmode="decimal" aria-label="Peso aproximado de tu lote, en kilos" />
-                    <span class="calc-unit">kg</span>
-                    <button type="button" class="calc-step-btn" id="calcPlusBtn" aria-label="Sumar 1 kilo">+</button>
-                  </div>
-                  <div class="calc-stepper" title="Gramos adicionales (0 a 999 g)">
-                    <button type="button" class="calc-step-btn" id="calcMinusGramsBtn" aria-label="Restar 50 gramos">−</button>
-                    <input type="number" id="calcGramsInput" class="calc-number-input calc-number-input-grams" min="0" max="999" value="0" step="50" inputmode="numeric" placeholder="0" aria-label="Gramos adicionales" />
-                    <span class="calc-unit">g</span>
-                    <button type="button" class="calc-step-btn" id="calcPlusGramsBtn" aria-label="Sumar 50 gramos">+</button>
-                  </div>
+          <div class="hero-media">
+            <div class="hero-slider" aria-roledescription="carrusel" aria-label="Materiales y modalidades de compra">
+              <div class="hero-slider-viewport">
+                <div class="hero-slider-track" id="heroSliderTrack"></div>
+              </div>
+              <div class="hero-slider-bar" aria-hidden="true">
+                <div class="hero-slider-progress" id="heroSliderProgress"></div>
+              </div>
+              <div class="hero-slider-footer">
+                <div class="hero-slider-dots" id="heroSliderDots"></div>
+                <div class="hero-slider-controls">
+                  <button type="button" class="hero-slider-btn" id="heroSliderPrev" aria-label="Anterior">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="hero-slider-btn" id="heroSliderNext" aria-label="Siguiente">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                  </button>
                 </div>
               </div>
-              <input type="range" id="calcWeightRange" class="calc-slider" min="0" max="50" value="3" step="1" aria-label="Deslizar para ajustar kilos" />
-              <div class="calc-range-marks">
-                <span>0 kg</span>
-                <span>10 kg</span>
-                <span>25 kg</span>
-                <span>50+ kg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GARANTÍAS ==================== -->
+    <section class="trust-strip" aria-label="Garantías de compra">
+      <div class="container">
+        <div class="trust-grid" id="trustPlazas">
+          <div class="trust-item">
+            <div class="trust-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></div>
+            <div>
+              <strong>Pago inmediato</strong>
+              <span>Efectivo o transferencia</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon"><i class="bi bi-cpu-fill" aria-hidden="true"></i></div>
+            <div>
+              <strong>General o Por GB</strong>
+              <span>Tú eliges cómo entregar</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon"><i class="bi bi-search" aria-hidden="true"></i></div>
+            <div>
+              <strong>Revisión a la vista</strong>
+              <span>Chip por chip en báscula</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon"><i class="bi bi-shop-window" aria-hidden="true"></i></div>
+            <div>
+              <strong>Plazas y envíos</strong>
+              <span>Trato directo en México</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PRECIOS (GENERAL + NUEVA POR GB) ==================== -->
+    <section class="section" id="precios">
+      <div class="container">
+        <div class="section-head section-head-split reveal">
+          <div>
+            <span class="section-eyebrow">Tabulador vigente</span>
+            <h2 class="section-title">Precios de compra por kilo</h2>
+            <p class="section-desc">
+              Precios generales públicos y nueva clasificación Por GB (tarifa diaria con cada encargado o local).
+            </p>
+          </div>
+          <span class="pricing-updated-pill">
+            <i class="bi bi-calendar-check" aria-hidden="true"></i>
+            <span id="pricingUpdatedLabel">Tarifas vigentes</span>
+          </span>
+        </div>
+
+        <div class="pricing-mode-bar">
+          <div class="pricing-mode-tabs" role="tablist" aria-label="Modo de clasificación de precios">
+            <button type="button" class="pricing-mode-btn active" role="tab" aria-selected="true" data-pricing-tab="general">
+              <i class="bi bi-layers-fill" aria-hidden="true"></i> Precios generales
+            </button>
+            <button type="button" class="pricing-mode-btn" role="tab" aria-selected="false" data-pricing-tab="gb">
+              <i class="bi bi-stars" aria-hidden="true"></i> Nueva clasificación · Por GB
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm open-material-selector">
+            <i class="bi bi-grid-fill" aria-hidden="true"></i> Ver fichas por foto
+          </button>
+        </div>
+
+        <div id="pricingGeneralPanel" role="tabpanel">
+          <!-- Resumen rápido 1ra / 2da / 3ra -->
+          <div class="celular-tier-strip" id="celularTierStrip"></div>
+          <!-- Rejilla unificada de los 6 materiales (sin duplicar tabla ni slider) -->
+          <div class="quick-prices-grid" id="quickPricesGrid"></div>
+        </div>
+
+        <div id="pricingGbPanel" role="tabpanel" hidden>
+          <div class="gb-requirements-bar">
+            <i class="bi bi-exclamation-diamond-fill" aria-hidden="true"></i>
+            <div>
+              <strong>Nueva clasificación Por GB · Tarifa fijada por cada local o encargado</strong>
+              <p>Entrega separada por capacidad y <strong>100% limpia</strong> (sin cámaras, flex ni blindajes). Cada encargado fija la tarifa del día según mercado.</p>
+            </div>
+          </div>
+          <div class="gb-rates-grid" id="gbRatesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DETALLE DESPLEGABLE DE MATERIAL ==================== -->
+    <section class="section material-detail" id="materialDetail" hidden>
+      <div class="container">
+        <div class="detail-card reveal-scale">
+          <div class="detail-head">
+            <div>
+              <span class="detail-eyebrow" id="detailEyebrow">Detalle</span>
+              <h2 class="detail-title" id="detailTitle">Material</h2>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="detailBack">
+              <i class="bi bi-x-lg" aria-hidden="true"></i> Cerrar ficha
+            </button>
+          </div>
+
+          <div class="type-tabs" id="detailTabs" hidden></div>
+
+          <div class="detail-layout">
+            <div class="carousel-shell">
+              <div class="carousel-viewport" id="carouselViewport">
+                <div class="carousel-track" id="carouselTrack"></div>
+                <button type="button" class="carousel-nav prev" id="carouselPrev" aria-label="Foto anterior">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="carousel-nav next" id="carouselNext" aria-label="Foto siguiente">
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="carousel-dots" id="carouselDots"></div>
+              <div class="carousel-thumbs" id="carouselThumbs"></div>
+            </div>
+
+            <div class="detail-info">
+              <span class="detail-eyebrow" id="detailInfoEyebrow">Especificaciones</span>
+              <div class="detail-price" id="detailPrice">$0 /kg</div>
+              <p class="muted" id="detailCaption">Referencia visual</p>
+              <ul class="detail-specs" id="detailSpecs"></ul>
+              <div class="detail-actions">
+                <a class="btn btn-whatsapp" id="detailWaLink" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+                  <i class="bi bi-whatsapp" aria-hidden="true"></i> Vender este material
+                </a>
+                <button type="button" class="btn btn-secondary" id="detailOtherBtn">Otro material</button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. REGLAS CLARAS DE ENTREGA ==================== -->
+    <section class="section section-alt" id="guia-material">
+      <div class="container">
+        <div class="section-head section-head-split reveal">
+          <div>
+            <span class="section-eyebrow">Reglas de entrega</span>
+            <h2 class="section-title">General vs. Nueva Por GB</h2>
+            <p class="section-desc">Elige cómo entregar tu lote y revisa los ejemplos visuales de material no aceptado.</p>
+          </div>
+          <span class="rules-inspection-pill">
+            <i class="bi bi-search" aria-hidden="true"></i> Revisión chip por chip a la vista
+          </span>
+        </div>
+
+        <div class="rules-compare-grid">
+          <article class="compare-card is-general reveal-left" id="compareCardGeneral">
+            <div class="compare-card-head">
+              <div class="compare-title-wrap">
+                <span class="compare-icon"><i class="bi bi-layers-fill" aria-hidden="true"></i></span>
+                <div>
+                  <h3>Clasificación general</h3>
+                  <span class="compare-sub">Sin desarmar · Pesaje rápido</span>
+                </div>
+              </div>
+              <span class="compare-pill">Entrega rápida</span>
+            </div>
+
+            <dl class="compare-specs">
+              <div class="compare-spec-row">
+                <dt>Preparación</dt>
+                <dd>No requiere separar por GB</dd>
+              </div>
+              <div class="compare-spec-row">
+                <dt>Cámaras y blindajes</dt>
+                <dd><span class="spec-ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Sí se aceptan puestos</span></dd>
+              </div>
+              <div class="compare-spec-row">
+                <dt>Tarifas públicas</dt>
+                <dd class="spec-mono">1ra $10,000 · 2da $2,500 · 3ra $500 /kg</dd>
+              </div>
+            </dl>
+
+            <div class="compare-card-foot">
+              <a class="btn btn-secondary btn-sm" href="#calculadora">
+                <i class="bi bi-calculator-fill" aria-hidden="true"></i> Calcular lote general
+              </a>
+            </div>
+          </article>
+
+          <article class="compare-card is-gold reveal-right" id="compareCardGb">
+            <div class="compare-card-head">
+              <div class="compare-title-wrap">
+                <span class="compare-icon is-gold"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                <div>
+                  <h3>Nueva clasificación · Por GB</h3>
+                  <span class="compare-sub">Lógica limpia y clasificada</span>
+                </div>
+              </div>
+              <span class="compare-pill">Tarifa con encargado</span>
+            </div>
+
+            <dl class="compare-specs">
+              <div class="compare-spec-row">
+                <dt>Preparación</dt>
+                <dd>Separada por capacidad (512 a 8 GB)</dd>
+              </div>
+              <div class="compare-spec-row">
+                <dt>Cámaras y blindajes</dt>
+                <dd><span class="spec-gold"><i class="bi bi-shield-check" aria-hidden="true"></i> 100% limpia (sin piezas ni flex)</span></dd>
+              </div>
+              <div class="compare-spec-row">
+                <dt>Tarifa diaria</dt>
+                <dd>Fijada por local o encargado <span class="spec-note">(si no cumple, pasa a general)</span></dd>
+              </div>
+            </dl>
+
+            <div class="compare-card-foot">
+              <a class="btn btn-primary btn-sm" href="logica/index.html" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-cpu" aria-hidden="true"></i> Abrir Detector IC
+              </a>
+              <a class="btn btn-secondary btn-sm" href="#cobertura">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Ver encargado
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="reject-showcase reveal">
+          <div class="reject-showcase-head">
+            <div class="reject-box-head">
+              <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+              <div>
+                <h3>Material que no se compra</h3>
+                <p>Aplica en clasificación general y Por GB · Toca cualquier ejemplo para ampliarlo</p>
+              </div>
+            </div>
+            <span class="reject-warning-pill">De lo contrario, no se comprará el material</span>
+          </div>
+
+          <div class="reject-visual-grid" id="rejectVisualGrid">
+            <button type="button" class="reject-card" data-reject-img="icons/rechazos/sin-chip.jpg" data-reject-title="Sin chip — Falta memoria IC">
+              <div class="reject-thumb">
+                <img src="icons/rechazos/sin-chip.jpg" alt="Ejemplo de lógica sin chip" loading="lazy" decoding="async" />
+                <span class="reject-x-badge" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
+              </div>
+              <div class="reject-card-meta">
+                <strong>Sin chip</strong>
+                <span>Falta memoria IC</span>
+              </div>
+            </button>
+
+            <button type="button" class="reject-card" data-reject-img="icons/rechazos/chip-roto.jpg" data-reject-title="Chip roto — Fracturado o dañado">
+              <div class="reject-thumb">
+                <img src="icons/rechazos/chip-roto.jpg" alt="Ejemplo de chip roto o fracturado" loading="lazy" decoding="async" />
+                <span class="reject-x-badge" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
+              </div>
+              <div class="reject-card-meta">
+                <strong>Chip roto</strong>
+                <span>Fracturado o dañado</span>
+              </div>
+            </button>
+
+            <button type="button" class="reject-card" data-reject-img="icons/rechazos/quemada.jpg" data-reject-title="Quemada — Daño severo por calor">
+              <div class="reject-thumb">
+                <img src="icons/rechazos/quemada.jpg" alt="Ejemplo de chip quemado" loading="lazy" decoding="async" />
+                <span class="reject-x-badge" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
+              </div>
+              <div class="reject-card-meta">
+                <strong>Quemada</strong>
+                <span>Daño por calor</span>
+              </div>
+            </button>
+
+            <button type="button" class="reject-card" data-reject-img="icons/rechazos/agujereada.jpg" data-reject-title="Agujereada — Chip perforado o manipulado">
+              <div class="reject-thumb">
+                <img src="icons/rechazos/agujereada.jpg" alt="Ejemplo de lógica agujereada" loading="lazy" decoding="async" />
+                <span class="reject-x-badge" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
+              </div>
+              <div class="reject-card-meta">
+                <strong>Agujereada</strong>
+                <span>Chip perforado</span>
+              </div>
+            </button>
+
+            <button type="button" class="reject-card" data-reject-img="icons/rechazos/reemplazado.jpg" data-reject-title="Reemplazado — Chip cambiado o mal resoldado">
+              <div class="reject-thumb">
+                <img src="icons/rechazos/reemplazado.jpg" alt="Ejemplo de chip reemplazado" loading="lazy" decoding="async" />
+                <span class="reject-x-badge" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
+              </div>
+              <div class="reject-card-meta">
+                <strong>Reemplazado</strong>
+                <span>Chip cambiado</span>
+              </div>
+            </button>
+
+            <button type="button" class="reject-card" data-reject-img="icons/rechazos/cortada.jpg" data-reject-title="Placa cortada — Tarjeta incompleta">
+              <div class="reject-thumb">
+                <img src="icons/rechazos/cortada.jpg" alt="Ejemplo de placa cortada" loading="lazy" decoding="async" />
+                <span class="reject-x-badge" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
+              </div>
+              <div class="reject-card-meta">
+                <strong>Placa cortada</strong>
+                <span>Tarjeta partida</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. CALCULADORA (SOLO PRECIOS ORIGINALES) ==================== -->
+    <section class="section" id="calculadora">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">Calculadora</span>
+          <h2 class="section-title">Calcula el valor estimado de tu lote</h2>
+          <p class="section-desc">
+            Tarifas generales por kilo. Elige el material y ajusta el peso para obtener un estimado al instante.
+          </p>
+        </div>
+
+        <div class="calc-wrapper">
+          <div class="calc-panel reveal-left">
+            <span class="calc-label">1. Selecciona el material</span>
+            <div class="calc-material-grid" id="calcMaterialGrid" role="radiogroup" aria-label="Material a calcular"></div>
+
+            <div class="calc-field-row">
+              <div>
+                <label class="calc-label" for="calcWeightInput">2. Peso en kilogramos (kg)</label>
+                <div class="calc-stepper">
+                  <button type="button" id="calcMinusBtn" aria-label="Restar medio kilo">−</button>
+                  <input id="calcWeightInput" type="number" step="0.05" min="0.05" max="50" value="1" />
+                  <button type="button" id="calcPlusBtn" aria-label="Sumar medio kilo">+</button>
+                </div>
+              </div>
+              <div>
+                <label class="calc-label" for="calcGramsInput">Equivalente en gramos (g)</label>
+                <div class="calc-stepper">
+                  <button type="button" id="calcMinusGramsBtn" aria-label="Restar 100 gramos">−</button>
+                  <input id="calcGramsInput" type="number" step="50" min="50" max="50000" value="1000" />
+                  <button type="button" id="calcPlusGramsBtn" aria-label="Sumar 100 gramos">+</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="sr-only" for="calcWeightRange">Ajuste rápido de peso</label>
+            <input class="calc-slider" id="calcWeightRange" type="range" min="0.2" max="20" step="0.1" value="1" />
 
             <div class="calc-quick-pills" id="calcQuickPills">
-              <span class="quick-pill-label">Accesos rápidos:</span>
-              <button type="button" class="quick-pill" data-kg="0" data-g="250">250 g</button>
-              <button type="button" class="quick-pill" data-kg="0" data-g="500">500 g</button>
-              <button type="button" class="quick-pill" data-kg="1" data-g="0">1 kg</button>
-              <button type="button" class="quick-pill is-active" data-kg="3" data-g="0">3 kg</button>
-              <button type="button" class="quick-pill" data-kg="5" data-g="0">5 kg</button>
-              <button type="button" class="quick-pill" data-kg="10" data-g="0">10 kg</button>
-              <button type="button" class="quick-pill" data-kg="20" data-g="0">20 kg</button>
+              <button type="button" class="calc-quick-pill" data-quick-kg="0.25">250 g</button>
+              <button type="button" class="calc-quick-pill" data-quick-kg="0.5">0.5 kg</button>
+              <button type="button" class="calc-quick-pill active" data-quick-kg="1">1 kg</button>
+              <button type="button" class="calc-quick-pill" data-quick-kg="2">2 kg</button>
+              <button type="button" class="calc-quick-pill" data-quick-kg="5">5 kg</button>
+              <button type="button" class="calc-quick-pill" data-quick-kg="10">10 kg</button>
             </div>
           </div>
 
-          <div class="calc-result-card">
-            <div class="result-badge"><span class="live-pulse-dot"></span> <i class="bi bi-cash-stack" aria-hidden="true"></i> Estimación de compra inmediata</div>
-            <p class="result-material-title" id="calcResultTitle">Cargando material…</p>
-            <!-- aria-live: quien usa lector de pantalla escucha el monto nuevo al
-                 cambiar el peso o el material (antes no se enteraba). -->
-            <div class="result-price-wrap" aria-live="polite" aria-atomic="true">
-              <span class="result-currency">MXN</span>
-              <span class="result-amount" id="calcResultAmount">$0 – $0</span>
-            </div>
-            <p class="result-formula" id="calcResultFormula">Calculando según peso y tabulador vigente…</p>
+          <aside class="calc-result-card reveal-right" aria-live="polite">
+            <p class="calc-result-title" id="calcResultTitle">Primera (1ra) · 1 kg</p>
+            <p class="calc-result-amount" id="calcResultAmount">$10,000 MXN</p>
+            <p class="calc-result-formula" id="calcResultFormula">Tarifa general: $10,000 /kg × 1 kg · Aprox. ~45 pzas.</p>
 
-            <div class="result-benefits">
-              <div class="benefit-item"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pago inmediato en efectivo o transferencia</div>
-              <div class="benefit-item"><i class="bi bi-camera-video-fill" aria-hidden="true"></i> Báscula calibrada y pesaje en video/en vivo frente a ti</div>
-              <div class="benefit-item"><i class="bi bi-shield-check" aria-hidden="true"></i> Cero intermediarios ni descuentos sorpresa</div>
-              <div class="benefit-item"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> En sucursal o recolección a domicilio</div>
+            <div class="calc-result-actions">
+              <a class="btn btn-primary magnetico" id="calcWaBtn" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> Cotizar por WhatsApp
+              </a>
+              <button type="button" class="btn btn-secondary" id="calcAddBatchBtn">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i> Agregar a lista
+              </button>
             </div>
 
-            <a class="btn btn-kit magnetico btn-primary btn-block calc-cta-btn" id="calcWaBtn" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
-              <i class="bi bi-whatsapp" aria-hidden="true"></i> Cotizar este lote por WhatsApp
-            </a>
-            <p class="calc-disclaimer">*El valor final se confirma al evaluar el lote físico (chip presente, estado y limpieza). Precios sujetos a actualización.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROCESO: COMO FUNCIONA -->
-    <section class="bg-alt" id="proceso">
-      <div class="container">
-        <div class="section-head-solo reveal">
-          <p class="eyebrow eyebrow-linea">Proceso transparente</p>
-          <h2>Cómo funciona la compra en 3 pasos</h2>
-        </div>
-        <div class="steps">
-          <span class="steps-linea" aria-hidden="true"></span>
-          <article class="step brillo-borde reveal"><span class="step-n">01</span><span class="num-fantasma" aria-hidden="true">01</span><h3>Nos escribes</h3><p>Manda fotos por WhatsApp de tu material, tipo de tarjeta y kilos aproximados.</p></article>
-          <article class="step brillo-borde reveal delay-1"><span class="step-n">02</span><span class="num-fantasma" aria-hidden="true">02</span><h3>Te damos cotización</h3><p>Revisamos tipo, peso y componentes para confirmarte el rango de precio exacto.</p></article>
-          <article class="step brillo-borde reveal delay-2"><span class="step-n">03</span><span class="num-fantasma" aria-hidden="true">03</span><h3>Pago al instante</h3><p>Cerramos el trato con entrega en sucursal o recolección a domicilio y pago inmediato.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- SELECTOR DE MATERIAL -->
-    <section class="selector-modal" id="selectorModal" aria-hidden="true">
-      <div class="selector-overlay" id="selectorOverlay"></div>
-      <div class="selector-panel" role="dialog" aria-modal="true" aria-labelledby="selectorTitle">
-        <button type="button" class="selector-close" id="selectorClose" aria-label="Cerrar selector de material"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-        <div class="selector-head">
-          <h2 id="selectorTitle">¿Qué tipo de material tienes?</h2>
-          <p>Elige tu material para ver precio, imágenes reales y las consideraciones antes de escribirnos.</p>
-        </div>
-        <p class="selector-step-label">1. Elige categoría</p>
-        <!-- Son filtros, no pestañas: role="tab" sin paneles confundía al lector
-             de pantalla. Botones de alternancia (aria-pressed) en un grupo. -->
-        <div class="selector-modes" role="group" aria-label="Categoría de material">
-          <button class="mode-btn is-active" type="button" aria-pressed="true" data-mode="all">Ver todos</button>
-          <button class="mode-btn" type="button" aria-pressed="false" data-mode="celular">Solo celular</button>
-          <button class="mode-btn" type="button" aria-pressed="false" data-mode="otros">Otros tipos</button>
-        </div>
-        <p class="selector-step-label">2. Selecciona material</p>
-        <div class="selector-grid" id="selectorGrid">
-          <div class="skeleton" style="height:100px"></div>
-          <div class="skeleton" style="height:100px"></div>
-          <div class="skeleton" style="height:100px"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SUCURSALES -->
-    <section id="sucursales">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <p class="eyebrow eyebrow-linea">Dónde estamos</p>
-            <h2>Sucursales y contacto directo</h2>
-          </div>
-          <p>Escribe por WhatsApp a tu encargado más cercano o únete al grupo oficial de tu estado.</p>
-        </div>
-        <div class="community-banner reveal">
-          <img src="icons/portadas/portada-comunidad.webp" alt="Comunidad Oficial Eco Lógica García" class="community-banner-thumb" loading="lazy" onerror="this.style.display='none'" />
-          <div class="community-banner-text">
-            <strong>Comunidad y Grupos Oficiales de WhatsApp por Estado:</strong> Únete a nuestra comunidad oficial o entra directamente al grupo de tu región para recibir avisos de cambios de precios, listas actualizadas y coordinar recolecciones de material (grupos moderados, estrictamente cero spam).
-          </div>
-          <a class="btn btn-kit magnetico btn-primary btn-sm community-banner-btn" href="https://chat.whatsapp.com/FqxcY8FG4lCIPCalAgIXZZ" target="_blank" rel="noopener noreferrer">
-            <i class="bi bi-whatsapp" aria-hidden="true"></i> Unirme a la Comunidad
-          </a>
-        </div>
-
-        <!-- Filtros rápidos por estado -->
-        <div class="sucursales-filter-bar reveal delay-1" id="sucursalesFilterBar" role="group" aria-label="Filtrar sucursales por estado">
-          <button type="button" class="sucursal-filter-chip is-active" data-filter="all" aria-pressed="true"><i class="bi bi-grid-fill" aria-hidden="true"></i> Todos</button>
-          <!-- Un chip por cada estado que tenga contacto en data/branches.json:
-               los agrega renderBranches(). Escritos a mano aquí, un estado
-               nuevo del panel no aparecía y uno vaciado dejaba la rejilla
-               en blanco. -->
-        </div>
-
-        <div class="sucursales-grid" id="sucursalesGrid"></div>
-        <div class="sucursal-tip-strip reveal">
-          <p><i class="bi bi-info-circle-fill" aria-hidden="true"></i> <strong>Para cotizar más rápido por WhatsApp:</strong> Envía fotos claras de tu lote, tipo de tarjeta, kilos aproximados y tu ciudad.</p>
-          <a class="btn btn-sm btn-ghost js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Chat general de atención</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- COBERTURA -->
-    <section id="cobertura">
-      <div class="container">
-        <div class="section-head-solo reveal">
-          <p class="eyebrow eyebrow-linea">Logística</p>
-          <h2>Cobertura en la República</h2>
-        </div>
-        <div class="coverage-layout reveal delay-1">
-          <div class="coverage-map-card">
-            <div class="coverage-map-head">
-              <p>Mapa operativo</p>
-              <div class="coverage-map-legend">
-                <span class="legend-item"><i class="legend-dot legend-dot-active"></i>Cobertura activa</span>
-              </div>
-            </div>
-            <div id="coverageMap" class="coverage-map" role="region" aria-label="Mapa de los estados con cobertura activa"></div>
-          </div>
-          <div class="coverage-side">
-            <div class="coverage-block">
-              <div class="coverage-block-head"><p class="title">Cobertura activa</p><p class="kpi" id="coverageActiveKpi">10</p></div>
-              <div class="chip-row" id="coverageActiveChips">
-                <span class="chip chip-active">Puebla</span>
-                <span class="chip chip-active">CDMX</span>
-                <span class="chip chip-active">Estado de México</span>
-                <span class="chip chip-active">Veracruz</span>
-                <span class="chip chip-active">Hidalgo</span>
-                <span class="chip chip-active">Tlaxcala</span>
-                <span class="chip chip-active">Aguascalientes</span>
-                <span class="chip chip-active">Guanajuato</span>
-                <span class="chip chip-active">Tamaulipas</span>
-                <span class="chip chip-active">Guerrero</span>
-              </div>
-            </div>
-            <div class="coverage-block">
-              <div class="coverage-block-head"><p class="title">Estados con recolección</p><p class="kpi" id="coverageRestKpi">22</p></div>
-              <p class="coverage-block-copy">En cualquier estado de la República consideramos la recolección si el lote es de 10 kg o más.</p>
-              <div class="chip-row">
-                <span class="chip chip-min10">Toda la República</span>
-                <span class="chip">Mínimo 10 kg por lote</span>
-              </div>
-              <div class="coverage-rule">
-                <p class="rule-title">Regla para otros estados</p>
-                <p>Si estás en otro estado no hay problema, solo consideramos recolección cuando el lote es de <strong>10 kg o más</strong>.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GALERIA GENERAL -->
-    <section class="bg-alt" id="galeria">
-      <div class="container">
-        <div class="section-head-solo reveal">
-          <p class="eyebrow eyebrow-linea">Operación</p>
-          <h2>Así luce el material que recibimos</h2>
-        </div>
-        <!-- Los filtros los genera renderGalleryGeneral() a partir de las
-             categorías reales de data/gallery.json, igual que las tarjetas
-             de sucursales: si el panel agrega una categoría, su botón
-             aparece solo, sin tocar este archivo. -->
-        <div class="galeria-filtros reveal" id="galleryFilters" role="group" aria-label="Filtrar galería por tipo de material"></div>
-        <div class="gallery-grid" id="galleryGeneral">
-          <div class="skeleton" style="aspect-ratio:4/3"></div>
-          <div class="skeleton" style="aspect-ratio:4/3"></div>
-          <div class="skeleton" style="aspect-ratio:4/3"></div>
-        </div>
-        <div class="galeria-mas">
-          <button type="button" class="btn btn-ghost" id="galleryMore" hidden>Ver más fotos</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq">
-      <div class="container faq-wrap">
-        <div class="section-head-solo reveal">
-          <p class="eyebrow eyebrow-linea">Dudas comunes</p>
-          <h2>Preguntas frecuentes</h2>
-        </div>
-        <div class="faq-list reveal delay-1" id="faqList"></div>
-      </div>
-    </section>
-
-    <!-- APLICACIÓN WEB: DETECTOR IC & CAPACIDAD (ANDROID / IPHONE / PC Y LAPTOP) -->
-    <section class="app-logica-section bg-alt" id="app-logica">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <p class="eyebrow eyebrow-linea">Herramienta para nuestro equipo y socios</p>
-            <h2>Detector IC &amp; Clasificador de Lógica</h2>
-          </div>
-          <p>Aplicación web instalable en Android, iPhone, PC y Laptop para identificar Gigabytes de almacenamiento, RAM y marca al instante.</p>
-        </div>
-
-        <div class="app-showcase brillo-borde reveal delay-1">
-          <div class="app-showcase-grid">
-            <div class="app-showcase-copy">
-              <div class="app-badge-row">
-                <span class="app-live-pill"><span class="live-pulse-dot"></span> HERRAMIENTA OFICIAL · EN LÍNEA</span>
-                <span class="app-platform-pill"><i class="bi bi-laptop" aria-hidden="true"></i> Android · iPhone · PC y Laptop</span>
-              </div>
-
-              <p class="app-showcase-lede">
-                Diseñada para encargados de sucursal, recolectores y técnicos que trabajan con nosotros.
-                Escribe el código grabado sobre el chip de memoria desde tu <strong>celular, computadora o laptop</strong> y conoce al instante sus <strong>Gigabytes de almacenamiento</strong>,
-                <strong>RAM</strong> y <strong>marca</strong>, con dictado por voz en español y contador de lote.
-              </p>
-
-              <div class="app-feature-grid">
-                <article class="app-feature-card brillo-borde">
-                  <span class="app-feature-icon"><i class="bi bi-memory" aria-hidden="true"></i></span>
-                  <div>
-                    <h3>+25,300 Chips en Base</h3>
-                    <p>Decodifica Samsung, Micron FBGA (JZ/JW), SK Hynix, SanDisk y Toshiba / NAND de iPhone al instante.</p>
-                  </div>
-                </article>
-                <article class="app-feature-card brillo-borde">
-                  <span class="app-feature-icon"><i class="bi bi-lightning-fill" aria-hidden="true"></i></span>
-                  <div>
-                    <h3>Voz + Auto-Corrección</h3>
-                    <p>Te dicta los GB en voz alta mientras separas material y corrige errores ópticos (como 0 por O).</p>
-                  </div>
-                </article>
-                <article class="app-feature-card brillo-borde">
-                  <span class="app-feature-icon"><i class="bi bi-calculator" aria-hidden="true"></i></span>
-                  <div>
-                    <h3>Contador de Lote</h3>
-                    <p>Suma tus lógicas por capacidad (16GB a 512GB+) y envía el corte listo directo a WhatsApp.</p>
-                  </div>
-                </article>
-                <article class="app-feature-card brillo-borde">
-                  <span class="app-feature-icon"><i class="bi bi-cloud-check-fill" aria-hidden="true"></i></span>
-                  <div>
-                    <h3>Nube Sincronizada en Vivo</h3>
-                    <p>Cualquier chip o capacidad actualizada desde tu iPhone, Android o PC se actualiza al instante en todos los equipos y apps descargadas.</p>
-                  </div>
-                </article>
-              </div>
-
-              <div class="app-cta-row">
-                <a class="btn btn-kit magnetico btn-primary app-main-cta" href="logica/index.html">
-                  <i class="bi bi-cpu" aria-hidden="true"></i> Abrir Detector IC Ahora
-                </a>
-                <a class="btn btn-kit btn-ghost app-install-cta" href="logica/index.html?instalar=1">
-                  <i class="bi bi-phone" aria-hidden="true"></i> Instalar en Celular o PC
-                </a>
-              </div>
-            </div>
-
-            <!-- MOCKUP INTERACTIVO EN VIVO DEL DETECTOR IC -->
-            <div class="app-showcase-device">
-              <div class="app-phone-mockup brillo-borde" id="appPhoneMockup">
-                <div class="app-phone-notch" aria-hidden="true"></div>
-                <div class="app-phone-header">
-                  <div class="app-phone-brand">
-                    <span class="app-phone-logo"><i class="bi bi-cpu" aria-hidden="true"></i></span>
-                    <div>
-                      <strong>ECO LÓGICA <span>GARCÍA</span></strong>
-                      <small id="appPreviewCloudStatus">25,400+ chips · Nube Sincronizada</small>
-                    </div>
-                  </div>
-                  <span class="app-phone-status">Web App</span>
+            <div class="calc-batch-box" id="calcBatchBox" hidden>
+              <div class="calc-batch-head">
+                <div>
+                  <strong>Lote combinado:</strong>
+                  <span id="calcBatchTotal">$0 MXN</span>
                 </div>
+                <button type="button" class="calc-clear-btn" id="calcClearBatchBtn">Limpiar</button>
+              </div>
+              <div class="calc-batch-list" id="calcBatchList"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
 
-                <div class="app-phone-body">
-                  <p class="app-phone-hint">Prueba un código real aquí o abre la app completa:</p>
-                  <div class="app-phone-chips" id="appPreviewPresets" role="group" aria-label="Códigos de ejemplo">
-                    <button type="button" class="app-preset-chip is-active" data-code="JZ186">JZ186</button>
-                    <button type="button" class="app-preset-chip" data-code="KMDP6001DA">KMDP6001DA</button>
-                    <button type="button" class="app-preset-chip" data-code="H9HQ15AECMMD">H9HQ15</button>
-                    <button type="button" class="app-preset-chip" data-code="SDINDDH4-128G">SDIN-128G</button>
-                    <button type="button" class="app-preset-chip" data-code="K6A6RB5896">K6A6</button>
+    <!-- ==================== 5. PROCESO EN 4 PASOS ==================== -->
+    <section class="section section-alt" id="proceso">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">Cómo funciona</span>
+          <h2 class="section-title">Vende tu material en 4 pasos</h2>
+        </div>
+
+        <div class="steps">
+          <div class="steps-linea" aria-hidden="true"></div>
+          <article class="step-card step">
+            <span class="step-num">01</span>
+            <h3>Elige modalidad</h3>
+            <p>Entrega general rápida o Nueva Por GB limpia.</p>
+          </article>
+          <article class="step-card step">
+            <span class="step-num">02</span>
+            <h3>Ubica tu plaza</h3>
+            <p>Toca tu estado en el mapa para ver local o encargado.</p>
+          </article>
+          <article class="step-card step">
+            <span class="step-num">03</span>
+            <h3>Revisión a la vista</h3>
+            <p>Validamos chip por chip y pesamos en báscula digital.</p>
+          </article>
+          <article class="step-card step">
+            <span class="step-num">04</span>
+            <h3>Pago al instante</h3>
+            <p>Efectivo o transferencia en ese mismo momento.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MAPA INTERACTIVO NACIONAL ==================== -->
+    <section class="section" id="cobertura">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">Mapa interactivo</span>
+          <h2 class="section-title">Locales en Plaza de la Tecnología y encargados</h2>
+          <p class="section-desc">
+            Toca cualquier estado para ver la sucursal con foto real, Google Maps y contactos de empleado y encargado.
+          </p>
+        </div>
+
+        <div class="mexico-map-layout">
+          <div class="mexico-map-stage reveal-left">
+            <div class="map-stage-head">
+              <div class="map-legend">
+                <span class="map-legend-item"><span class="map-dot is-plaza"></span> Plaza de la Tecnología</span>
+                <span class="map-legend-item"><span class="map-dot is-direct"></span> Compra directa</span>
+                <span class="map-legend-item"><span class="map-dot is-coverage"></span> Cobertura</span>
+                <span class="map-legend-item"><span class="map-dot is-shipping"></span> Envío nacional</span>
+              </div>
+              <span class="map-selected-pill" id="mapSelectedPill">Ciudad de México</span>
+            </div>
+
+            <div class="map-svg-wrap">
+              <div id="mexicoMapCanvas"></div>
+              <div class="map-tooltip" id="mexicoMapTooltip" hidden></div>
+            </div>
+
+            <div class="map-quick-groups">
+              <div class="map-quick-row">
+                <span class="map-quick-label"><i class="bi bi-shop-window" aria-hidden="true"></i> Plazas físicas</span>
+                <div class="map-quick-states" id="mapQuickPlazas"></div>
+              </div>
+              <div class="map-quick-row">
+                <span class="map-quick-label"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Compra directa y rutas</span>
+                <div class="map-quick-states" id="mapQuickStates"></div>
+              </div>
+            </div>
+
+            <div class="map-stage-metrics" aria-label="Resumen de cobertura nacional">
+              <div class="map-metric">
+                <strong id="mapMetricPlazas">3</strong>
+                <span>Plazas físicas</span>
+              </div>
+              <div class="map-metric">
+                <strong id="mapMetricStates">10</strong>
+                <span>Estados activos</span>
+              </div>
+              <div class="map-metric">
+                <strong>32</strong>
+                <span>Estados por envío</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-detail-panel reveal-right" id="stateDetailPanel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. GALERÍA REAL ==================== -->
+    <section class="section section-alt" id="galeria">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">Referencias reales</span>
+          <h2 class="section-title">Material que compramos</h2>
+          <p class="section-desc">Toca cualquier foto para ampliarla y comparar tus placas.</p>
+        </div>
+
+        <div class="gallery-filters" id="galleryFilters" role="group" aria-label="Filtrar fotos por categoría"></div>
+        <div class="gallery-grid" id="galleryGeneral"></div>
+        <div class="gallery-more-wrap">
+          <button type="button" class="btn btn-secondary" id="galleryMore" hidden>Ver más fotos</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. PREGUNTAS FRECUENTES (2 COLUMNAS) ==================== -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="faq-layout">
+          <div class="faq-intro reveal-left">
+            <span class="section-eyebrow">Dudas frecuentes</span>
+            <h2 class="section-title">Preguntas sobre pesaje y pago</h2>
+            <p class="section-desc">¿Tienes otra consulta sobre tu lote? Escríbenos directo.</p>
+            <a class="btn btn-whatsapp btn-sm js-wa-link" style="margin-top:18px;" data-wa-msg="Hola ECO LÓGICA García, tengo una duda sobre mi material." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Preguntar por WhatsApp
+            </a>
+          </div>
+          <div class="faq-list reveal-right" id="faqList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. APP DETECTOR IC ==================== -->
+    <section class="section section-alt" id="app-logica">
+      <div class="container">
+        <div class="app-showcase">
+          <div class="reveal-left">
+            <span class="section-eyebrow">Herramienta gratuita · PWA</span>
+            <h2 class="section-title">Detector IC: identifica GB al instante</h2>
+            <p class="section-desc">
+              Lee el código del chip de memoria para clasificar placas limpias (512 a 8 GB). Sugiere chips nuevos o edita el catálogo con aprobación del Administrador.
+            </p>
+            <div class="app-feature-grid">
+              <div class="app-feature-item">
+                <i class="bi bi-wifi-off" aria-hidden="true"></i>
+                <h3>Funciona sin internet</h3>
+                <p>Instálala en Android, iPhone o PC.</p>
+              </div>
+              <div class="app-feature-item">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <h3>Catálogo colaborativo</h3>
+                <p>Sugerencias aprobadas por NIP y sincronizadas.</p>
+              </div>
+            </div>
+            <div class="app-install-guide">
+              <div class="app-os-tabs">
+                <button type="button" class="filter-pill active" id="appOsAndroid">Android</button>
+                <button type="button" class="filter-pill" id="appOsIos">iPhone / iPad</button>
+                <button type="button" class="filter-pill" id="appOsPc">PC / Mac</button>
+              </div>
+              <p class="muted" id="appOsDesc" style="margin:0;font-size:0.84rem;">
+                En Chrome abre ecologicagarcia.com/logica/, toca el menú (⋮) y elige «Instalar aplicación».
+              </p>
+            </div>
+          </div>
+
+          <div class="reveal-right">
+            <div class="app-phone-mockup" id="appPhoneMockup">
+              <div class="app-phone-screen">
+                <div class="app-phone-status">
+                  <span class="app-phone-brand"><i class="bi bi-cpu" aria-hidden="true"></i> DETECTOR IC</span>
+                  <span id="appPreviewCloudStatus">Offline + Nube</span>
+                </div>
+                <div class="app-presets" id="appPreviewPresets"></div>
+                <label class="sr-only" for="appPreviewInput">Código del chip</label>
+                <input class="app-preview-input" id="appPreviewInput" type="text" placeholder="Ej. JZ186, KM8V9001JM..." />
+
+                <div class="app-preview-result" id="appPreviewResult" data-tier="64">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                    <strong style="font-size:1.45rem;color:var(--brand-signal);" id="appPreviewCap">64 GB</strong>
+                    <span style="font-family:var(--font-mono);font-size:0.78rem;color:#cbd5e1;" id="appPreviewCodeHighlight">JZ186</span>
                   </div>
-
-                  <div class="app-phone-search">
-                    <i class="bi bi-cpu" aria-hidden="true"></i>
-                    <input
-                      type="text"
-                      id="appPreviewInput"
-                      value="JZ186"
-                      placeholder="Escribe un código (ej. JZ008, KLMAG...)"
-                      aria-label="Probar código de chip IC"
-                      autocomplete="off"
-                      autocorrect="off"
-                      autocapitalize="characters"
-                      spellcheck="false"
-                    />
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:0.78rem;margin-bottom:8px;">
+                    <div><span style="color:#94a3b8;display:block;">Marca</span><strong id="appPreviewBrand">Micron</strong></div>
+                    <div><span style="color:#94a3b8;display:block;">RAM</span><strong id="appPreviewRam">4GB RAM</strong></div>
+                    <div><span style="color:#94a3b8;display:block;">Tipo</span><strong id="appPreviewType">uMCP</strong></div>
                   </div>
-
-                  <div class="app-phone-result" id="appPreviewResult" aria-live="polite">
-                    <div class="app-phone-result-top">
-                      <div>
-                        <span class="app-phone-cap-label">Almacenamiento</span>
-                        <div class="app-phone-cap-badge" id="appPreviewCap" data-tier="64">64GB</div>
-                      </div>
-                      <div class="app-phone-tier-tag" id="appPreviewTier">Lógica con chip presente</div>
-                    </div>
-
-                    <div class="app-phone-meta-grid">
-                      <div class="app-phone-meta-box">
-                        <span>Marca</span>
-                        <strong id="appPreviewBrand">Micron</strong>
-                      </div>
-                      <div class="app-phone-meta-box">
-                        <span>RAM</span>
-                        <strong id="appPreviewRam">4GB</strong>
-                      </div>
-                      <div class="app-phone-meta-box">
-                        <span>Tipo</span>
-                        <strong id="appPreviewType">uMCP</strong>
-                      </div>
-                    </div>
-
-                    <div class="app-phone-rule" id="appPreviewRule">
-                      <code id="appPreviewCodeHighlight">JZ<mark>186</mark></code>
-                      <span id="appPreviewWhy">FBGA &ldquo;JZ186&rdquo; = 64GB</span>
-                    </div>
-                  </div>
-
-                  <a class="btn btn-kit btn-primary btn-block app-phone-open-link" id="appPreviewOpenLink" href="logica/index.html?q=JZ186">
-                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir en pantalla completa
+                  <div style="font-size:0.75rem;color:#94a3b8;" id="appPreviewRule">Base oficial Micron FBGA</div>
+                  <p style="margin:6px 0 12px;font-size:0.81rem;color:#e2e8f0;" id="appPreviewWhy"></p>
+                  <a class="btn btn-primary btn-sm" id="appPreviewOpenLink" href="logica/index.html" target="_blank" rel="noopener noreferrer" style="width:100%;">
+                    Abrir app completa <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                   </a>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Guía rápida interactiva de instalación a ancho completo -->
-          <div class="app-install-guide">
-            <div class="app-install-tabs" role="tablist" aria-label="Instrucciones de instalación por sistema">
-              <div class="app-install-title-wrap">
-                <i class="bi bi-phone" aria-hidden="true"></i>
-                <span class="app-install-label">¿Cómo instalarla en tu celular, PC o laptop?</span>
-              </div>
-              <div class="app-install-tab-group">
-                <button type="button" class="app-os-tab is-active" role="tab" aria-selected="true" data-os="android">Android (Chrome)</button>
-                <button type="button" class="app-os-tab" role="tab" aria-selected="false" data-os="ios">iPhone / iPad (Safari)</button>
-                <button type="button" class="app-os-tab" role="tab" aria-selected="false" data-os="pc">PC / Laptop (Chrome / Edge)</button>
-              </div>
-            </div>
-            <div class="app-os-panel is-active" id="appOsAndroid" role="tabpanel">
-              <ol class="app-os-steps">
-                <li>
-                  <span class="app-step-num">1</span>
-                  <div class="app-step-body">Abre <a href="logica/index.html"><strong>Detector IC</strong></a> desde el navegador <strong>Chrome</strong> en tu teléfono Android.</div>
-                </li>
-                <li>
-                  <span class="app-step-num">2</span>
-                  <div class="app-step-body">Toca el botón verde <strong>&ldquo;Instalar App&rdquo;</strong> en la barra superior o abre el menú <strong>⋮ ➔ Instalar aplicación</strong>.</div>
-                </li>
-                <li>
-                  <span class="app-step-num">3</span>
-                  <div class="app-step-body">Confirma y quedará el acceso directo en tu pantalla de inicio para entrar en un toque.</div>
-                </li>
-              </ol>
-            </div>
-            <div class="app-os-panel" id="appOsIos" role="tabpanel" hidden>
-              <ol class="app-os-steps">
-                <li>
-                  <span class="app-step-num">1</span>
-                  <div class="app-step-body">Abre <a href="logica/index.html"><strong>Detector IC</strong></a> desde el navegador <strong>Safari</strong> en tu iPhone o iPad.</div>
-                </li>
-                <li>
-                  <span class="app-step-num">2</span>
-                  <div class="app-step-body">Toca el botón <strong>Compartir</strong> en la barra inferior y selecciona <strong>&ldquo;Agregar a inicio&rdquo;</strong>.</div>
-                </li>
-                <li>
-                  <span class="app-step-num">3</span>
-                  <div class="app-step-body">Pulsa <strong>Agregar</strong> arriba a la derecha y ábrela desde tu pantalla principal como aplicación.</div>
-                </li>
-              </ol>
-            </div>
-            <div class="app-os-panel" id="appOsPc" role="tabpanel" hidden>
-              <ol class="app-os-steps">
-                <li>
-                  <span class="app-step-num">1</span>
-                  <div class="app-step-body">Abre <a href="logica/index.html"><strong>Detector IC</strong></a> directamente en <strong>Chrome</strong> o <strong>Edge</strong> desde tu PC o Laptop.</div>
-                </li>
-                <li>
-                  <span class="app-step-num">2</span>
-                  <div class="app-step-body">Úsala directo en el navegador o haz clic en <strong>&ldquo;Instalar App&rdquo;</strong> arriba a la derecha para instalarla en tu Escritorio.</div>
-                </li>
-                <li>
-                  <span class="app-step-num">3</span>
-                  <div class="app-step-body">Quedará un acceso directo en tu Escritorio y Barra de tareas para abrirla rápido en sucursal o bodega.</div>
-                </li>
-              </ol>
-            </div>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- CIERRE -->
-    <section class="no-border">
+    <!-- ==================== CTA FINAL ==================== -->
+    <section class="section cta-band">
       <div class="container">
-        <div class="cta-band-inner brillo-borde reveal">
-          <h2>Tu lógica también tiene valor</h2>
-          <p>Pregunta sin compromiso. Te decimos el rango de precio antes de que muevas el material.</p>
+        <div class="cta-band-inner reveal">
+          <div>
+            <h2>¿Listo para vender tu lote hoy?</h2>
+            <p>Ubica tu plaza en el mapa o cotiza directamente por WhatsApp.</p>
+          </div>
           <div class="cta-band-actions">
-            <a class="btn btn-kit magnetico btn-primary js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp</a>
-            <a class="btn btn-kit btn-ghost" href="#sucursales"><i class="bi bi-geo-alt" aria-hidden="true"></i> Ver sucursales</a>
+            <a class="btn btn-primary magnetico js-wa-link" data-wa-msg="Hola ECO LÓGICA García, quiero vender un lote de tarjetas lógicas." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Cotizar por WhatsApp
+            </a>
+            <a class="btn btn-secondary" href="nosotros.html">Conocer al equipo</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Visor de fotos de la galería (lo controla script.js). -->
+  <div class="selector-modal" id="selectorModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="selectorTitle">
+    <div class="selector-overlay" id="selectorOverlay"></div>
+    <div class="selector-dialog">
+      <div class="selector-head">
+        <h3 id="selectorTitle">¿Qué material vas a vender?</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="selectorClose" aria-label="Cerrar selector">&times;</button>
+      </div>
+      <div class="selector-grid" id="selectorGrid"></div>
+    </div>
+  </div>
+
   <dialog class="visor" id="visorGaleria" aria-labelledby="visorTitulo">
-    <div class="visor-barra">
-      <p class="visor-titulo" id="visorTitulo"></p>
-      <span class="visor-cuenta" id="visorCuenta"></span>
-      <button type="button" class="visor-btn" id="visorCerrar" aria-label="Cerrar foto"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <div class="visor-top">
+      <div>
+        <strong id="visorTitulo">Referencia</strong>
+        <span id="visorCuenta" style="margin-left:10px;font-family:var(--font-mono);font-size:0.8rem;opacity:0.78;">1 / 1</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="visorCerrar" aria-label="Cerrar visor">&times;</button>
     </div>
     <div class="visor-escena" id="visorEscena">
-      <button type="button" class="visor-btn visor-nav" id="visorPrev" aria-label="Foto anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
-      <img id="visorImg" alt="" />
-      <button type="button" class="visor-btn visor-nav" id="visorNext" aria-label="Foto siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <button type="button" class="visor-nav prev" id="visorPrev" aria-label="Foto anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+      <img id="visorImg" src="" alt="" />
+      <button type="button" class="visor-nav next" id="visorNext" aria-label="Foto siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
     </div>
   </dialog>
 
-  <a class="floating-whatsapp js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
-  <button class="back-to-top" id="backToTop" type="button" aria-label="Volver arriba" hidden><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+  <a class="floating-whatsapp js-wa-link" data-wa-msg="Hola ECO LÓGICA García, quiero cotizar material electrónico." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer" aria-label="Cotizar por WhatsApp">
+    <i class="bi bi-whatsapp" aria-hidden="true"></i>
+    <span>Cotizar ahora</span>
+  </a>
+
+  <button class="back-to-top" id="backToTop" type="button" hidden aria-label="Volver arriba">
+    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+  </button>
+
+  <div class="mobile-sticky-bar">
+    <div class="mobile-sticky-inner">
+      <div class="mobile-sticky-info">
+        <span class="mobile-sticky-label" id="mobileStickyLabel">Primera (General)</span>
+        <span class="mobile-sticky-price" id="mobileStickyPrice">1ra $10,000 /kg · + Nueva Por GB</span>
+      </div>
+      <a class="btn btn-whatsapp btn-sm js-wa-link" data-wa-msg="Hola, vi los precios en su página y quiero cotizar." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-whatsapp" aria-hidden="true"></i> Cotizar
+      </a>
+    </div>
+  </div>
+
+  <div class="cookie-banner" id="cookieBanner" hidden role="region" aria-label="Aviso de privacidad local">
+    <p>Solo guardamos tu tema visual en el navegador. <a href="aviso-privacidad.html">Aviso de Privacidad</a>.</p>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="cookieEssentialBtn">Solo esencial</button>
+      <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Entendido</button>
+    </div>
+  </div>
 
   <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <div class="footer-brand-mark">
-          <img src="icons/icono-128.png" alt="" />
-          <span class="logo-text-wrap">
-            <span class="logo-text">ECO <span class="logo-kas">LÓGICA</span></span>
-            <span class="logo-subtext">García</span>
-          </span>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="#inicio" style="color:#ffffff;">
+            <img class="logo-mark" src="icons/icono-128.png" width="40" height="40" alt="ECO LÓGICA García" />
+            <span class="logo-text">
+              <span class="logo-title">ECO LÓGICA <span>García</span></span>
+              <span class="logo-subtext" style="color:rgba(244,246,244,0.68);">Compra directa por kilo</span>
+            </span>
+          </a>
+          <p>Compra directa de lógica de celular, RAM, tablet y laptop en México. Báscula a la vista y pago inmediato.</p>
         </div>
-        <p>Compra de lógica de celular y componentes electrónicos para reciclaje responsable en México.</p>
-        <div class="footer-social js-social-links" hidden></div>
+
+        <div class="footer-col">
+          <h3>Secciones</h3>
+          <ul class="footer-links">
+            <li><a href="#precios">Precios y Por GB</a></li>
+            <li><a href="#guia-material">Reglas de entrega</a></li>
+            <li><a href="#calculadora">Calculadora</a></li>
+            <li><a href="#cobertura">Mapa y Plazas</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Herramientas</h3>
+          <ul class="footer-links">
+            <li><a href="logica/index.html" target="_blank" rel="noopener noreferrer">App Detector IC</a></li>
+            <li><a href="#galeria">Galería real</a></li>
+            <li><a href="nosotros.html">Nuestro equipo</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Contacto</h3>
+          <ul class="footer-links">
+            <li><a class="js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">WhatsApp: <span class="js-wa-text">222 754 8704</span></a></li>
+            <li><a href="#faq">Preguntas frecuentes</a></li>
+          </ul>
+          <div class="topbar-social js-social-links" style="margin-top:12px;"></div>
+        </div>
       </div>
-      <div class="footer-col">
-        <p class="footer-col-title">Secciones</p>
-        <a href="#precios">Precios y catálogo</a>
-        <a href="#calculadora">Calculadora</a>
-        <a href="#proceso">Cómo funciona</a>
-        <a href="#sucursales">Sucursales y WhatsApp</a>
-        <a href="#cobertura">Cobertura</a>
-        <a href="#faq">Preguntas</a>
-        <a href="#app-logica">App Detector IC (Móvil)</a>
-      </div>
-      <div class="footer-col">
-        <p class="footer-col-title">Legales</p>
-        <a href="aviso-privacidad.html">Aviso de privacidad</a>
-        <a href="terminos.html">Términos y condiciones</a>
-        <a href="aviso-privacidad.html#cookies">Cookies</a>
-      </div>
-      <div class="footer-col">
-        <p class="footer-col-title">Contacto</p>
-        <p class="footer-tel js-wa-text">222 754 8704</p>
-        <p class="footer-nota">Recolección a domicilio en el estado de Puebla</p>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <p>© 2026 Eco Lógica García · México</p>
-        <p>Gracias por confiar en Eco Lógica García</p>
+
+      <div class="footer-bottom">
+        <span>© 2026 ECO LÓGICA García · Todos los derechos reservados.</span>
+        <div class="footer-legal">
+          <a href="aviso-privacidad.html">Aviso de privacidad</a>
+          <a href="terminos.html">Términos y condiciones</a>
+        </div>
       </div>
     </div>
   </footer>
 
-  <!-- AVISO DE COOKIES Y ALMACENAMIENTO LOCAL (Solo primera visita) -->
-  <aside class="cookie-banner" id="cookieBanner" role="region" aria-label="Aviso de cookies y privacidad" hidden>
-    <div class="cookie-banner-inner">
-      <div class="cookie-banner-icon" aria-hidden="true">
-        <i class="bi bi-shield-check"></i>
-      </div>
-      <div class="cookie-banner-copy">
-        <strong>Aviso de Cookies y Almacenamiento Local</strong>
-        <p>
-          Este sitio y nuestra aplicación utilizan almacenamiento local únicamente para guardar tus preferencias (como el tema visual y tu contador de lote), sin cookies de rastreo ni publicidad.
-          <a href="aviso-privacidad.html#cookies">Ver política de cookies y privacidad</a>.
-        </p>
-      </div>
-      <div class="cookie-banner-actions">
-        <button type="button" class="btn btn-sm btn-ghost" id="cookieEssentialBtn">Solo esenciales</button>
-        <button type="button" class="btn btn-sm btn-primary" id="cookieAcceptBtn">Aceptar y continuar</button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- BARRA FIJA INFERIOR MÓVIL (<=768px) -->
-  <aside class="mobile-sticky-bar" id="mobileStickyBar" aria-label="Cotización rápida en móvil">
-    <div class="mobile-sticky-inner">
-      <div class="mobile-sticky-info">
-        <span class="mobile-sticky-tag"><i class="bi bi-lightning-fill" aria-hidden="true"></i> <span id="mobileStickyLabel">Celular Tipo 1</span></span>
-        <div class="mobile-sticky-price" id="mobileStickyPrice">$5,000&nbsp;– $10,000&nbsp;/kg</div>
-      </div>
-      <a href="https://wa.me/522227548704?text=Hola%2C%20quiero%20cotizar%20un%20lote%20de%20tarjetas%20con%20Eco%20L%C3%B3gica%20Garc%C3%ADa" class="btn btn-sm btn-primary mobile-sticky-cta js-wa-link" target="_blank" rel="noopener noreferrer" data-wa-msg="Hola, quiero cotizar un lote de tarjetas con Eco Lógica García">
-        <i class="bi bi-whatsapp" aria-hidden="true"></i> Cotizar WhatsApp
-      </a>
-    </div>
-  </aside>
-
-  <!-- leaflet.js ya no se carga aquí: son 147 KB que bloqueaban el render de
-       TODA la página (y con ella el hero, que nace en opacity:0 y solo aparece
-       cuando corre script.js) por un mapa que vive hasta abajo, en "Cobertura",
-       y que mucha gente nunca llega a ver. Ahora lo baja ensureLeafletJs() en
-       script.js, junto con su CSS, cuando esa sección se acerca a pantalla. -->
-  <!-- CARGA CONDICIONAL DE LO QUE SOLO SIRVE EN ESCRITORIO.
-       GSAP (25 KB) + ScrollTrigger (16 KB) + js/motion.js (25 KB) suman
-       66 KB que en un teléfono se descargaban para NADA: motion.js se
-       apaga solo en móvil porque ScrollTrigger costaba demasiados cuadros
-       por segundo. Y js/ui.js solo hace cosas con un puntero fino (bordes
-       que siguen al cursor, botones magnéticos), así que tampoco tiene
-       sentido bajarlo con un dedo.
-       Aquí se decide antes de pedir nada: en móvil son 74 KB que no
-       viajan, y la página queda igual de completa porque script.js vuelve
-       a su sistema de apariciones con IntersectionObserver. -->
   <script>
     (function () {
-      function cargar(lista) {
-        lista.forEach(function (src) {
-          var s = document.createElement("script");
-          s.src = src;
-          // async=false conserva el ORDEN de ejecución entre scripts
-          // insertados por JavaScript; sin esto, ScrollTrigger podría
-          // correr antes que gsap y no registrarse.
-          s.async = false;
-          document.head.appendChild(s);
-        });
+      var minW = false, reduce = false;
+      try {
+        minW = window.matchMedia("(min-width: 901px)").matches;
+        reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      } catch (_e) {}
+      function loadScript(src, cb) {
+        var s = document.createElement("script");
+        s.src = src; s.async = false;
+        if (cb) s.onload = cb;
+        document.head.appendChild(s);
       }
-      var puedo = function (q) { try { return window.matchMedia(q).matches; } catch (_e) { return false; } };
-      var quieto = puedo("(prefers-reduced-motion: reduce)");
-
-      if (puedo("(min-width: 901px)") && !quieto) {
-        // script.js lo consulta: mientras GSAP viene en camino, espera un
-        // momento antes de usar su propio sistema de apariciones, para que
-        // la portada no entre dos veces (primero con CSS y luego con GSAP).
+      if (!reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        loadScript("js/ui.js");
+      }
+      if (minW && !reduce) {
         window.__MOTION_ESPERADO__ = true;
-        cargar([
-          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/gsap.min.js",
-          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/ScrollTrigger.min.js",
-          "js/motion.js",
-        ]);
-      }
-      if (puedo("(hover: hover) and (pointer: fine)")) {
-        cargar(["js/ui.js"]);
+        loadScript("https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js", function () {
+          loadScript("https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js", function () {
+            loadScript("js/motion.js");
+          });
+        });
       }
     })();
   </script>
-
-  <script defer src="js/utils.js"></script>
-  <script defer src="js/fallbacks.js?v=20261112sync"></script>
-  <script defer src="script.js?v=20261112sync"></script>
-  <script defer src="js/temporada.js?v=20261107xmas"></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/fallbacks.js" defer></script>
+  <script src="js/data/mexico-map-svg.js" defer></script>
+  <script src="js/data-store.js" defer></script>
+  <script src="js/components/navigation.js" defer></script>
+  <script src="js/components/sliders.js" defer></script>
+  <script src="js/components/pricing-calc.js" defer></script>
+  <script src="js/components/branches-map.js" defer></script>
+  <script src="js/components/gallery-faq.js" defer></script>
+  <script src="js/components/detector-preview.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/temporada.js?v=20261107xmas" defer></script>
 </body>
 </html>

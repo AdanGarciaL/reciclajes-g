@@ -1,0 +1,405 @@
+/* =========================================================
+   ECO LÓGICA García — Portada Hero, Slider de portada y Trust Strip
+   ========================================================= */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(28px, 4vw, 48px) clamp(32px, 4vw, 52px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-garcia) 6%, var(--bg)) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+}
+.hero .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Píldora de estado en portada ---------- */
+.hero-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.marca-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.marca-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-signal);
+  box-shadow: 0 0 0 0 rgba(63, 216, 106, 0.6);
+  animation: pulseRing 2.2s infinite;
+}
+
+/* ---------- Grid principal del Hero ---------- */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: center;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--brand-garcia);
+  margin-bottom: 12px;
+}
+body.dark-mode .hero-eyebrow { color: var(--brand-signal); }
+
+.hero-title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.4vw, 3.45rem);
+  font-weight: 900;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hero-title .hero-highlight {
+  color: var(--brand-garcia);
+}
+body.dark-mode .hero-title .hero-highlight {
+  color: var(--brand-signal);
+}
+
+.hero-lead {
+  margin: 0 0 24px;
+  font-size: clamp(1rem, 1.35vw, 1.14rem);
+  color: var(--ink-muted);
+  max-width: 56ch;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* ---------- Métricas KPI en portada ---------- */
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.hero-stat {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.hero-stat-num {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.hero-stat-num.is-gold {
+  color: var(--brand-gold-ink);
+}
+body.dark-mode .hero-stat-num.is-gold {
+  color: var(--brand-gold);
+}
+.hero-stat-label {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Hero Showcase Slider ---------- */
+.hero-media {
+  position: relative;
+}
+.hero-slider {
+  position: relative;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.hero-slider-viewport {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--brand-carbon);
+}
+.hero-slider-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+}
+.hero-media-frame {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--brand-carbon);
+}
+.hero-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hero-slide-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 31, 19, 0.08) 28%, rgba(11, 31, 19, 0.9) 100%);
+  pointer-events: none;
+}
+.hero-slide-caption {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  color: #ffffff;
+}
+.hero-slide-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(63, 216, 106, 0.18);
+  border: 1px solid rgba(63, 216, 106, 0.45);
+  color: #A7F3D0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.hero-slide-tag.is-gold {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #FDE68A;
+}
+.hero-slide-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.18rem;
+  line-height: 1.18;
+}
+.hero-slide-sub {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: rgba(244, 246, 244, 0.82);
+}
+.hero-slide-rate {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(11, 31, 19, 0.82);
+  border: 1px solid rgba(63, 216, 106, 0.4);
+  backdrop-filter: blur(8px);
+  text-align: right;
+}
+.hero-slide-rate span {
+  display: block;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  color: rgba(244, 246, 244, 0.75);
+}
+.hero-slide-rate strong {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  color: var(--brand-signal);
+}
+
+/* Barra de progreso y controles del Hero Slider */
+.hero-slider-bar {
+  height: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.hero-slider-progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brand-garcia), var(--brand-signal));
+  transition: width 0.1s linear;
+}
+.hero-slider-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+.hero-slider-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hero-slider-dot {
+  width: 24px;
+  height: 6px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+.hero-slider-dot.active {
+  width: 38px;
+  background: var(--accent-fill);
+}
+.hero-slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-slider-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.hero-slider-btn:hover {
+  background: var(--surface-strong);
+  border-color: var(--border-strong);
+}
+
+/* ---------- Indicador sutil de desplazamiento ---------- */
+.scroll-cue {
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.scroll-cue-dot {
+  width: 22px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  position: relative;
+}
+.scroll-cue-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 4px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--brand-garcia);
+  transform: translateX(-50%);
+  animation: scrollCueBob 1.8s ease-in-out infinite;
+}
+body.dark-mode .scroll-cue-dot::after { background: var(--brand-signal); }
+@keyframes scrollCueBob {
+  0%, 100% { transform: translate(-50%, 0); opacity: 1; }
+  65% { transform: translate(-50%, 10px); opacity: 0.3; }
+}
+
+/* ---------- Franja de garantías (Trust Strip) ---------- */
+.trust-strip {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding-block: 18px;
+}
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+.trust-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand-signal) 16%, var(--surface));
+  color: var(--brand-garcia);
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+body.dark-mode .trust-icon { color: var(--brand-signal); }
+.trust-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.trust-item span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .hero-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hero-stat {
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .hero-stat-num { font-size: 1.05rem; }
+  .hero-stat-label { font-size: 0.68rem; line-height: 1.2; }
+  .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .scroll-cue { display: none; }
+  .hero-slide-caption { flex-direction: column; align-items: flex-start; }
+  .hero-slide-rate { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marca-pulse,
+  .scroll-cue-dot::after { animation: none; }
+}

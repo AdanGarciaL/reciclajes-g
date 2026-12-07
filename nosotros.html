@@ -3,210 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiénes somos | ECO LÓGICA García</title>
-  <meta name="description" content="Conoce al equipo de ECO LÓGICA García: las personas que compran y reciclan lógica de celular, RAM y laptop en México, con trato directo por WhatsApp." />
   <meta name="theme-color" content="#0B3B22" />
+  <title>Nuestro Equipo | ECO LÓGICA García</title>
+  <meta name="description" content="Conoce al equipo detrás de ECO LÓGICA García: especialistas en valuación, clasificación por GB y compra directa de electrónica en México." />
+  <link rel="canonical" href="https://www.ecologicagarcia.com/nosotros.html" />
   <link rel="icon" href="icons/icono-128.png" type="image/png" />
   <link rel="apple-touch-icon" href="icons/icono-192.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="canonical" href="https://www.ecologicagarcia.com/nosotros.html" />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="es_MX" />
-  <meta property="og:site_name" content="ECO LÓGICA García" />
-  <meta property="og:title" content="Quiénes somos | ECO LÓGICA García" />
-  <meta property="og:description" content="El equipo detrás de ECO LÓGICA García: compra de lógica de celular y componentes para reciclaje responsable." />
-  <meta property="og:url" content="https://www.ecologicagarcia.com/nosotros.html" />
-  <meta property="og:image" content="https://www.ecologicagarcia.com/icons/og-image.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Iconos: solo los que usa el sitio (css/iconos.css, ~10 KB), en vez de
-       la librería completa del CDN (~216 KB). Ver scripts/generar-iconos.js. -->
-  <link rel="stylesheet" href="css/iconos.css" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="styles.css?v=20261022b" />
-  <link rel="stylesheet" href="css/kit.css" />
-  <link rel="stylesheet" href="css/temporada.css?v=20261107xmas" />
-
-  <!-- Mismo interruptor de animaciones que la portada (ver index.html). -->
   <script>
     (function () {
-      try {
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          document.documentElement.classList.add("js-motion");
-        }
-      } catch (_e) {}
-    })();
-  </script>
-</head>
-<body>
-  <script>
-    (function () {
+      var reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_e) {}
+      if (!reduce) document.documentElement.classList.add("js-motion");
       try {
         var t = localStorage.getItem("theme-preference");
         if (t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          document.body.classList.add("dark-mode");
+          document.documentElement.dataset.theme = "dark";
         }
       } catch (_e) {}
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/iconos.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/hero.css" />
+  <link rel="stylesheet" href="css/sections.css" />
+  <link rel="stylesheet" href="css/kit.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/temporada.css?v=20261107xmas" />
+</head>
+<body>
+  <script>
+    if (document.documentElement.dataset.theme === "dark") document.body.classList.add("dark-mode");
+  </script>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <div class="topbar">
     <div class="container topbar-inner">
-      <p>Compra · Venta · Reciclaje de componentes electrónicos</p>
-      <div class="topbar-right">
-        <div class="topbar-social js-social-links" hidden></div>
-        <p>Recolección a domicilio en Puebla · <strong><a class="js-wa-link js-wa-text" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">222 754 8704</a></strong></p>
+      <div class="topbar-info">
+        <span><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp: <strong class="js-wa-text">222 754 8704</strong></span>
+        <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Compra directa en toda la República</span>
       </div>
+      <div class="topbar-social js-social-links" aria-label="Redes sociales"></div>
     </div>
   </div>
 
   <header class="site-header" id="siteHeader">
-    <nav class="nav container" aria-label="Principal">
-      <a href="index.html" class="logo" aria-label="ECO LÓGICA García, ir al inicio">
-        <span class="logo-mark"><img src="icons/icono-128.png" alt="" width="52" height="52" /></span>
-        <span class="logo-text-wrap">
-          <span class="logo-text">ECO <span class="logo-kas">LÓGICA</span></span>
-          <span class="logo-subtext">García · Compra de lógica de celular</span>
+    <div class="container nav">
+      <a class="logo" href="index.html">
+        <img class="logo-mark" src="icons/icono-128.png" width="44" height="44" alt="ECO LÓGICA García" />
+        <span class="logo-text">
+          <span class="logo-title">ECO LÓGICA <span>García</span></span>
+          <span class="logo-subtext">Compra directa por kilo</span>
         </span>
       </a>
-      <button class="menu-btn" id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false">Menú</button>
+
       <ul class="nav-links" id="navLinks">
-        <li><a class="enlace-linea" href="index.html#precios">Precios</a></li>
-        <li><a class="enlace-linea" href="index.html#calculadora">Calculadora</a></li>
-        <li><a class="enlace-linea" href="index.html#proceso">Cómo funciona</a></li>
-        <li><a class="enlace-linea" href="index.html#sucursales">Sucursales</a></li>
-        <li><a class="enlace-linea" href="index.html#cobertura">Cobertura</a></li>
-        <li><a class="enlace-linea" href="index.html#galeria">Galería</a></li>
-        <li><a class="enlace-linea" href="index.html#faq">Preguntas</a></li>
-        <li><a class="enlace-linea is-active" href="nosotros.html" aria-current="page">Quiénes somos</a></li>
-        <li><a class="enlace-linea nav-app-pill" href="index.html#app-logica"><i class="bi bi-cpu" aria-hidden="true"></i> Detector IC</a></li>
+        <li><a href="index.html#precios">Precios</a></li>
+        <li><a href="index.html#calculadora">Calculadora</a></li>
+        <li><a href="index.html#cobertura">Mapa y Plazas</a></li>
+        <li><a href="index.html#galeria">Galería</a></li>
+        <li id="navTeamItem"><a href="nosotros.html" aria-current="page">Nosotros</a></li>
+        <li><a class="nav-app-pill" href="logica/index.html" target="_blank" rel="noopener noreferrer"><i class="bi bi-cpu" aria-hidden="true"></i> Detector IC</a></li>
       </ul>
+
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a tema oscuro">
           <i class="bi bi-moon-fill" id="themeIcon" aria-hidden="true"></i>
         </button>
-        <a class="btn btn-kit magnetico btn-primary nav-cta js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Escríbenos</a>
+        <a class="btn btn-whatsapp btn-sm js-wa-link" data-wa-msg="Hola ECO LÓGICA García, quiero cotizar mi material." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-whatsapp" aria-hidden="true"></i> <span>Cotizar</span>
+        </a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir menú">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
       </div>
-    </nav>
+    </div>
   </header>
 
   <main id="contenido" tabindex="-1">
-    <section class="bg-alt nosotros-intro" id="equipo">
+    <section class="section nosotros-intro">
       <div class="container">
-        <div class="section-head-solo reveal">
-          <p class="eyebrow eyebrow-linea">Quiénes somos</p>
-          <h1 class="nosotros-titulo">El equipo detrás de Eco Lógica García</h1>
-          <p class="nosotros-lede">
-            Conoce a las personas que hacen posible el reciclaje electrónico transparente y confiable. Estamos para servirte en cada paso del proceso.
+        <div class="section-head reveal">
+          <span class="section-eyebrow">ECO LÓGICA García</span>
+          <h1 class="section-title">Trato directo, sin intermediarios</h1>
+          <p class="section-desc">
+            Somos un equipo dedicado al reciclaje especializado de placas lógicas, memorias y equipos celulares. Trabajamos con báscula a la vista, revisión transparente chip por chip y pago inmediato.
           </p>
         </div>
-        <!-- Lo llena renderTeam() desde data/team.json (editable en el panel). -->
+      </div>
+    </section>
+
+    <section class="section section-alt" id="equipo">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">Nuestro equipo</span>
+          <h2 class="section-title">Personas detrás de cada cotización</h2>
+          <p class="section-desc">Contacto directo por WhatsApp y redes oficiales para cualquier duda o lote mayorista.</p>
+        </div>
         <div class="team-grid" id="teamGrid"></div>
       </div>
     </section>
 
-    <section class="no-border">
+    <section class="section cta-band">
       <div class="container">
-        <div class="cta-band-inner brillo-borde reveal">
-          <h2>¿Tienes material para vender?</h2>
-          <p>Escríbenos sin compromiso: te damos el rango de precio antes de que muevas tu lote.</p>
+        <div class="cta-band-inner reveal">
+          <div>
+            <h2>¿Tienes material listo para cotizar?</h2>
+            <p>Revisa los precios vigentes en portada o mándanos foto directa por WhatsApp.</p>
+          </div>
           <div class="cta-band-actions">
-            <a class="btn btn-kit magnetico btn-primary js-wa-link" data-wa-msg="Hola, tengo material para reciclar y quiero una cotización" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp</a>
-            <a class="btn btn-kit btn-ghost" href="index.html#precios"><i class="bi bi-tags" aria-hidden="true"></i> Ver precios de hoy</a>
+            <a class="btn btn-primary" href="index.html#precios">Ver precios vigentes</a>
+            <a class="btn btn-secondary js-wa-link" data-wa-msg="Hola, vi su página de equipo y quiero cotizar material." href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp
+            </a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <a class="floating-whatsapp js-wa-link" href="https://wa.me/522227548704" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
-  <button class="back-to-top" id="backToTop" type="button" aria-label="Volver arriba" hidden><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+  <button class="back-to-top" id="backToTop" type="button" hidden aria-label="Volver arriba">
+    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+  </button>
+
+  <div class="cookie-banner" id="cookieBanner" hidden role="region" aria-label="Aviso de privacidad local">
+    <p>Este sitio no usa cookies de rastreo; solo guarda tu preferencia visual en el navegador. <a href="aviso-privacidad.html">Aviso de Privacidad</a>.</p>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="cookieEssentialBtn">Solo esencial</button>
+      <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Entendido</button>
+    </div>
+  </div>
 
   <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <div class="footer-brand-mark">
-          <img src="icons/icono-128.png" alt="" width="34" height="34" />
-          <span class="logo-text-wrap">
-            <span class="logo-text">ECO <span class="logo-kas">LÓGICA</span></span>
-            <span class="logo-subtext">García</span>
-          </span>
+    <div class="container">
+      <div class="footer-bottom" style="border-top:0;padding-top:0;">
+        <span>© 2026 ECO LÓGICA García · Todos los derechos reservados.</span>
+        <div class="footer-legal">
+          <a href="index.html">Inicio</a>
+          <a href="aviso-privacidad.html">Aviso de privacidad</a>
+          <a href="terminos.html">Términos y condiciones</a>
         </div>
-        <p>Compra de lógica de celular y componentes electrónicos para reciclaje responsable en México.</p>
-        <div class="footer-social js-social-links" hidden></div>
-      </div>
-      <div class="footer-col">
-        <p class="footer-col-title">Secciones</p>
-        <a href="index.html#precios">Precios y catálogo</a>
-        <a href="index.html#calculadora">Calculadora</a>
-        <a href="index.html#proceso">Cómo funciona</a>
-        <a href="index.html#sucursales">Sucursales y WhatsApp</a>
-        <a href="index.html#cobertura">Cobertura</a>
-        <a href="index.html#faq">Preguntas</a>
-      </div>
-      <div class="footer-col">
-        <p class="footer-col-title">Legales</p>
-        <a href="aviso-privacidad.html">Aviso de privacidad</a>
-        <a href="terminos.html">Términos y condiciones</a>
-        <a href="aviso-privacidad.html#cookies">Cookies</a>
-      </div>
-      <div class="footer-col">
-        <p class="footer-col-title">Contacto</p>
-        <p class="footer-tel js-wa-text">222 754 8704</p>
-        <p class="footer-nota">Recolección a domicilio en el estado de Puebla</p>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <p>© 2026 Eco Lógica García · México</p>
-        <p>Gracias por confiar en Eco Lógica García</p>
       </div>
     </div>
   </footer>
 
-  <!-- AVISO DE COOKIES Y ALMACENAMIENTO LOCAL (Solo primera visita) -->
-  <aside class="cookie-banner" id="cookieBanner" role="region" aria-label="Aviso de cookies y privacidad" hidden>
-    <div class="cookie-banner-inner">
-      <div class="cookie-banner-icon" aria-hidden="true">
-        <i class="bi bi-shield-check"></i>
-      </div>
-      <div class="cookie-banner-copy">
-        <strong>Aviso de Cookies y Almacenamiento Local</strong>
-        <p>
-          Este sitio y nuestra aplicación utilizan almacenamiento local únicamente para guardar tus preferencias (como el tema visual y tu contador de lote), sin cookies de rastreo ni publicidad.
-          <a href="aviso-privacidad.html#cookies">Ver política de cookies y privacidad</a>.
-        </p>
-      </div>
-      <div class="cookie-banner-actions">
-        <button type="button" class="btn btn-sm btn-ghost" id="cookieEssentialBtn">Solo esenciales</button>
-        <button type="button" class="btn btn-sm btn-primary" id="cookieAcceptBtn">Aceptar y continuar</button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Los efectos de puntero (bordes que siguen al cursor, botones
-       magnéticos) solo con mouse, igual que en la portada. -->
   <script>
     (function () {
+      var minW = false, reduce = false;
       try {
-        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-          var s = document.createElement("script");
-          s.src = "js/ui.js";
-          document.head.appendChild(s);
-        }
+        minW = window.matchMedia("(min-width: 901px)").matches;
+        reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       } catch (_e) {}
+      function loadScript(src, cb) {
+        var s = document.createElement("script");
+        s.src = src; s.async = false;
+        if (cb) s.onload = cb;
+        document.head.appendChild(s);
+      }
+      if (!reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        loadScript("js/ui.js");
+      }
+      if (minW && !reduce) {
+        window.__MOTION_ESPERADO__ = true;
+        loadScript("https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js", function () {
+          loadScript("https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js", function () {
+            loadScript("js/motion.js");
+          });
+        });
+      }
     })();
   </script>
-  <script defer src="js/utils.js"></script>
-  <script defer src="js/fallbacks.js?v=20261022b"></script>
-  <script defer src="script.js?v=20261022b"></script>
-  <script defer src="js/temporada.js?v=20261107xmas"></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/fallbacks.js" defer></script>
+  <script src="js/data-store.js" defer></script>
+  <script src="js/components/navigation.js" defer></script>
+  <script src="js/components/gallery-faq.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/temporada.js?v=20261107xmas" defer></script>
 </body>
 </html>

@@ -5,6 +5,12 @@
 :root {
   color-scheme: dark;
   font-size: 16px;
+  --brand-deep: #0b3b22;
+  --brand-garcia: #1b7f3a;
+  --brand-signal: #3fd86a;
+  --brand-carbon: #040b07;
+  --brand-surface: #08160e;
+  --brand-surface-elevated: #0c2115;
 }
 
 /* ==========================================================================
@@ -20,19 +26,18 @@ html[data-text-scale="large"] {
 }
 
 html[data-text-scale="xlarge"] {
-  font-size: 19.5px;
+  font-size: 19px;
 }
 
 @media (max-width: 420px) {
   html[data-text-scale="large"] {
-    font-size: 17px;
+    font-size: 16.75px;
   }
   html[data-text-scale="xlarge"] {
-    font-size: 18.5px;
+    font-size: 18px;
   }
 }
 
-/* Evitar desbordes en badges y etiquetas técnicas al aumentar la fuente */
 html[data-text-scale="large"] .text-\[10px\],
 html[data-text-scale="large"] .text-\[9px\] {
   font-size: 0.7rem !important;
@@ -55,29 +60,15 @@ html[data-text-scale="xlarge"] .text-\[11px\] {
   line-height: 1.2rem !important;
 }
 
-.adaptive-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-@media (max-width: 639px) {
-  html[data-text-scale="xlarge"] .adaptive-meta-grid {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
-  html[data-text-scale="large"] .adaptive-meta-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 body {
-  background-color: #040806;
+  background-color: #030906;
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.18) 0%, transparent 70%),
-    radial-gradient(ellipse 45% 28% at 50% 0%, rgba(251, 191, 36, 0.055) 0%, transparent 65%),
-    radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.06) 0%, transparent 45%),
-    radial-gradient(rgba(52, 211, 153, 0.08) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+    radial-gradient(ellipse 90% 45% at 50% -12%, rgba(63, 216, 106, 0.22) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 32% at 88% 8%, rgba(27, 127, 58, 0.16) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 28% at 12% 15%, rgba(251, 191, 36, 0.05) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(7, 21, 13, 0.65) 0%, rgba(3, 9, 6, 0.96) 100%),
+    radial-gradient(rgba(63, 216, 106, 0.09) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
   background-attachment: fixed;
   min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
@@ -85,72 +76,106 @@ body {
   overflow-x: hidden;
 }
 
-/* Detalle navideño ejecutivo no intrusivo para la cabecera del Detector IC */
+/* Detalle superior institucional con acento de temporada */
 .xmas-header-lights {
   position: absolute;
   top: 0;
-  left: 14px;
-  right: 14px;
+  left: 16px;
+  right: 16px;
   height: 2.5px;
   border-radius: 999px;
   background: linear-gradient(
     90deg,
     transparent 2%,
-    rgba(16, 185, 129, 0.75) 16%,
-    rgba(239, 68, 68, 0.85) 34%,
+    rgba(63, 216, 106, 0.85) 18%,
+    rgba(239, 68, 68, 0.8) 36%,
     rgba(253, 224, 71, 0.98) 50%,
-    rgba(239, 68, 68, 0.85) 66%,
-    rgba(16, 185, 129, 0.75) 84%,
+    rgba(239, 68, 68, 0.8) 64%,
+    rgba(63, 216, 106, 0.85) 82%,
     transparent 98%
   );
-  box-shadow: 0 1px 10px rgba(251, 191, 36, 0.28);
+  box-shadow: 0 1px 12px rgba(63, 216, 106, 0.35);
   pointer-events: none;
 }
 
-/* Superficies de telemetría de próxima generación */
+/* Superficies corporativas Eco Lógica García */
 .pro-panel {
-  background: linear-gradient(180deg, rgba(13, 25, 18, 0.96) 0%, rgba(7, 14, 10, 0.98) 100%);
-  border: 1px solid rgba(52, 211, 153, 0.22);
-  border-top-color: rgba(110, 231, 183, 0.34);
+  background: linear-gradient(165deg, rgba(12, 31, 20, 0.95) 0%, rgba(6, 15, 10, 0.98) 100%);
+  border: 1px solid rgba(63, 216, 106, 0.22);
+  border-top-color: rgba(110, 231, 183, 0.36);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 12px 30px -8px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px -8px rgba(0, 0, 0, 0.82);
 }
 
 .pro-panel-elevated {
-  background: linear-gradient(180deg, rgba(16, 31, 22, 0.98) 0%, rgba(8, 16, 11, 0.99) 100%);
-  border: 1px solid rgba(52, 211, 153, 0.34);
-  border-top-color: rgba(110, 231, 183, 0.5);
+  background: linear-gradient(165deg, rgba(15, 38, 24, 0.97) 0%, rgba(7, 17, 11, 0.99) 100%);
+  border: 1px solid rgba(63, 216, 106, 0.36);
+  border-top-color: rgba(134, 239, 172, 0.55);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 18px 42px -10px rgba(0, 0, 0, 0.88);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 48px -12px rgba(0, 0, 0, 0.9),
+    0 0 28px rgba(27, 127, 58, 0.14);
 }
 
 .pro-inset {
-  background: linear-gradient(180deg, #030705 0%, #060d09 100%);
-  border: 1px solid rgba(52, 211, 153, 0.2);
+  background: linear-gradient(180deg, #030805 0%, #06120b 100%);
+  border: 1px solid rgba(63, 216, 106, 0.22);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.85),
-    0 1px 0 rgba(255, 255, 255, 0.04);
+    inset 0 2px 6px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Superficie de Chip BGA Físico */
+.chip-silicon-surface {
+  background:
+    radial-gradient(circle at 14px 14px, rgba(255, 255, 255, 0.18) 2px, transparent 3px),
+    linear-gradient(145deg, #161d19 0%, #0a0f0c 55%, #050806 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),
+    0 10px 24px rgba(0, 0, 0, 0.85);
+}
+
+/* Pulso vivo para estado de sincronización */
+@keyframes ecoLivePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.65;
+  }
+}
+
+.eco-live-dot {
+  animation: ecoLivePulse 2.2s ease-in-out infinite;
 }
 
 /* ==========================================================================
-   OPTIMIZACIÓN ESPECIAL PARA iPHONE 14 PRO / 15 PRO / 16 PRO (DYNAMIC ISLAND
-   Y LIQUID GLASS DE iOS) Y PANTALLAS ANDROID
+   OPTIMIZACIÓN ESPECIAL PARA iPHONE 14 PRO / 15 PRO / 16 PRO (DYNAMIC ISLAND)
+   Y PANTALLAS ANDROID
    ========================================================================== */
 .ios-top-shield {
-  background-color: #040806;
-  padding-top: max(env(safe-area-inset-top, 0px), 10px);
+  background-color: rgba(3, 9, 6, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding-top: max(env(safe-area-inset-top, 0px), 8px);
 }
 
 .ios-top-shield-iphone {
-  background-color: #040806;
-  padding-top: max(calc(env(safe-area-inset-top, 0px) + 12px), 20px);
+  background-color: rgba(3, 9, 6, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding-top: max(calc(env(safe-area-inset-top, 0px) + 10px), 16px);
 }
 
 .ios-top-shield-standalone {
-  background-color: #040806;
-  padding-top: max(calc(env(safe-area-inset-top, 0px) + 8px), 52px);
+  background-color: rgba(3, 9, 6, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding-top: max(calc(env(safe-area-inset-top, 0px) + 8px), 50px);
 }
 
 .ios-bottom-dock {
@@ -166,11 +191,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(34, 197, 94, 0.25);
+  background: rgba(63, 216, 106, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(34, 197, 94, 0.5);
+  background: rgba(63, 216, 106, 0.55);
 }
 
 .no-scrollbar::-webkit-scrollbar {

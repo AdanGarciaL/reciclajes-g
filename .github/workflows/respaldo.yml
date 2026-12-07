@@ -2,8 +2,8 @@
 #  - js/fallbacks.js (respaldo de data/*.json que usa el sitio si falla la carga)
 #  - Galeria/_mini/ (miniaturas de 640 px de cada foto de la galería)
 #
-# Se ejecuta cuando el panel interno (o cualquiera) cambia datos o fotos en
-# la rama main. Si no hay nada nuevo que generar, no hace ningún commit.
+# Se ejecuta cuando se actualizan datos o fotos en la rama main.
+# Si no hay nada nuevo que generar, no hace ningún commit.
 name: Respaldo de datos y miniaturas
 
 on:

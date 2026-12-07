@@ -5,8 +5,8 @@
    borde de las tarjetas, los botones que se acercan al puntero, el
    recuadro que se desliza por el menú y la aurora del fondo.
 
-   Pensado para cargarse en las CUATRO páginas (portada, panel interno,
-   términos y aviso de privacidad): todo lo que hace es opcional y se
+   Pensado para cargarse en todas las páginas públicas (portada,
+   nosotros.html y páginas legales): todo lo que hace es opcional y se
    salta solo si el elemento no existe en esa página.
 
    No depende de GSAP. Si GSAP está disponible lo aprovecha para las
@@ -181,7 +181,7 @@
     iniciar();
   }
 
-  // El panel interno y la portada pintan tarjetas después de cargar los
+  // La portada pinta tarjetas dinámicamente después de cargar los
   // datos. Los botones magnéticos nuevos necesitan engancharse también.
   window.__KIT__ = {
     reenganchar: function () {

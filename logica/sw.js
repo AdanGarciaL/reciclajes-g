@@ -1,16 +1,16 @@
-const CACHE_NAME = 'ecologica-garcia-ic-v23';
+const CACHE_NAME = 'ecologica-garcia-ic-v25';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo-ecologica.png',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './assets/apple-touch-icon-q66XNoox.png',
-  './assets/icon-192--oFsYMjq.png',
+  './assets/icon-192-B3KlBdDv.png',
   './assets/icon-DBmVwXEj.svg',
-  './assets/index-D_d893Iv.js',
+  './assets/index-Cd09zNB1.js',
   './assets/manifest-i-u5wQwz.json',
 ];
 

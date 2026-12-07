@@ -77,3 +77,63 @@ const MEXICO_STATES = [
   { id: "zacatecas", name: "Zacatecas", lat: 22.7709, lng: -102.5832 },
 ];
 const TOTAL_MEXICO_STATES = MEXICO_STATES.length;
+
+function waLinkTo(numberDigits, message) {
+  const digits = String(numberDigits || "").replace(/\D/g, "") || "522227548704";
+  const url = `https://wa.me/${digits}`;
+  return message ? `${url}?text=${encodeURIComponent(message)}` : url;
+}
+
+function formatPrice(min, max, unit) {
+  const u = unit ? (String(unit).startsWith("/") ? String(unit) : `/${unit}`) : "/kg";
+  const lo = Number(min || 0).toLocaleString("es-MX");
+  const hi = Number(max || 0).toLocaleString("es-MX");
+  if (!hi || lo === hi) return `$${lo} ${u}`;
+  return `$${lo} – $${hi} ${u}`;
+}
+
+function miniatura(src) {
+  if (!src) return "";
+  return String(src).replace(/^Galeria\//i, "Galeria/_mini/");
+}
+
+function initials(name) {
+  return String(name || "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => (w[0] || "").toUpperCase())
+    .join("") || "EG";
+}
+
+function scrollBehavior() {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  } catch (_e) {
+    return "smooth";
+  }
+}
+
+function animateNumber(el, fromVal, toVal, formatter, duration = 420) {
+  if (!el) return;
+  let reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_e) {}
+  if (reduced || fromVal === toVal) {
+    el.textContent = formatter ? formatter(toVal) : String(toVal);
+    return;
+  }
+  if (el._animRaf) cancelAnimationFrame(el._animRaf);
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const cur = Math.round(fromVal + (toVal - fromVal) * ease);
+    el.textContent = formatter ? formatter(cur) : String(cur);
+    if (t < 1) {
+      el._animRaf = requestAnimationFrame(frame);
+    } else {
+      el._animRaf = null;
+    }
+  }
+  el._animRaf = requestAnimationFrame(frame);
+}

@@ -8,8 +8,8 @@
    busca las clases "bi-…" en los HTML, JS y data/*.json del sitio y
    recorta la fuente a esos iconos (unos pocos KB).
 
-   Cuándo correrlo: si se agrega un icono nuevo en el código o en la lista
-   de iconos del panel (MATERIAL_ICON_PRESETS en admin.js). Un icono que no
+   Cuándo correrlo: si se agrega un icono nuevo en el HTML o en cualquier
+   componente JS / JSON del sitio. Un icono que no
    esté en el recorte simplemente no se dibuja.
 
    Uso (desde la raíz del repositorio):
