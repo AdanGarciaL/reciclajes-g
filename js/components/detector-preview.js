@@ -125,6 +125,9 @@
       const statusEl = document.getElementById("appPreviewCloudStatus");
       if (!input) return;
 
+      if (input.dataset.previewBound === "1") return;
+      input.dataset.previewBound = "1";
+
       if (statusEl) {
         statusEl.textContent = "Offline + Nube";
       }
@@ -163,6 +166,33 @@
           if (osDesc) osDesc.textContent = OS_GUIDES[key];
         });
       });
+
+      const themeBtn = document.getElementById("appPreviewThemeBtn");
+      const screenEl = document.getElementById("appPhoneScreen");
+      if (themeBtn && screenEl) {
+        themeBtn.addEventListener("click", () => {
+          const isLight = screenEl.classList.toggle("is-light-screen");
+          themeBtn.innerHTML = isLight
+            ? '<i class="bi bi-moon-fill" aria-hidden="true"></i>'
+            : '<i class="bi bi-sun-fill" aria-hidden="true"></i>';
+          themeBtn.setAttribute("aria-pressed", String(isLight));
+        });
+      }
+
+      const voiceBtn = document.getElementById("appPreviewVoiceBtn");
+      if (voiceBtn) {
+        voiceBtn.addEventListener("click", () => {
+          if (!("speechSynthesis" in window)) return;
+          const cap = document.getElementById("appPreviewCap")?.textContent || "";
+          const type = document.getElementById("appPreviewType")?.textContent || "";
+          const spoken = `${cap.replace("GB", "gigas")}, ${type}`.trim();
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(spoken);
+          u.lang = "es-MX";
+          u.rate = 1.04;
+          window.speechSynthesis.speak(u);
+        });
+      }
 
       input.value = DEMO_CHIPS[0].code;
       EcoDetectorPreview.renderResult(DEMO_CHIPS[0]);

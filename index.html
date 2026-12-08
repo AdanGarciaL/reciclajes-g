@@ -51,7 +51,7 @@
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/hero.css" />
   <link rel="stylesheet" href="css/sliders.css" />
-  <link rel="stylesheet" href="css/sections.css" />
+  <link rel="stylesheet" href="css/sections.css?v=20261208ic" />
   <link rel="stylesheet" href="css/kit.css" />
   <link rel="stylesheet" href="css/motion.css" />
   <link rel="stylesheet" href="css/temporada.css?v=20261107xmas" />
@@ -718,68 +718,264 @@
     </section>
 
     <!-- ==================== 9. APP DETECTOR IC ==================== -->
-    <section class="section section-alt" id="app-logica">
+    <section class="section section-alt app-section" id="app-logica">
       <div class="container">
         <div class="app-showcase">
-          <div class="reveal-left">
-            <span class="section-eyebrow">Herramienta gratuita · PWA</span>
-            <h2 class="section-title">Detector IC: identifica GB al instante</h2>
-            <p class="section-desc">
-              Lee el código del chip de memoria para clasificar placas limpias (512 a 8 GB). Sugiere chips nuevos o edita el catálogo con aprobación del Administrador.
+          <div class="app-info-col reveal-left">
+            <div class="app-badges-row">
+              <span class="app-live-badge">
+                <span class="app-live-dot" aria-hidden="true"></span>
+                Nueva versión · Gratis y sin anuncios
+              </span>
+              <span class="app-platform-tag">
+                <i class="bi bi-phone" aria-hidden="true"></i> Android · iPhone · PC
+              </span>
+            </div>
+
+            <h2 class="section-title app-headline">
+              Detector IC: identifica los GB de cada placa al instante
+            </h2>
+            <p class="section-desc app-lead">
+              Escribe el código del chip de memoria y consulta al segundo su almacenamiento real (de 512 GB a 8 GB), fabricante y tipo de paquete. Rediseñada desde cero para trabajar rápido en mostrador, incluso sin internet.
             </p>
-            <div class="app-feature-grid">
-              <div class="app-feature-item">
-                <i class="bi bi-wifi-off" aria-hidden="true"></i>
-                <h3>Funciona sin internet</h3>
-                <p>Instálala en Android, iPhone o PC.</p>
+
+            <div class="app-kpi-strip" aria-label="Resumen de la aplicación Detector IC">
+              <div class="app-kpi-tile">
+                <strong>+25,450</strong>
+                <span>Chips en catálogo offline</span>
               </div>
-              <div class="app-feature-item">
-                <i class="bi bi-shield-check" aria-hidden="true"></i>
-                <h3>Catálogo colaborativo</h3>
-                <p>Sugerencias aprobadas por NIP y sincronizadas.</p>
+              <div class="app-kpi-tile">
+                <strong>9+ marcas</strong>
+                <span>Logos y tablas por GB</span>
+              </div>
+              <div class="app-kpi-tile">
+                <strong>100% gratis</strong>
+                <span>Sin registro ni anuncios</span>
               </div>
             </div>
-            <div class="app-install-guide">
-              <div class="app-os-tabs">
-                <button type="button" class="filter-pill active" id="appOsAndroid">Android</button>
-                <button type="button" class="filter-pill" id="appOsIos">iPhone / iPad</button>
-                <button type="button" class="filter-pill" id="appOsPc">PC / Mac</button>
+
+            <div class="app-feature-grid">
+              <div class="app-feature-item">
+                <span class="app-feature-ico" aria-hidden="true"><i class="bi bi-wifi-off"></i></span>
+                <div>
+                  <h3>Sin internet + Nube en vivo</h3>
+                  <p>Úsala offline en Android, iPhone o PC y recibe actualizaciones automáticas al conectarte.</p>
+                </div>
               </div>
-              <p class="muted" id="appOsDesc" style="margin:0;font-size:0.84rem;">
+              <div class="app-feature-item">
+                <span class="app-feature-ico" aria-hidden="true"><i class="bi bi-grid-fill"></i></span>
+                <div>
+                  <h3>Catálogo por marca y GB</h3>
+                  <p>Explora chips ordenados por fabricante y capacidad con códigos más buscados en tiempo real.</p>
+                </div>
+              </div>
+              <div class="app-feature-item">
+                <span class="app-feature-ico" aria-hidden="true"><i class="bi bi-sun-fill"></i></span>
+                <div>
+                  <h3>Modo Claro/Oscuro y voz</h3>
+                  <p>Lectura por voz directa (GB y tipo), letra ajustable (A–A++) y alto contraste bajo sol.</p>
+                </div>
+              </div>
+              <div class="app-feature-item">
+                <span class="app-feature-ico" aria-hidden="true"><i class="bi bi-plus-circle"></i></span>
+                <div>
+                  <h3>Base viva colaborativa</h3>
+                  <p>¿Falta un chip o tiene GB distinto? Sugiérelo con «+Chip» y tras aprobarse se actualiza a todos.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-cta-row">
+              <a class="btn btn-primary app-cta-main" href="logica/index.html" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-cpu-fill" aria-hidden="true"></i>
+                Abrir Detector IC ahora
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </a>
+              <span class="app-cta-note">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                Sin tiendas ni descargas pesadas
+              </span>
+            </div>
+
+            <div class="app-install-guide">
+              <div class="app-install-head">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"></path>
+                  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
+                </svg>
+                <span>Instálala como app en 10 segundos:</span>
+              </div>
+              <div class="app-os-tabs">
+                <button type="button" class="filter-pill active" id="appOsAndroid">
+                  <i class="bi bi-phone" aria-hidden="true"></i> Android
+                </button>
+                <button type="button" class="filter-pill" id="appOsIos">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"></path>
+                  </svg>
+                  iPhone / iPad
+                </button>
+                <button type="button" class="filter-pill" id="appOsPc">
+                  <i class="bi bi-laptop" aria-hidden="true"></i> PC / Mac
+                </button>
+              </div>
+              <p class="app-os-desc" id="appOsDesc">
                 En Chrome abre ecologicagarcia.com/logica/, toca el menú (⋮) y elige «Instalar aplicación».
               </p>
             </div>
           </div>
 
-          <div class="reveal-right">
-            <div class="app-phone-mockup" id="appPhoneMockup">
-              <div class="app-phone-screen">
-                <div class="app-phone-status">
-                  <span class="app-phone-brand"><i class="bi bi-cpu" aria-hidden="true"></i> DETECTOR IC</span>
-                  <span id="appPreviewCloudStatus">Offline + Nube</span>
-                </div>
-                <div class="app-presets" id="appPreviewPresets"></div>
-                <label class="sr-only" for="appPreviewInput">Código del chip</label>
-                <input class="app-preview-input" id="appPreviewInput" type="text" placeholder="Ej. JZ186, KM8V9001JM..." />
+          <div class="app-device-col reveal-right">
+            <div class="app-phone-stage">
+              <div class="app-phone-glow" aria-hidden="true"></div>
 
-                <div class="app-preview-result" id="appPreviewResult" data-tier="64">
-                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-                    <strong style="font-size:1.45rem;color:var(--brand-signal);" id="appPreviewCap">64 GB</strong>
-                    <span style="font-family:var(--font-mono);font-size:0.78rem;color:#cbd5e1;" id="appPreviewCodeHighlight">JZ186</span>
+              <div class="app-phone-mockup" id="appPhoneMockup">
+                <div class="app-phone-island" aria-hidden="true">
+                  <span class="app-island-cam"></span>
+                </div>
+
+                <div class="app-phone-screen" id="appPhoneScreen">
+                  <div class="app-phone-sysbar" aria-hidden="true">
+                    <span>9:41</span>
+                    <span class="app-sysbar-icons">
+                      <svg width="13" height="10" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.5" height="4" rx="0.8"></rect><rect x="5" y="5.5" width="2.5" height="6.5" rx="0.8"></rect><rect x="9" y="3" width="2.5" height="9" rx="0.8"></rect><rect x="13" y="0.5" width="2.5" height="11.5" rx="0.8"></rect></svg>
+                      <svg width="13" height="10" viewBox="0 0 16 12" fill="currentColor"><path d="M8 9.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm-3.2-2a4.8 4.8 0 0 1 6.4 0l-1.1 1.1a3.2 3.2 0 0 0-4.2 0L4.8 7.2zm-2.4-2.4a8.2 8.2 0 0 1 11.2 0l-1.1 1.1a6.6 6.6 0 0 0-9 0L2.4 4.8z"></path></svg>
+                      <svg width="18" height="10" viewBox="0 0 22 11" fill="none"><rect x="0.8" y="0.8" width="17.4" height="9.4" rx="2.4" stroke="currentColor" stroke-width="1.4"></rect><rect x="2.6" y="2.6" width="13.8" height="5.8" rx="1.2" fill="currentColor"></rect><rect x="19.2" y="3.5" width="2" height="4" rx="0.8" fill="currentColor"></rect></svg>
+                    </span>
                   </div>
-                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:0.78rem;margin-bottom:8px;">
-                    <div><span style="color:#94a3b8;display:block;">Marca</span><strong id="appPreviewBrand">Micron</strong></div>
-                    <div><span style="color:#94a3b8;display:block;">RAM</span><strong id="appPreviewRam">4GB RAM</strong></div>
-                    <div><span style="color:#94a3b8;display:block;">Tipo</span><strong id="appPreviewType">uMCP</strong></div>
+
+                  <div class="app-phone-status">
+                    <span class="app-phone-brand">
+                      <span class="app-phone-logo-mark" aria-hidden="true"><i class="bi bi-cpu-fill"></i></span>
+                      <span>
+                        <strong>DETECTOR IC</strong>
+                        <small>ECO LÓGICA</small>
+                      </span>
+                    </span>
+                    <div class="app-phone-top-actions">
+                      <span class="app-cloud-pill" id="appPreviewCloudStatus">Offline + Nube</span>
+                      <button type="button" class="app-theme-toggle-mini" id="appPreviewThemeBtn" title="Probar Modo Claro / Oscuro" aria-label="Cambiar tema de vista previa">
+                        <i class="bi bi-sun-fill" aria-hidden="true"></i>
+                      </button>
+                    </div>
                   </div>
-                  <div style="font-size:0.75rem;color:#94a3b8;" id="appPreviewRule">Base oficial Micron FBGA</div>
-                  <p style="margin:6px 0 12px;font-size:0.81rem;color:#e2e8f0;" id="appPreviewWhy"></p>
-                  <a class="btn btn-primary btn-sm" id="appPreviewOpenLink" href="logica/index.html" target="_blank" rel="noopener noreferrer" style="width:100%;">
-                    Abrir app completa <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                  </a>
+
+                  <div class="app-demo-caption">
+                    <span>Prueba un código aquí:</span>
+                    <span class="app-demo-live-tag">Demo interactiva</span>
+                  </div>
+
+                  <div class="app-presets" id="appPreviewPresets"></div>
+
+                  <div class="app-preview-search-wrap">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <label class="sr-only" for="appPreviewInput">Código del chip</label>
+                    <input class="app-preview-input" id="appPreviewInput" type="text" autocomplete="off" spellcheck="false" placeholder="Ej. JZ186, KM8V9001JM..." />
+                  </div>
+
+                  <div class="app-preview-result" id="appPreviewResult" data-tier="64">
+                    <div class="app-result-band">
+                      <div>
+                        <span class="app-result-kicker">Almacenamiento</span>
+                        <strong class="app-result-cap" id="appPreviewCap">64 GB</strong>
+                      </div>
+                      <div class="app-result-band-right">
+                        <span class="app-result-brand-pill" id="appPreviewBrand">Micron</span>
+                        <button type="button" class="app-voice-mini-btn" id="appPreviewVoiceBtn" title="Escuchar lectura por voz" aria-label="Escuchar almacenamiento y tipo por voz">
+                          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303z"></path>
+                            <path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89z"></path>
+                            <path d="M8.707 11.182A4.5 4.5 0 0 0 10.025 8a4.5 4.5 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="app-result-body">
+                      <div class="app-bga-chip" aria-label="Representación visual del chip BGA">
+                        <span class="app-bga-pin1" aria-hidden="true"></span>
+                        <span class="app-bga-label">IC BGA · CÓDIGO</span>
+                        <code class="app-bga-code" id="appPreviewCodeHighlight">JZ186</code>
+                      </div>
+
+                      <div class="app-result-specs">
+                        <div class="app-spec-cell">
+                          <span>Tipo</span>
+                          <strong id="appPreviewType">uMCP</strong>
+                        </div>
+                        <div class="app-spec-cell">
+                          <span>Paquete / RAM</span>
+                          <strong id="appPreviewRam">4GB RAM</strong>
+                        </div>
+                      </div>
+
+                      <div class="app-result-rule" id="appPreviewRule">Base oficial Micron FBGA</div>
+                      <p class="app-result-why" id="appPreviewWhy"></p>
+
+                      <a class="btn btn-primary btn-sm app-preview-open-btn" id="appPreviewOpenLink" href="logica/index.html" target="_blank" rel="noopener noreferrer">
+                        Abrir app completa <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="app-phone-tabbar" aria-hidden="true">
+                    <span class="app-tab-item active"><i class="bi bi-search"></i> Escáner</span>
+                    <span class="app-tab-item"><i class="bi bi-grid-fill"></i> Catálogo</span>
+                    <span class="app-tab-item"><i class="bi bi-layers-fill"></i> Guía IC</span>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="app-brands-strip reveal" aria-label="Marcas de memoria compatibles en Detector IC">
+          <span class="app-brands-label">Fabricantes compatibles en catálogo:</span>
+          <div class="app-brands-list">
+            <span class="brand-badge brand-samsung" aria-label="Samsung">
+              <svg viewBox="0 0 112 24" height="14" fill="none" aria-hidden="true">
+                <ellipse cx="56" cy="12" rx="53" ry="10.5" fill="#1428A0" stroke="rgba(255,255,255,0.22)" stroke-width="1"></ellipse>
+                <text x="56" y="16.5" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="13.5" letter-spacing="1.6">SAMSUNG</text>
+              </svg>
+            </span>
+
+            <span class="brand-badge brand-hynix" aria-label="SK hynix">
+              <svg viewBox="0 0 24 22" width="15" height="14" fill="none" aria-hidden="true">
+                <path d="M12 11C9 5 2 4 2 9.5C2 13 6.5 14 12 11Z" fill="#EA002C"></path>
+                <path d="M12 11C15 5 22 4 22 9.5C22 13 17.5 14 12 11Z" fill="#F47725"></path>
+                <path d="M12 11C9.5 15.5 6 19 8.5 20.5C10.5 21.5 12 17.5 12 11Z" fill="#F47725"></path>
+                <path d="M12 11C14.5 15.5 18 19 15.5 20.5C13.5 21.5 12 17.5 12 11Z" fill="#EA002C"></path>
+              </svg>
+              <span><b style="color:#FF4D6A">SK</b> hynix</span>
+            </span>
+
+            <span class="brand-badge brand-micron" aria-label="Micron">
+              <svg viewBox="0 0 28 22" width="18" height="14" fill="none" aria-hidden="true">
+                <ellipse cx="14" cy="11" rx="12" ry="5.5" transform="rotate(-22 14 11)" stroke="#00B8F4" stroke-width="2.1"></ellipse>
+                <text x="14" y="15" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="11.5">M</text>
+              </svg>
+              <span>Micron</span>
+            </span>
+
+            <span class="brand-badge brand-sandisk" aria-label="SanDisk Western Digital">
+              <span>SanDisk <small>WD</small></span>
+            </span>
+
+            <span class="brand-badge brand-kioxia" aria-label="KIOXIA Toshiba">
+              <span class="brand-kioxia-dot" aria-hidden="true"></span>
+              <span>KIOXIA</span>
+            </span>
+
+            <span class="brand-badge brand-apple" aria-label="Apple iPhone">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="#FFFFFF" aria-hidden="true">
+                <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"></path>
+              </svg>
+              <span>Apple</span>
+            </span>
+
+            <span class="brand-badge brand-kingston" aria-label="Kingston">Kingston</span>
+            <span class="brand-badge brand-foresee" aria-label="FORESEE">FORESEE</span>
+            <span class="brand-badge brand-ymtc" aria-label="YMTC">YMTC</span>
           </div>
         </div>
       </div>
@@ -947,7 +1143,7 @@
   <script src="js/components/pricing-calc.js" defer></script>
   <script src="js/components/branches-map.js" defer></script>
   <script src="js/components/gallery-faq.js" defer></script>
-  <script src="js/components/detector-preview.js" defer></script>
+  <script src="js/components/detector-preview.js?v=20261208ic" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/temporada.js?v=20261107xmas" defer></script>
 </body>
