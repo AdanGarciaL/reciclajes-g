@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import { LanguageProvider } from './i18n/LanguageContext.jsx';
 import './index.css';
 
 // Defensa global ante promesas rechazadas sin capturar en navegadores móviles (iOS/Android)
@@ -62,9 +63,11 @@ const rootEl = document.getElementById('root');
 if (rootEl) {
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
+      <LanguageProvider>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </LanguageProvider>
     </React.StrictMode>
   );
 }

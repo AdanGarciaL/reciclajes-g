@@ -22,9 +22,11 @@ import {
   normalizeCode,
 } from '../services/icEngine';
 import BrandLogoBadge from './BrandLogos';
+import { useI18n } from '../i18n/LanguageContext';
+import { translate } from '../i18n/translations';
 
 // Extrae la anatomía exacta del código (Inicio + Clave de Capacidad + Terminación) y explicación técnica MIC
-export function highlightCodeDifference(item) {
+export function highlightCodeDifference(item, lang = 'es') {
   try {
     if (!item || !item.code) {
       return { pre: '', highlight: '', post: '', why: '', ruleDetail: '' };
@@ -42,8 +44,12 @@ export function highlightCodeDifference(item) {
         highlight: seg,
         post: code.slice(5),
         isCompletedFromPrefix,
-        why: `Clave "${seg}" = ${cap}`,
-        ruleDetail: `Regla Samsung ${code.startsWith('KLU') ? 'UFS' : 'eMMC'}: las letras "${seg}" en la posición 4–5 definen ${cap} (4G=4GB, 8G=8GB, AG=16GB, BG=32GB, CG=64GB, DG=128GB, EG=256GB, FG=512GB, GG=1TB).`,
+        why: translate(lang, 'diffKeyEq', { seg, cap }),
+        ruleDetail: translate(lang, 'diffRuleSamsungKlm', {
+          kind: code.startsWith('KLU') ? 'UFS' : 'eMMC',
+          seg,
+          cap,
+        }),
       };
     }
 
@@ -54,21 +60,25 @@ export function highlightCodeDifference(item) {
         highlight: seg,
         post: code.slice(5),
         isCompletedFromPrefix,
-        why: `Clave "${seg}" = ${cap}`,
-        ruleDetail: `Regla Samsung uMCP: la 4.ª letra "${code[3]}" define el almacenamiento UFS (${code[3]} = ${cap}) y el 5.º dígito "${code[4]}" define la RAM (${item.ram || 'LPDDR4X/5'}).`,
+        why: translate(lang, 'diffKeyEq', { seg, cap }),
+        ruleDetail: translate(lang, 'diffRuleSamsungUmcp', {
+          c3: code[3],
+          c4: code[4],
+          cap,
+          ram: item.ram || 'LPDDR4X/5',
+        }),
       };
     }
 
     if (/^KM[A-Z0-9]{2}/.test(code)) {
       const seg = code.slice(2, 4);
-      const ninth = code.length >= 10 ? code.slice(8, 10) : '';
       return {
         pre: 'KM',
         highlight: seg,
         post: code.slice(4),
         isCompletedFromPrefix,
-        why: `Serie "${seg}" = ${cap}`,
-        ruleDetail: `Regla Samsung eMCP: la serie "KM${seg}"${ninth ? ` con bloque "${ninth}"` : ''} corresponde a ${cap} de almacenamiento Flash eMMC + ${item.ram ? `${item.ram} RAM` : 'RAM integrada'}.`,
+        why: translate(lang, 'diffSeriesEq', { seg, cap }),
+        ruleDetail: translate(lang, 'diffRuleSamsungEmcp', { seg, cap }),
       };
     }
 
@@ -79,8 +89,8 @@ export function highlightCodeDifference(item) {
         highlight: seg,
         post: code.slice(6),
         isCompletedFromPrefix,
-        why: `Código "${seg}" = ${cap}`,
-        ruleDetail: `Regla SK Hynix: los caracteres "${seg}" en la posición 5–6 de "${code.slice(0, 6)}" indican ${cap} de almacenamiento Flash.`,
+        why: translate(lang, 'diffCodeEq', { seg, cap }),
+        ruleDetail: translate(lang, 'diffRuleHynix', { seg, head: code.slice(0, 6), cap }),
       };
     }
 
@@ -91,8 +101,8 @@ export function highlightCodeDifference(item) {
         highlight: sdinMatch[2],
         post: sdinMatch[3] || '',
         isCompletedFromPrefix,
-        why: `Final "${sdinMatch[2]}" = ${cap}`,
-        ruleDetail: `Regla SanDisk / WD: el número después del guion ("-${sdinMatch[2]}") indica directamente ${cap} de almacenamiento.`,
+        why: translate(lang, 'diffEndEq', { seg: sdinMatch[2], cap }),
+        ruleDetail: translate(lang, 'diffRuleSandisk', { seg: sdinMatch[2], cap }),
       };
     }
 
@@ -105,8 +115,8 @@ export function highlightCodeDifference(item) {
           highlight: m[1],
           post: code.slice(idx + 2),
           isCompletedFromPrefix,
-          why: `Centro "${m[1]}" = ${cap}`,
-          ruleDetail: `Regla Kioxia / Toshiba: el código central "${m[1]}" define ${cap} (G5=4GB, G6=8GB, G7=16GB, G8=32GB, G9=64GB, T0=128GB, T1=256GB, T2=512GB, T3=1TB).`,
+          why: translate(lang, 'diffCenterEq', { seg: m[1], cap }),
+          ruleDetail: translate(lang, 'diffRuleKioxia', { seg: m[1], cap }),
         };
       }
     }
@@ -117,8 +127,8 @@ export function highlightCodeDifference(item) {
         highlight: code.slice(3, 4),
         post: code.slice(4),
         isCompletedFromPrefix,
-        why: `Clave "${code[3]}" = ${cap}`,
-        ruleDetail: `Regla Apple / Kioxia NAND: el 4.º carácter "${code[3]}" define directamente ${cap} de almacenamiento NAND.`,
+        why: translate(lang, 'diffKeyEq', { seg: code[3], cap }),
+        ruleDetail: translate(lang, 'diffRuleAppleKioxia', { seg: code[3], cap }),
       };
     }
 
@@ -128,8 +138,8 @@ export function highlightCodeDifference(item) {
         highlight: code.slice(4, 7),
         post: code.slice(7),
         isCompletedFromPrefix,
-        why: `Clave "${code.slice(4, 7)}" = ${cap}`,
-        ruleDetail: `Regla Apple / Kioxia NAND: el bloque "${code.slice(4, 7)}" indica ${cap} de almacenamiento.`,
+        why: translate(lang, 'diffKeyEq', { seg: code.slice(4, 7), cap }),
+        ruleDetail: translate(lang, 'diffRuleAppleKioxia', { seg: code.slice(4, 7), cap }),
       };
     }
 
@@ -140,8 +150,8 @@ export function highlightCodeDifference(item) {
         highlight: h23Match[2],
         post: h23Match[3] || '',
         isCompletedFromPrefix,
-        why: `Clave "${h23Match[2]}" = ${cap}`,
-        ruleDetail: `Regla Apple / SK Hynix NAND: el bloque "${h23Match[2]}" indica ${cap} (DG8=16GB, EG8=32GB, FG8=64GB, 1T8=128GB, 2T8=256GB, 4T8=512GB).`,
+        why: translate(lang, 'diffKeyEq', { seg: h23Match[2], cap }),
+        ruleDetail: translate(lang, 'diffRuleAppleHynix', { seg: h23Match[2], cap }),
       };
     }
 
@@ -152,8 +162,8 @@ export function highlightCodeDifference(item) {
         highlight: embeddedGbMatch[2],
         post: embeddedGbMatch[3] || '',
         isCompletedFromPrefix,
-        why: `Clave "${embeddedGbMatch[2]}" = ${cap}`,
-        ruleDetail: `El bloque numérico "${embeddedGbMatch[2]}" dentro del código indica directamente ${cap} de almacenamiento.`,
+        why: translate(lang, 'diffKeyEq', { seg: embeddedGbMatch[2], cap }),
+        ruleDetail: translate(lang, 'diffRuleEmbedded', { seg: embeddedGbMatch[2], cap }),
       };
     }
 
@@ -164,7 +174,11 @@ export function highlightCodeDifference(item) {
         post: item.partNumber && item.partNumber !== rawCode ? ` → ${item.partNumber}` : '',
         isCompletedFromPrefix: false,
         why: `FBGA "${rawCode}" = ${cap}`,
-        ruleDetail: `Código corto FBGA de Micron ("${rawCode}") decodificado${item.partNumber && item.partNumber !== rawCode ? ` como ${item.partNumber}` : ''} = ${cap}.`,
+        ruleDetail: translate(lang, 'diffRuleMicronFbga', {
+          raw: rawCode,
+          pn: item.partNumber && item.partNumber !== rawCode ? ` (${item.partNumber})` : '',
+          cap,
+        }),
       };
     }
 
@@ -176,8 +190,11 @@ export function highlightCodeDifference(item) {
         highlight: code.slice(idx, idx + seg.length),
         post: code.slice(idx + seg.length),
         isCompletedFromPrefix,
-        why: `Clave "${seg}" = ${cap}`,
-        ruleDetail: item.explanation || `El segmento "${seg}" identifica la capacidad de ${cap} en esta serie.`,
+        why: translate(lang, 'diffKeyEq', { seg, cap }),
+        ruleDetail:
+          lang === 'es' && item.explanation
+            ? item.explanation
+            : translate(lang, 'diffRuleGenericSeg', { seg, cap }),
       };
     }
 
@@ -186,8 +203,11 @@ export function highlightCodeDifference(item) {
       highlight: code,
       post: '',
       isCompletedFromPrefix,
-      why: `Capacidad ${cap}`,
-      ruleDetail: item.explanation || item.notes || `Memoria verificada de ${cap}.`,
+      why: translate(lang, 'diffCapFallback', { cap }),
+      ruleDetail:
+        lang === 'es' && (item.explanation || item.notes)
+          ? item.explanation || item.notes
+          : translate(lang, 'diffVerifiedFallback', { cap }),
     };
   } catch {
     return { pre: '', highlight: String(item?.code || ''), post: '', why: '', ruleDetail: '' };
@@ -308,7 +328,8 @@ function getShortTypeBadge(rawType) {
 }
 
 function CatalogChipCard({ item, usageCount, rank = null, onSelectChip, onEditChip }) {
-  const diff = highlightCodeDifference(item);
+  const { lang, t } = useI18n();
+  const diff = highlightCodeDifference(item, lang);
   const storageVal = item.storage || item.capacity || '64GB';
   const pillStyle = getCapacityPillStyle(storageVal);
   const typeBadge = getShortTypeBadge(item.type);
@@ -356,13 +377,13 @@ function CatalogChipCard({ item, usageCount, rank = null, onSelectChip, onEditCh
           )}
           {item.isCustom && (
             <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/35 text-[11px] font-bold leading-none">
-              Nube
+              {t('cloudBadge')}
             </span>
           )}
           {displayUses > 0 && (
             <span
               className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-mono text-[11px] font-bold leading-none inline-flex items-center gap-1"
-              title="Total de búsquedas acumuladas"
+              title={t('totalSearchesTooltip')}
             >
               {item.isGlobalTrend && <Globe className="w-3 h-3 shrink-0" />}
               <span>{displayUses}×</span>
@@ -372,7 +393,7 @@ function CatalogChipCard({ item, usageCount, rank = null, onSelectChip, onEditCh
 
         {(item.commonModels || item.notes) && (
           <p className="mt-1.5 text-xs text-gray-400 line-clamp-2 leading-snug">
-            <span className="text-emerald-300/80 font-semibold">Equipos: </span>
+            <span className="text-emerald-300/80 font-semibold">{t('devicesPrefix')}</span>
             {item.commonModels || item.notes}
           </p>
         )}
@@ -385,7 +406,7 @@ function CatalogChipCard({ item, usageCount, rank = null, onSelectChip, onEditCh
           onClick={() => onSelectChip(item)}
           className="text-xs font-extrabold text-[#3FD86A] hover:underline inline-flex items-center gap-1 py-1"
         >
-          <span>Ver en escáner</span>
+          <span>{t('viewInScanner')}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
 
@@ -393,17 +414,27 @@ function CatalogChipCard({ item, usageCount, rank = null, onSelectChip, onEditCh
           <button
             type="button"
             onClick={() => onEditChip(item)}
-            aria-label={`Editar chip ${item.code}`}
+            aria-label={`${t('editBtn')} ${item.code}`}
             className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-emerald-100 font-bold text-xs flex items-center gap-1 transition"
           >
             <Pencil className="w-3.5 h-3.5 text-[#3FD86A]" />
-            <span>Editar</span>
+            <span>{t('editBtn')}</span>
           </button>
         )}
       </div>
     </div>
   );
 }
+
+const BRAND_I18N_KEYS = {
+  Samsung: { shortKey: 'brandShortSamsung', tipKey: 'brandTipSamsung' },
+  'SK Hynix': { shortKey: 'brandShortHynix', tipKey: 'brandTipHynix' },
+  Micron: { shortKey: 'brandShortMicron', tipKey: 'brandTipMicron' },
+  SanDisk: { shortKey: 'brandShortSandisk', tipKey: 'brandTipSandisk' },
+  Kioxia: { shortKey: 'brandShortKioxia', tipKey: 'brandTipKioxia' },
+  iPhone: { shortKey: 'brandShortIphone', tipKey: 'brandTipIphone' },
+  Otras: { labelKey: 'otherBrandsLabel', shortKey: 'brandShortOther', tipKey: 'brandTipOther' },
+};
 
 export default function BrandTablesView({
   onSelectChip,
@@ -417,10 +448,24 @@ export default function BrandTablesView({
   usageVersion = 0,
   trendsVersion = 0,
 }) {
+  const { t } = useI18n();
   const [selectedScope, setSelectedScope] = useState(initialScope || 'ALL');
   const [selectedCapTier, setSelectedCapTier] = useState('ALL');
   const [searchText, setSearchText] = useState('');
   const [expandedBrands, setExpandedBrands] = useState({});
+
+  function getBrandLabel(bg) {
+    const keys = BRAND_I18N_KEYS[bg.id];
+    return keys?.labelKey ? t(keys.labelKey) : bg.label;
+  }
+  function getBrandShortDesc(bg) {
+    const keys = BRAND_I18N_KEYS[bg.id];
+    return keys?.shortKey ? t(keys.shortKey) : bg.shortDesc;
+  }
+  function getBrandTip(bg) {
+    const keys = BRAND_I18N_KEYS[bg.id];
+    return keys?.tipKey ? t(keys.tipKey) : bg.tip;
+  }
 
   React.useEffect(() => {
     if (initialScope && initialScope !== 'ALL') {
@@ -561,14 +606,14 @@ export default function BrandTablesView({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-base sm:text-lg font-black text-white leading-tight">
-                  Catálogo IC
+                  {t('catalogTitle')}
                 </h1>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-mono text-xs font-bold">
                   {filteredItems.length}
                 </span>
               </div>
               <p className="text-xs text-emerald-200/75 hidden sm:block">
-                Organizado por marca y capacidad en GB · Toca un chip para ver su lectura
+                {t('catalogSubtitle')}
               </p>
             </div>
           </div>
@@ -580,15 +625,15 @@ export default function BrandTablesView({
               maxLength={48}
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Buscar código, marca o equipo..."
-              aria-label="Buscar en el catálogo"
+              placeholder={t('catalogSearchPlaceholder')}
+              aria-label={t('catalogSearchAria')}
               className="w-full pl-10 pr-10 py-2 rounded-xl pro-inset text-base sm:text-sm font-mono text-white focus:outline-none focus:border-[#3FD86A]"
             />
             {searchText && (
               <button
                 type="button"
                 onClick={() => setSearchText('')}
-                aria-label="Limpiar búsqueda"
+                aria-label={t('clearSearchAria')}
                 className="touch-target absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-white flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
@@ -601,7 +646,7 @@ export default function BrandTablesView({
         <div
           className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
           role="tablist"
-          aria-label="Filtrar por marca"
+          aria-label={t('filterByBrandAria')}
         >
           <button
             type="button"
@@ -614,7 +659,7 @@ export default function BrandTablesView({
                 : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
             }`}
           >
-            Todas ({allCatalog.length})
+            {t('allBrandsTab', { count: allCatalog.length })}
           </button>
 
           <button
@@ -629,7 +674,7 @@ export default function BrandTablesView({
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>Más Buscados</span>
+            <span>{t('mostSearchedCatalogTab')}</span>
             {missingDemandedCodes.length > 0 && (
               <span
                 className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-black leading-none ${
@@ -656,7 +701,7 @@ export default function BrandTablesView({
               }`}
             >
               <Cloud className="w-3.5 h-3.5" />
-              <span>Nube ({customChips.length})</span>
+              <span>{t('cloudTabCount', { count: customChips.length })}</span>
             </button>
           )}
 
@@ -700,7 +745,7 @@ export default function BrandTablesView({
                   {pill.dot && (
                     <span className={`w-2 h-2 rounded-full shrink-0 ${pill.dot}`} />
                   )}
-                  <span>{pill.label}</span>
+                  <span>{pill.id === 'ALL' ? t('allCapsPill') : pill.label}</span>
                 </button>
               );
             })}
@@ -712,7 +757,7 @@ export default function BrandTablesView({
               onClick={clearFilters}
               className="text-xs font-bold text-[#3FD86A] hover:underline whitespace-nowrap shrink-0"
             >
-              Limpiar
+              {t('clearFiltersShort')}
             </button>
           )}
         </div>
@@ -734,15 +779,14 @@ export default function BrandTablesView({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-sm sm:text-base font-black text-white">
-                        Códigos Buscados Que Faltan en la Base
+                        {t('missingCodesTitle')}
                       </h2>
                       <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black font-mono text-xs font-black">
                         {missingDemandedCodes.length}
                       </span>
                     </div>
                     <p className="text-xs text-amber-200/80 mt-0.5 leading-snug">
-                      Equipos de la red buscaron estos códigos y aún no tienen GB asignados. Toca{' '}
-                      <strong>+ Agregar</strong> para darlos de alta para todos.
+                      {t('missingCodesDesc')}
                     </p>
                   </div>
                 </div>
@@ -759,8 +803,8 @@ export default function BrandTablesView({
                         {m.code}
                       </div>
                       <div className="text-xs text-amber-200/80 font-mono mt-0.5">
-                        {m.count} {m.count === 1 ? 'búsqueda' : 'búsquedas'}
-                        {m.deviceCount > 1 ? ` · ${m.deviceCount} equipos` : ''}
+                        {m.count} {m.count === 1 ? t('searchSingular') : t('searchPlural')}
+                        {m.deviceCount > 1 ? ` · ${t('devicesCount', { count: m.deviceCount })}` : ''}
                       </div>
                     </div>
                     {onAddMissingCode && (
@@ -770,7 +814,7 @@ export default function BrandTablesView({
                         className="touch-target px-3 py-1.5 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs flex items-center gap-1 shrink-0 transition"
                       >
                         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>Agregar</span>
+                        <span>{t('addBtnShort')}</span>
                       </button>
                     )}
                   </div>
@@ -785,10 +829,10 @@ export default function BrandTablesView({
               <div className="min-w-0">
                 <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
                   <Globe className="w-4 h-4 text-[#3FD86A] shrink-0" />
-                  <span>Top Chips Más Buscados (Global)</span>
+                  <span>{t('topGlobalTitle')}</span>
                 </h2>
                 <p className="text-xs text-emerald-200/75 mt-0.5">
-                  Se retroalimenta automáticamente con las consultas de todos los teléfonos y PCs
+                  {t('topGlobalDesc')}
                 </p>
               </div>
               {onRefreshTrends && (
@@ -799,20 +843,20 @@ export default function BrandTablesView({
                   className="px-3 py-1.5 rounded-xl pro-inset hover:border-emerald-400/50 text-xs font-bold text-emerald-200 inline-flex items-center gap-1.5 shrink-0 disabled:opacity-60"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingTrends ? 'animate-spin' : ''}`} />
-                  <span>{isRefreshingTrends ? 'Actualizando...' : 'Actualizar'}</span>
+                  <span>{isRefreshingTrends ? t('updatingShort') : t('refreshBtn')}</span>
                 </button>
               )}
             </div>
 
             {filteredItems.length === 0 ? (
               <div className="p-6 text-center space-y-2">
-                <p className="text-sm font-bold text-white">No hay coincidencias con ese filtro</p>
+                <p className="text-sm font-bold text-white">{t('noFilterMatches')}</p>
                 <button
                   type="button"
                   onClick={clearFilters}
                   className="px-4 py-2 rounded-xl bg-[#3FD86A] text-black font-black text-xs"
                 >
-                  Limpiar filtros
+                  {t('clearFiltersBtn')}
                 </button>
               </div>
             ) : (
@@ -837,15 +881,13 @@ export default function BrandTablesView({
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="rounded-3xl pro-panel p-8 text-center space-y-3">
-          <p className="text-sm font-bold text-white">
-            No encontramos chips con esa combinación de filtros
-          </p>
+          <p className="text-sm font-bold text-white">{t('noChipsFoundFilter')}</p>
           <button
             type="button"
             onClick={clearFilters}
             className="px-4 py-2.5 rounded-xl bg-[#3FD86A] text-black font-black text-xs sm:text-sm"
           >
-            Mostrar todo el catálogo
+            {t('showFullCatalog')}
           </button>
         </div>
       ) : selectedScope === 'ALL' && !searchText.trim() ? (
@@ -863,10 +905,10 @@ export default function BrandTablesView({
                   </div>
                   <div className="min-w-0">
                     <h2 className="text-sm sm:text-base font-black text-white">
-                      Recién Actualizados en Nube
+                      {t('recentCloudTitle')}
                     </h2>
                     <p className="text-xs text-amber-200/75">
-                      {customChips.length} chip(s) agregados o corregidos para todos los equipos
+                      {t('recentCloudDesc', { count: customChips.length })}
                     </p>
                   </div>
                 </div>
@@ -875,7 +917,7 @@ export default function BrandTablesView({
                   onClick={() => setSelectedScope('CUSTOM_SYNCED')}
                   className="text-xs font-extrabold text-amber-300 hover:underline inline-flex items-center gap-0.5 shrink-0"
                 >
-                  <span>Ver todos</span>
+                  <span>{t('viewAllBtn')}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -904,6 +946,7 @@ export default function BrandTablesView({
             const previewCount = 4;
             const visibleList = isExpanded ? section.items : section.items.slice(0, previewCount);
             const hasMore = section.items.length > previewCount;
+            const secLabel = getBrandLabel(section);
 
             return (
               <section key={section.id} className="rounded-3xl pro-panel p-4 sm:p-5 space-y-3.5">
@@ -913,13 +956,15 @@ export default function BrandTablesView({
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <BrandLogoBadge brand={section.id} size="md" />
                       <h2 className="text-base sm:text-lg font-black text-white leading-tight">
-                        {section.label}
+                        {secLabel}
                       </h2>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-mono text-xs font-bold">
                         {section.items.length}
                       </span>
                     </div>
-                    <p className="text-xs text-emerald-200/80 leading-relaxed">{section.tip}</p>
+                    <p className="text-xs text-emerald-200/80 leading-relaxed">
+                      {getBrandTip(section)}
+                    </p>
                   </div>
 
                   <button
@@ -927,7 +972,7 @@ export default function BrandTablesView({
                     onClick={() => setSelectedScope(section.id)}
                     className="self-start sm:self-center px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[#3FD86A] font-bold text-xs inline-flex items-center gap-1 shrink-0 transition"
                   >
-                    <span>Ver por GB</span>
+                    <span>{t('viewByGbBtn')}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -961,8 +1006,8 @@ export default function BrandTablesView({
                     />
                     <span>
                       {isExpanded
-                        ? `Mostrar menos de ${section.label}`
-                        : `Ver los ${section.items.length} chips de ${section.label}`}
+                        ? t('showLessBrand', { brand: secLabel })
+                        : t('showAllBrandChips', { count: section.items.length, brand: secLabel })}
                     </span>
                   </button>
                 )}
@@ -981,13 +1026,15 @@ export default function BrandTablesView({
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <BrandLogoBadge brand={activeBrandMeta.id} size="md" />
-                  <h2 className="font-black text-base text-white">{activeBrandMeta.label}</h2>
+                  <h2 className="font-black text-base text-white">
+                    {getBrandLabel(activeBrandMeta)}
+                  </h2>
                   <span className="text-xs text-emerald-300 font-mono font-bold">
-                    {activeBrandMeta.shortDesc}
+                    {getBrandShortDesc(activeBrandMeta)}
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
-                  <strong>Cómo identificarlo:</strong> {activeBrandMeta.tip}
+                  <strong>{t('howToIdentify')}</strong> {getBrandTip(activeBrandMeta)}
                 </p>
               </div>
               <button
@@ -996,7 +1043,7 @@ export default function BrandTablesView({
                 className="self-start sm:self-center px-3 py-2 rounded-xl pro-inset hover:border-emerald-400/50 text-xs font-bold text-emerald-200 inline-flex items-center gap-1 shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Todas las marcas</span>
+                <span>{t('allBrandsBack')}</span>
               </button>
             </div>
           )}
@@ -1008,11 +1055,11 @@ export default function BrandTablesView({
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={`w-3 h-3 rounded-full shrink-0 ${capSec.dot}`} />
                   <h3 className="font-mono font-black text-sm sm:text-base text-white leading-snug">
-                    Capacidad {capSec.label}
+                    {t('capacityGroupHeading', { label: capSec.label })}
                   </h3>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full bg-white/10 font-mono text-xs font-bold text-emerald-200 whitespace-nowrap shrink-0">
-                  {capSec.items.length} {capSec.items.length === 1 ? 'chip' : 'chips'}
+                  {capSec.items.length} {capSec.items.length === 1 ? t('chipUnit') : t('chipsUnit')}
                 </span>
               </div>
 

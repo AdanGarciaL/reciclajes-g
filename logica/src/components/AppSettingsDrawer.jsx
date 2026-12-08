@@ -17,14 +17,12 @@ import {
   Globe,
   Sun,
   Moon,
+  Languages,
 } from 'lucide-react';
+import { useI18n } from '../i18n/LanguageContext';
+import CountryFlag from './CountryFlag';
 
-const TEXT_SCALE_ITEMS = [
-  { id: 'compact', short: 'A-', label: 'Chica' },
-  { id: 'normal', short: 'A', label: 'Normal' },
-  { id: 'large', short: 'A+', label: 'Grande' },
-  { id: 'xlarge', short: 'A++', label: 'Extra' },
-];
+const QUICK_FLAG_CODES = ['es', 'en', 'hu', 'zh', 'pt', 'ja'];
 
 export default function AppSettingsDrawer({
   isOpen,
@@ -33,6 +31,8 @@ export default function AppSettingsDrawer({
   onSelectTextScale,
   themeMode = 'dark',
   onSelectThemeMode,
+  onSelectLanguage,
+  onOpenLanguageModal,
   voiceEnabled,
   onToggleVoice,
   isOnline,
@@ -47,6 +47,15 @@ export default function AppSettingsDrawer({
   onOpenInstallModal,
   onRepairCache,
 }) {
+  const { lang, langMeta, languages, setLanguage, t } = useI18n();
+
+  const textScaleItems = [
+    { id: 'compact', short: 'A-', label: t('scaleCompact') },
+    { id: 'normal', short: 'A', label: t('scaleNormal') },
+    { id: 'large', short: 'A+', label: t('scaleLarge') },
+    { id: 'xlarge', short: 'A++', label: t('scaleXlarge') },
+  ];
+
   useEffect(() => {
     if (!isOpen) return;
     function handleKey(e) {
@@ -66,12 +75,19 @@ export default function AppSettingsDrawer({
   const unsyncedCount = cloudSyncStatus?.unsyncedCount || 0;
   const pendingCount = dbStats?.pendingCount || 0;
 
+  function handlePickLanguage(langOpt) {
+    setLanguage(langOpt.code);
+    if (onSelectLanguage) {
+      onSelectLanguage(langOpt);
+    }
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="Ajustes de la aplicación"
+      aria-label={t('settingsAria')}
       onClick={onClose}
     >
       <div
@@ -86,21 +102,21 @@ export default function AppSettingsDrawer({
             </div>
             <div className="min-w-0">
               <div className="font-black text-white text-base leading-tight truncate">
-                Ajustes y Nube
+                {t('settingsAndCloud')}
               </div>
               <div className="flex items-center gap-1.5 mt-0.5 text-xs font-mono">
                 {isOnline ? (
                   <span className="inline-flex items-center gap-1 text-emerald-300 font-bold">
-                    <Wifi className="w-3 h-3" /> En línea
+                    <Wifi className="w-3 h-3" /> {t('online')}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-amber-300 font-bold">
-                    <WifiOff className="w-3 h-3" /> Offline
+                    <WifiOff className="w-3 h-3" /> {t('offline')}
                   </span>
                 )}
                 <span className="text-emerald-200/50">·</span>
                 <span className="text-emerald-200/80">
-                  {(dbStats?.totalOfflineCount || 0).toLocaleString()} chips
+                  {(dbStats?.totalOfflineCount || 0).toLocaleString()} {t('chipsUnit')}
                 </span>
               </div>
             </div>
@@ -109,24 +125,96 @@ export default function AppSettingsDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar ajustes"
+            aria-label={t('closeSettings')}
             className="touch-target p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-gray-200 flex items-center justify-center shrink-0 transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Contenido Organizado (Cero enlaces duplicados con la barra de pestañas) */}
+        {/* Contenido Organizado */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-          {/* 1. TEMA VISUAL (MODO OSCURO / MODO CLARO ALTO CONTRASTE) */}
+          {/* 1. IDIOMA OFICIAL CON BANDERAS HD (PREDETERMINADO ESPAÑOL · 15 IDIOMAS) */}
+          <section className="space-y-2.5" aria-label={t('langSectionTitle')}>
+            <div className="flex items-center justify-between px-1 gap-2">
+              <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 flex items-center gap-1.5">
+                <Languages className="w-3.5 h-3.5" />
+                <span>{t('langSectionTitle')}</span>
+              </h2>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-mono font-black text-[#3FD86A]">
+                {languages.length}
+              </span>
+            </div>
+
+            {/* Tarjeta Activa con Bandera HD + Botón para abrir los 15 idiomas */}
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenLanguageModal?.();
+              }}
+              className="w-full p-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-transparent border border-emerald-400/45 hover:border-[#3FD86A] flex items-center justify-between gap-3 text-left transition group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-1 rounded-lg bg-black/30 border border-emerald-400/40 shrink-0 shadow">
+                  <CountryFlag code={langMeta.code} className="w-8 h-[22px]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-black text-sm text-white leading-tight truncate">
+                    {langMeta.nativeName}
+                  </div>
+                  <div className="text-[11px] text-emerald-200/80 truncate mt-0.5">
+                    {langMeta.regionHint}
+                  </div>
+                </div>
+              </div>
+              <span className="px-2.5 py-1.5 rounded-xl bg-[#3FD86A] group-hover:bg-emerald-300 text-black font-black text-xs inline-flex items-center gap-1 shrink-0 shadow transition">
+                <span>{t('langChangeBtn')}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </span>
+            </button>
+
+            {/* Acceso rápido a 6 banderas frecuentes + botón +9 */}
+            <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl pro-inset">
+              {QUICK_FLAG_CODES.map((code) => {
+                const opt = languages.find((l) => l.code === code);
+                if (!opt) return null;
+                const active = lang === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    data-quick-lang={opt.code}
+                    onClick={() => handlePickLanguage(opt)}
+                    aria-pressed={active}
+                    className={`py-2 px-1.5 rounded-xl flex items-center justify-center gap-1.5 text-center transition active:scale-95 ${
+                      active
+                        ? 'bg-[#3FD86A] text-black shadow'
+                        : 'text-emerald-100/90 hover:bg-white/5'
+                    }`}
+                  >
+                    <CountryFlag code={opt.code} className="w-5 h-3.5" />
+                    <span className="text-[11px] font-extrabold leading-none truncate">
+                      {opt.nativeName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-emerald-200/65 px-1 leading-relaxed">
+              {t('langSectionHint')}
+            </p>
+          </section>
+
+          {/* 2. TEMA VISUAL (MODO OSCURO / MODO CLARO ALTO CONTRASTE) */}
           <section className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 flex items-center gap-1.5">
                 {themeMode === 'light' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                <span>Apariencia</span>
+                <span>{t('themeSectionTitle')}</span>
               </h2>
               <span className="text-xs font-mono text-emerald-200/75">
-                {themeMode === 'light' ? 'Claro (Día)' : 'Oscuro'}
+                {themeMode === 'light' ? t('themeLightShort') : t('themeDark')}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl pro-inset">
@@ -141,7 +229,7 @@ export default function AppSettingsDrawer({
                 }`}
               >
                 <Moon className="w-4 h-4 shrink-0" />
-                <span>Oscuro</span>
+                <span>{t('themeDark')}</span>
               </button>
               <button
                 type="button"
@@ -154,28 +242,26 @@ export default function AppSettingsDrawer({
                 }`}
               >
                 <Sun className="w-4 h-4 shrink-0" />
-                <span>Claro (Luz)</span>
+                <span>{t('themeLight')}</span>
               </button>
             </div>
-            <p className="text-xs text-emerald-200/65 px-1 leading-relaxed">
-              Usa <strong>Claro</strong> en mostradores con mucha luz o sol directo.
-            </p>
+            <p className="text-xs text-emerald-200/65 px-1 leading-relaxed">{t('themeHint')}</p>
           </section>
 
-          {/* 2. TAMAÑO DE LETRA */}
+          {/* 3. TAMAÑO DE LETRA */}
           <section className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 flex items-center gap-1.5">
                 <Type className="w-3.5 h-3.5" />
-                <span>Tamaño de letra</span>
+                <span>{t('textSizeTitle')}</span>
               </h2>
               <span className="text-xs font-mono text-emerald-200/75">
-                {TEXT_SCALE_ITEMS.find((i) => i.id === textScale)?.label || 'Normal'}
+                {textScaleItems.find((i) => i.id === textScale)?.label || t('scaleNormal')}
               </span>
             </div>
 
             <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl pro-inset">
-              {TEXT_SCALE_ITEMS.map((opt) => {
+              {textScaleItems.map((opt) => {
                 const active = textScale === opt.id;
                 return (
                   <button
@@ -190,20 +276,20 @@ export default function AppSettingsDrawer({
                     }`}
                   >
                     <span className="font-mono font-black text-sm leading-none">{opt.short}</span>
-                    <span className="text-[11px] font-bold leading-none">{opt.label}</span>
+                    <span className="text-[11px] font-bold leading-none truncate max-w-full">
+                      {opt.label}
+                    </span>
                   </button>
                 );
               })}
             </div>
-            <p className="text-xs text-emerald-200/65 px-1 leading-relaxed">
-              Las tarjetas se acomodan automáticamente para que nada se corte en Android ni iPhone.
-            </p>
+            <p className="text-xs text-emerald-200/65 px-1 leading-relaxed">{t('textSizeHint')}</p>
           </section>
 
-          {/* 2. AUDIO Y VOZ */}
+          {/* 4. AUDIO Y VOZ */}
           <section className="space-y-2">
             <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 px-1">
-              Audio al escanear
+              {t('audioSectionTitle')}
             </h2>
             <button
               type="button"
@@ -222,9 +308,9 @@ export default function AppSettingsDrawer({
                   {voiceEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-sm text-white">Voz y sonido</div>
+                  <div className="font-bold text-sm text-white">{t('voiceAndSound')}</div>
                   <div className="text-xs text-emerald-200/70">
-                    {voiceEnabled ? 'Dicta GB y tipo al detectar chip' : 'Silenciado'}
+                    {voiceEnabled ? t('voiceActiveDesc') : t('voiceMutedDesc')}
                   </div>
                 </div>
               </div>
@@ -233,15 +319,15 @@ export default function AppSettingsDrawer({
                   voiceEnabled ? 'bg-[#3FD86A] text-black' : 'bg-white/10 text-gray-300'
                 }`}
               >
-                {voiceEnabled ? 'ON' : 'OFF'}
+                {voiceEnabled ? t('voiceOn') : t('voiceOff')}
               </span>
             </button>
           </section>
 
-          {/* 3. BASE DE DATOS Y NUBE */}
+          {/* 5. BASE DE DATOS Y NUBE */}
           <section className="space-y-2">
             <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 px-1">
-              Base de Datos y Nube
+              {t('dbAndCloudTitle')}
             </h2>
             <div className="space-y-2">
               <button
@@ -255,9 +341,9 @@ export default function AppSettingsDrawer({
                 <div className="flex items-center gap-3 min-w-0">
                   <Database className="w-5 h-5 shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-sm leading-tight">Agregar o Editar Chip (+Chip)</div>
+                    <div className="text-sm leading-tight">{t('addOrEditChipBtn')}</div>
                     <div className="text-xs font-semibold text-black/75 mt-0.5">
-                      Sugerir chips o entrar con NIP Admin
+                      {t('addOrEditChipDesc')}
                     </div>
                   </div>
                 </div>
@@ -285,15 +371,15 @@ export default function AppSettingsDrawer({
                   <div className="min-w-0">
                     <div className="font-bold text-sm text-white">
                       {isCloudSyncing
-                        ? 'Sincronizando nube...'
+                        ? t('syncingCloud')
                         : unsyncedCount > 0
-                          ? `Subir ${unsyncedCount} cambio(s)`
-                          : 'Sincronizar Base Global'}
+                          ? t('uploadChangesCount', { count: unsyncedCount })
+                          : t('syncGlobalDb')}
                     </div>
                     <div className="text-xs text-emerald-200/70">
                       {dbStats?.customCount > 0
-                        ? `${dbStats.customCount} chips personalizados activos`
-                        : 'Base offline lista en tu equipo'}
+                        ? t('customChipsActive', { count: dbStats.customCount })
+                        : t('offlineBaseReady')}
                     </div>
                   </div>
                 </div>
@@ -315,11 +401,9 @@ export default function AppSettingsDrawer({
                     </div>
                     <div className="min-w-0">
                       <div className="font-bold text-sm text-white">
-                        Buscados sin registrar ({missingDemandedCount})
+                        {t('missingDemandedBtn', { count: missingDemandedCount })}
                       </div>
-                      <div className="text-xs text-amber-200/80">
-                        Ver qué códigos piden otros equipos para agregarlos
-                      </div>
+                      <div className="text-xs text-amber-200/80">{t('missingDemandedDesc')}</div>
                     </div>
                   </div>
                   <ChevronRight className="w-4 h-4 text-amber-300 shrink-0" />
@@ -328,10 +412,10 @@ export default function AppSettingsDrawer({
             </div>
           </section>
 
-          {/* 4. APLICACIÓN Y SOPORTE */}
+          {/* 6. APLICACIÓN Y SOPORTE */}
           <section className="space-y-2 pb-2">
             <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 px-1">
-              Aplicación y Soporte
+              {t('appAndSupportTitle')}
             </h2>
             <div className="space-y-1.5">
               {!isStandalone && (
@@ -345,9 +429,7 @@ export default function AppSettingsDrawer({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Smartphone className="w-4 h-4 text-[#3FD86A] shrink-0" />
-                    <span className="font-bold text-sm text-white">
-                      Instalar en Android / iPhone / PC
-                    </span>
+                    <span className="font-bold text-sm text-white">{t('installOnDevices')}</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-emerald-300/60 shrink-0" />
                 </button>
@@ -359,9 +441,7 @@ export default function AppSettingsDrawer({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <ArrowLeft className="w-4 h-4 text-emerald-300 shrink-0" />
-                  <span className="font-bold text-sm text-emerald-100">
-                    Ir a ecologicagarcia.com
-                  </span>
+                  <span className="font-bold text-sm text-emerald-100">{t('goToMainSite')}</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-emerald-300/60 shrink-0" />
               </a>
@@ -374,7 +454,7 @@ export default function AppSettingsDrawer({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Wrench className="w-4 h-4 text-amber-300 shrink-0" />
                   <span className="font-semibold text-xs text-emerald-100/80">
-                    Actualizar / Limpiar caché visual
+                    {t('repairCacheBtn')}
                   </span>
                 </div>
               </button>

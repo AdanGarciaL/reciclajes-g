@@ -52,6 +52,7 @@ import {
   rejectPendingSuggestionGlobal,
   deleteChipGlobal,
 } from '../services/icEngine';
+import { useI18n } from '../i18n/LanguageContext';
 
 const CAPACITIES = ['4GB', '8GB', '16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB'];
 const RAM_OPTIONS = ['', '512MB', '1GB', '2GB', '3GB', '4GB', '6GB', '8GB', '12GB', '16GB', '24GB'];
@@ -92,6 +93,7 @@ export default function AdminDatabaseModal({
   initialEditChip = null,
   onDatabaseUpdated,
 }) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState('add');
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
@@ -398,7 +400,7 @@ export default function AdminDatabaseModal({
         setStatusMsg('Admin NIP verificado. Puedes editar, aprobar o eliminar para todos.');
       }
     } else {
-      setPinError('Código NIP incorrecto.');
+      setPinError(t('pinWrong'));
     }
   }
 
@@ -416,7 +418,7 @@ export default function AdminDatabaseModal({
     if (editingOriginalCode) {
       const cleanCode = normalizeCode(code);
       if (!cleanCode || cleanCode.length < 3) {
-        setErrorMsg('Ingresa un código IC válido de al menos 3 caracteres.');
+        setErrorMsg(t('errValidCode3'));
         return;
       }
       const cpuCheck = detectCpuInsteadOfMemory(cleanCode);
@@ -455,7 +457,7 @@ export default function AdminDatabaseModal({
     const uniqueCodes = Array.from(new Set(rawTokens));
 
     if (uniqueCodes.length === 0) {
-      setErrorMsg('Ingresa al menos un código IC válido de 3 o más caracteres.');
+      setErrorMsg(t('errValidCode3'));
       return;
     }
 
@@ -496,7 +498,7 @@ export default function AdminDatabaseModal({
       .filter((r) => r.cleanCode.length >= 3);
 
     if (filledRows.length === 0) {
-      setErrorMsg('Escribe al menos un código IC válido (mínimo 3 caracteres) en la tabla.');
+      setErrorMsg(t('errValidTableRow'));
       return;
     }
 
@@ -592,9 +594,9 @@ export default function AdminDatabaseModal({
     setIsSyncingCloud(false);
 
     if (res.synced) {
-      setStatusMsg(`✓ ${res.count} sugerencia(s) enviadas al buzón del Administrador. Cuando las apruebe con su NIP se actualizarán para todos.`);
+      setStatusMsg(t('sentSuggestionsSynced', { count: res.count }));
     } else {
-      setStatusMsg(`✓ ${res.count} sugerencia(s) guardadas en tu buzón local (se enviarán al Admin al recuperar señal).`);
+      setStatusMsg(t('sentSuggestionsOffline', { count: res.count }));
     }
 
     setEditingOriginalCode(null);
@@ -836,7 +838,7 @@ export default function AdminDatabaseModal({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Administración y Edición de Base de Datos"
+      aria-label={t('modalAria')}
       onClick={onClose}
     >
       <div
@@ -851,13 +853,13 @@ export default function AdminDatabaseModal({
             </div>
             <div className="min-w-0">
               <h3 className="font-black text-white text-sm sm:text-base flex items-center gap-2 flex-wrap leading-tight">
-                <span className="truncate">Chips IC</span>
+                <span className="truncate">{t('modalTitle')}</span>
                 <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   {stats.totalOfflineCount.toLocaleString()}
                 </span>
               </h3>
               <p className="text-xs text-emerald-300/75 truncate">
-                {isAdminUnlocked ? 'Modo Administrador (NIP)' : 'Modo Colaborador'}
+                {isAdminUnlocked ? t('modeAdmin') : t('modeCollab')}
               </p>
             </div>
           </div>
@@ -873,7 +875,7 @@ export default function AdminDatabaseModal({
                 className="touch-target px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs shadow transition flex items-center gap-1 shrink-0"
               >
                 <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                <span>{showAdminLogin ? 'Ocultar' : 'Admin'}</span>
+                <span>{showAdminLogin ? t('hideBtn') : t('adminBtn')}</span>
                 {pendingList.length > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full bg-black text-amber-300 text-[10px] font-black leading-none">
                     {pendingList.length}
@@ -892,14 +894,14 @@ export default function AdminDatabaseModal({
                 }}
                 className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200 hover:text-white shrink-0"
               >
-                Salir Admin
+                {t('exitAdminBtn')}
               </button>
             )}
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Cerrar ventana"
+              aria-label={t('closeWindow')}
               className="touch-target p-2 rounded-xl bg-white/5 hover:bg-white/15 text-gray-200 flex items-center justify-center transition shrink-0"
             >
               <X className="w-5 h-5" />
@@ -920,15 +922,15 @@ export default function AdminDatabaseModal({
               autoFocus
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
-              placeholder="NIP de Admin..."
-              aria-label="Código NIP de Administrador"
+              placeholder={t('pinPlaceholder')}
+              aria-label={t('pinPlaceholder')}
               className="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-[#072414] border border-emerald-500/40 font-mono font-bold text-base sm:text-sm text-white focus:outline-none focus:border-emerald-400"
             />
             <button
               type="submit"
               className="touch-target px-4 py-2 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs transition shrink-0"
             >
-              Entrar
+              {t('enterBtn')}
             </button>
             {pinError && (
               <span className="w-full text-xs text-rose-300 font-bold">{pinError}</span>
@@ -953,7 +955,7 @@ export default function AdminDatabaseModal({
                   }`}
                 >
                   <Inbox className="w-4 h-4 text-amber-300" />
-                  <span>Buzón de Revisión ({pendingList.length})</span>
+                  <span>{t('tabPending', { count: pendingList.length })}</span>
                 </button>
               )}
 
@@ -975,10 +977,10 @@ export default function AdminDatabaseModal({
                   <PlusCircle className="w-4 h-4" />
                 )}
                 {editingOriginalCode
-                  ? `Editando: ${editingOriginalCode}`
+                  ? t('tabEditing', { code: editingOriginalCode })
                   : isAdminUnlocked
-                  ? 'Agregar / Editar Directo'
-                  : 'Sugerir Chip Nuevo'}
+                  ? t('tabAddDirect')
+                  : t('tabSuggestNew')}
               </button>
 
               <button
@@ -995,7 +997,9 @@ export default function AdminDatabaseModal({
                 }`}
               >
                 <Pencil className="w-3.5 h-3.5" />
-                {isAdminUnlocked ? `Catálogo / Eliminar (${customList.length})` : 'Buscar / Sugerir Edición'}
+                {isAdminUnlocked
+                  ? t('tabCatalogAdmin', { count: customList.length })
+                  : t('tabSearchSuggestEdit')}
               </button>
 
               {isAdminUnlocked && (
@@ -1013,7 +1017,7 @@ export default function AdminDatabaseModal({
                     }`}
                   >
                     <Cloud className="w-4 h-4 text-emerald-400" />
-                    <span>Base Global</span>
+                    <span>{t('tabGlobalCloud')}</span>
                     {syncStatus.unsyncedCount > 0 && (
                       <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-black text-[10px] font-black">
                         {syncStatus.unsyncedCount}
@@ -1034,7 +1038,7 @@ export default function AdminDatabaseModal({
                     }`}
                   >
                     <Upload className="w-4 h-4" />
-                    Pegar Lista / Excel
+                    {t('tabImport')}
                   </button>
 
                   <button
@@ -1050,7 +1054,7 @@ export default function AdminDatabaseModal({
                     }`}
                   >
                     <KeyRound className="w-4 h-4" />
-                    NIP
+                    {t('tabPin')}
                   </button>
                 </>
               )}
@@ -1075,27 +1079,13 @@ export default function AdminDatabaseModal({
                     }`}
                   />
                   <span className="text-xs font-semibold text-white leading-snug">
-                    {!syncStatus.isConnected ? (
-                      syncStatus.localCount > 0 ? (
-                        <>
-                          Tienes <strong className="text-amber-300">{syncStatus.localCount}</strong>{' '}
-                          chip(s) sin subir a la Base Global
-                        </>
-                      ) : (
-                        <>Base Global local activa · Sincroniza cuando quieras</>
-                      )
-                    ) : syncStatus.unsyncedCount > 0 ? (
-                      <>
-                        <strong className="text-amber-300">{syncStatus.unsyncedCount}</strong>{' '}
-                        cambio(s) listos para subir a la Base Global
-                      </>
-                    ) : (
-                      <>
-                        Base Global al día ·{' '}
-                        <strong className="text-emerald-300">{syncStatus.cloudCount}</strong>{' '}
-                        chip(s) en todos los equipos
-                      </>
-                    )}
+                    {!syncStatus.isConnected
+                      ? syncStatus.localCount > 0
+                        ? t('cloudStatusLocalPending', { count: syncStatus.localCount })
+                        : t('cloudStatusLocalReady')
+                      : syncStatus.unsyncedCount > 0
+                        ? t('cloudStatusUnsynced', { count: syncStatus.unsyncedCount })
+                        : t('cloudStatusSynced', { count: syncStatus.cloudCount })}
                   </span>
                 </div>
 
@@ -1108,7 +1098,7 @@ export default function AdminDatabaseModal({
                       className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-black font-black text-xs transition flex items-center gap-1.5"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCloud ? 'animate-spin' : ''}`} />
-                      <span>{isSyncingCloud ? 'Subiendo...' : 'Subir'}</span>
+                      <span>{isSyncingCloud ? t('uploadingShort') : t('uploadBtnShort')}</span>
                     </button>
                   ) : (
                     <button
@@ -1116,10 +1106,10 @@ export default function AdminDatabaseModal({
                       disabled={isSyncingCloud}
                       onClick={handleManualPullFromCloud}
                       className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-60 text-emerald-200 font-bold text-xs flex items-center gap-1 transition"
-                      title="Actualizar chips de la Base Global"
+                      title={t('refreshBtn')}
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCloud ? 'animate-spin' : ''}`} />
-                      <span>Actualizar</span>
+                      <span>{t('refreshBtn')}</span>
                     </button>
                   )}
                 </div>
@@ -1165,12 +1155,8 @@ export default function AdminDatabaseModal({
                         <ClipboardCheck className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="text-base font-black text-white">
-                          Paso 2: Revisión de Información
-                        </h4>
-                        <p className="text-xs text-emerald-300/80">
-                          Verifica minuciosamente los datos antes de aplicar a la base oficial.
-                        </p>
+                        <h4 className="text-base font-black text-white">{t('step2Title')}</h4>
+                        <p className="text-xs text-emerald-300/80">{t('step2Desc')}</p>
                       </div>
                     </div>
                     <button
@@ -1186,7 +1172,7 @@ export default function AdminDatabaseModal({
                   {reviewData.type === 'edit' && (
                     <div className="space-y-3">
                       <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 font-semibold">
-                        Modificando chip existente:{' '}
+                        {t('modifyingExisting')}{' '}
                         <strong className="font-mono text-white underline">
                           {reviewData.originalCode}
                         </strong>
@@ -1196,35 +1182,35 @@ export default function AdminDatabaseModal({
                         {/* Columna Antes */}
                         <div className="p-3.5 rounded-2xl bg-[#081f12] border border-white/10 space-y-2">
                           <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                            Información Anterior
+                            {t('prevInfo')}
                           </span>
                           <div className="space-y-1.5 text-xs font-mono">
                             <p className="text-gray-300">
-                              Código:{' '}
+                              {t('fieldCode')}{' '}
                               <strong className="text-white">
                                 {reviewData.originalData.code}
                               </strong>
                             </p>
                             <p className="text-gray-300">
-                              Capacidad:{' '}
+                              {t('fieldCapacity')}{' '}
                               <span className="px-2 py-0.5 rounded bg-black/40 text-gray-200 font-bold border border-white/10">
                                 {reviewData.originalData.storage}
                               </span>
                             </p>
                             <p className="text-gray-300">
-                              Marca:{' '}
+                              {t('fieldBrand')}{' '}
                               <span className="text-white">
                                 {reviewData.originalData.manufacturer}
                               </span>
                             </p>
                             <p className="text-gray-300">
-                              RAM:{' '}
+                              {t('fieldRam')}{' '}
                               <span className="text-white">
-                                {reviewData.originalData.ram || 'Sin RAM'}
+                                {reviewData.originalData.ram || t('noRamValue')}
                               </span>
                             </p>
                             <p className="text-gray-300">
-                              Tipo:{' '}
+                              {t('fieldType')}{' '}
                               <span className="text-white">
                                 {reviewData.originalData.type}
                               </span>
@@ -1235,47 +1221,47 @@ export default function AdminDatabaseModal({
                         {/* Columna Después (Nueva Información) */}
                         <div className="p-3.5 rounded-2xl pro-panel border-2 border-emerald-400/50 space-y-2 shadow-lg">
                           <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider flex items-center gap-1">
-                            <ShieldCheck className="w-3.5 h-3.5" /> Nueva Información Revisada
+                            <ShieldCheck className="w-3.5 h-3.5" /> {t('newReviewedInfo')}
                           </span>
                           <div className="space-y-1.5 text-xs font-mono">
                             <p className="text-emerald-100 flex items-center gap-1">
-                              Código:{' '}
+                              {t('fieldCode')}{' '}
                               <strong className="text-white underline">
                                 {reviewData.payload.code}
                               </strong>
                               {reviewData.payload.code !== reviewData.originalCode && (
                                 <span className="text-[10px] text-amber-300 font-sans font-bold">
-                                  (Renombrado)
+                                  {t('renamedTag')}
                                 </span>
                               )}
                             </p>
                             <p className="text-emerald-100 flex items-center gap-1.5">
-                              Capacidad:{' '}
+                              {t('fieldCapacity')}{' '}
                               <span className="px-2.5 py-0.5 rounded-lg bg-emerald-400 text-black font-black text-sm shadow">
                                 {reviewData.payload.storage}
                               </span>
                             </p>
                             <p className="text-emerald-100">
-                              Marca:{' '}
+                              {t('fieldBrand')}{' '}
                               <strong className="text-white">
                                 {reviewData.payload.manufacturer}
                               </strong>
                             </p>
                             <p className="text-emerald-100">
-                              RAM:{' '}
+                              {t('fieldRam')}{' '}
                               <strong className="text-emerald-300">
-                                {reviewData.payload.ram || 'Sin RAM'}
+                                {reviewData.payload.ram || t('noRamValue')}
                               </strong>
                             </p>
                             <p className="text-emerald-100">
-                              Tipo:{' '}
+                              {t('fieldType')}{' '}
                               <strong className="text-white">
                                 {reviewData.payload.type}
                               </strong>
                             </p>
                             {reviewData.payload.notes && (
                               <p className="text-emerald-200/80 text-[11px] font-sans">
-                                Notas: {reviewData.payload.notes}
+                                {t('fieldNotes')} {reviewData.payload.notes}
                               </p>
                             )}
                           </div>
@@ -1290,9 +1276,7 @@ export default function AdminDatabaseModal({
                     reviewData.type === 'import') && (
                     <div className="space-y-3">
                       <div className="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-200">
-                        Se registrarán{' '}
-                        <strong className="text-white">{reviewData.chips.length}</strong> chip(s)
-                        nuevos tras tu revisión:
+                        {t('willRegisterCount', { count: reviewData.chips.length })}
                       </div>
 
                       <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
@@ -1325,7 +1309,7 @@ export default function AdminDatabaseModal({
                       onClick={() => setReviewData(null)}
                       className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition text-center"
                     >
-                      ← Regresar a Corregir
+                      {t('backToFix')}
                     </button>
 
                     <div className="flex flex-col sm:flex-row gap-2">
@@ -1337,7 +1321,7 @@ export default function AdminDatabaseModal({
                           className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-black font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5"
                         >
                           <Inbox className="w-4 h-4" />
-                          <span>{isSyncingCloud ? 'Enviando al Admin...' : 'Enviar sugerencia a revisión del Admin'}</span>
+                          <span>{isSyncingCloud ? t('sendingToAdmin') : t('sendSuggestionBtn')}</span>
                         </button>
                       ) : (
                         <>
@@ -1346,9 +1330,8 @@ export default function AdminDatabaseModal({
                             disabled={isSyncingCloud}
                             onClick={handleSendToPendingReview}
                             className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-extrabold text-xs border border-amber-400/30 transition text-center"
-                            title="Guardar en buzón para que sea revisado más tarde"
                           >
-                            Guardar en Buzón
+                            {t('saveToInboxBtn')}
                           </button>
 
                           <button
@@ -1358,7 +1341,7 @@ export default function AdminDatabaseModal({
                             className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5"
                           >
                             <FileCheck className="w-4 h-4" />
-                            Revisión Concluida: Aprobar y Publicar para todos
+                            {t('approveAndPublishBtn')}
                           </button>
                         </>
                       )}
@@ -1380,15 +1363,12 @@ export default function AdminDatabaseModal({
                             <Pencil className="w-4 h-4 text-amber-300 shrink-0" />
                             <div>
                               <p className="text-xs font-extrabold text-amber-200">
-                                Modo Edición — Chip original:{' '}
+                                {t('editBannerTitle')}{' '}
                                 <span className="font-mono underline">
                                   {editingOriginalCode}
                                 </span>
                               </p>
-                              <p className="text-[11px] text-amber-100/80">
-                                Realiza tus modificaciones y pulsa en &ldquo;Continuar a
-                                Revisión&rdquo; para validar los cambios.
-                              </p>
+                              <p className="text-[11px] text-amber-100/80">{t('editBannerDesc')}</p>
                             </div>
                           </div>
                           <button
@@ -1396,14 +1376,14 @@ export default function AdminDatabaseModal({
                             onClick={cancelEditing}
                             className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-black/60 text-amber-200 text-xs font-bold border border-amber-400/30"
                           >
-                            Cancelar edición
+                            {t('cancelEditBtn')}
                           </button>
                         </div>
                       ) : (
                         /* Selector Rápido vs Tabla Multi-Chip */
                         <div className="flex flex-wrap items-center justify-between gap-2 bg-[#031209] p-2 rounded-2xl border border-emerald-500/20">
                           <span className="text-xs font-bold text-emerald-200 px-2">
-                            ¿Cómo deseas agregar?
+                            {t('howToAdd')}
                           </span>
                           <div className="flex items-center gap-1.5 w-full sm:w-auto">
                             <button
@@ -1416,7 +1396,7 @@ export default function AdminDatabaseModal({
                               }`}
                             >
                               <PlusCircle className="w-3.5 h-3.5" />
-                              Rápido (1 o varios iguales)
+                              {t('modeFastSingle')}
                             </button>
                             <button
                               type="button"
@@ -1428,7 +1408,7 @@ export default function AdminDatabaseModal({
                               }`}
                             >
                               <Layers className="w-3.5 h-3.5" />
-                              Varios Chips Distintos (Tabla)
+                              {t('modeMultiTable')}
                             </button>
                           </div>
                         </div>
@@ -1440,13 +1420,13 @@ export default function AdminDatabaseModal({
                           {!isAdminUnlocked && (
                             <div>
                               <label className="block text-xs font-bold text-amber-300 mb-1">
-                                Tu nombre o local (opcional, para identificar tu sugerencia)
+                                {t('contributorLabel')}
                               </label>
                               <input
                                 type="text"
                                 value={contributorName}
                                 onChange={(e) => handleContributorChange(e.target.value)}
-                                placeholder="Ej. Luis / Local 218 CDMX"
+                                placeholder={t('contributorPlaceholder')}
                                 className="w-full px-3.5 py-2 rounded-xl bg-[#031209] border border-amber-400/30 text-white text-base sm:text-xs focus:outline-none focus:border-amber-300"
                               />
                             </div>
@@ -1454,9 +1434,7 @@ export default function AdminDatabaseModal({
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <label className="block text-xs font-bold text-emerald-300 mb-1">
-                                {editingOriginalCode
-                                  ? 'Código del Chip IC *'
-                                  : 'Código(s) del Chip IC * (puedes separar varios con coma)'}
+                                {editingOriginalCode ? t('codeLabelEdit') : t('codeLabelMulti')}
                               </label>
                               <input
                                 type="text"
@@ -1465,8 +1443,8 @@ export default function AdminDatabaseModal({
                                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                                 placeholder={
                                   editingOriginalCode
-                                    ? 'Ej. KMDP6001DA'
-                                    : 'Ej. JZ008  ó  JZ008, JZ009, JZ010'
+                                    ? 'KMDP6001DA'
+                                    : 'JZ008, JZ009, JZ010'
                                 }
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#031209] border border-emerald-500/30 font-mono font-bold text-white text-base sm:text-sm focus:outline-none focus:border-emerald-400"
                               />
@@ -1474,7 +1452,7 @@ export default function AdminDatabaseModal({
 
                             <div>
                               <label className="block text-xs font-bold text-emerald-300 mb-1">
-                                Fabricante / Marca
+                                {t('brandFieldLabel')}
                               </label>
                               <select
                                 value={manufacturer}
@@ -1499,7 +1477,7 @@ export default function AdminDatabaseModal({
                                 {liveVariantCheck.exactMatchFound && !editingOriginalCode && (
                                   <div className="flex items-center justify-between gap-2 flex-wrap text-xs bg-amber-500/10 border border-amber-400/35 rounded-xl px-3 py-2">
                                     <span className="text-amber-300 font-bold">
-                                      Este código exacto ya existe:{' '}
+                                      {t('exactExistsAlert')}{' '}
                                       <strong className="font-mono text-white">
                                         {liveVariantCheck.exactMatchFound.code}
                                       </strong>{' '}
@@ -1510,7 +1488,7 @@ export default function AdminDatabaseModal({
                                       onClick={() => startEditingChip(liveVariantCheck.exactMatchFound)}
                                       className="px-2.5 py-1 rounded-lg bg-amber-400 text-black font-black text-[11px]"
                                     >
-                                      Editar existente
+                                      {t('editExistingBtn')}
                                     </button>
                                   </div>
                                 )}
@@ -1600,7 +1578,7 @@ export default function AdminDatabaseModal({
 
                           <div>
                             <label className="block text-xs font-bold text-emerald-300 mb-1.5">
-                              Capacidad de Almacenamiento *
+                              {t('storageFieldLabel')}
                             </label>
                             <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-2">
                               {CAPACITIES.map((cap) => (
@@ -1623,7 +1601,7 @@ export default function AdminDatabaseModal({
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <label className="block text-xs font-bold text-emerald-300 mb-1">
-                                Memoria RAM (Opcional)
+                                {t('ramFieldLabel')}
                               </label>
                               <select
                                 value={ram}
@@ -1632,7 +1610,7 @@ export default function AdminDatabaseModal({
                               >
                                 {RAM_OPTIONS.map((r) => (
                                   <option key={r} value={r}>
-                                    {r ? `${r} RAM` : 'Solo Almacenamiento (Sin RAM)'}
+                                    {r ? `${r} RAM` : t('onlyStorageNoRam')}
                                   </option>
                                 ))}
                               </select>
@@ -1640,16 +1618,16 @@ export default function AdminDatabaseModal({
 
                             <div>
                               <label className="block text-xs font-bold text-emerald-300 mb-1">
-                                Tipo de Chip
+                                {t('chipTypeFieldLabel')}
                               </label>
                               <select
                                 value={type}
                                 onChange={(e) => setType(e.target.value)}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#031209] border border-emerald-500/30 text-white text-base sm:text-sm font-semibold focus:outline-none focus:border-emerald-400"
                               >
-                                {TYPES.map((t) => (
-                                  <option key={t} value={t}>
-                                    {t}
+                                {TYPES.map((tp) => (
+                                  <option key={tp} value={tp}>
+                                    {tp}
                                   </option>
                                 ))}
                               </select>
@@ -1658,13 +1636,13 @@ export default function AdminDatabaseModal({
 
                           <div>
                             <label className="block text-xs font-bold text-emerald-300 mb-1">
-                              Notas opcionales
+                              {t('notesFieldLabel')}
                             </label>
                             <input
                               type="text"
                               value={notes}
                               onChange={(e) => setNotes(e.target.value)}
-                              placeholder="Modelo o referencia..."
+                              placeholder={t('notesPlaceholder')}
                               className="w-full px-3.5 py-2 rounded-xl bg-[#031209] border border-emerald-500/30 text-white text-base sm:text-xs focus:outline-none focus:border-emerald-400"
                             />
                           </div>
@@ -1675,8 +1653,8 @@ export default function AdminDatabaseModal({
                           >
                             <ArrowRight className="w-4 h-4" />
                             {editingOriginalCode
-                              ? 'Continuar a Revisión de Cambios'
-                              : 'Continuar a Revisión del Chip'}
+                              ? t('continueReviewEdit')
+                              : t('continueReviewAdd')}
                           </button>
                         </form>
                       )}
@@ -1685,23 +1663,21 @@ export default function AdminDatabaseModal({
                       {entryMode === 'multi' && !editingOriginalCode && (
                         <form onSubmit={handleProceedMultiTableToReview} className="space-y-3">
                           <div className="p-3 rounded-2xl bg-[#031209] border border-emerald-500/20 text-xs text-emerald-200/90 flex flex-wrap items-center justify-between gap-2">
-                            <span>
-                              Llena los chips que deseas ingresar y pasa a la pantalla de revisión:
-                            </span>
+                            <span>{t('multiTableHint')}</span>
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => addMoreRows(1)}
                                 className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center gap-1 border border-emerald-500/30"
                               >
-                                <Plus className="w-3.5 h-3.5" /> +1 renglón
+                                <Plus className="w-3.5 h-3.5" /> {t('add1Row')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => addMoreRows(5)}
                                 className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center gap-1 border border-emerald-500/30"
                               >
-                                <Plus className="w-3.5 h-3.5" /> +5 renglones
+                                <Plus className="w-3.5 h-3.5" /> {t('add5Rows')}
                               </button>
                             </div>
                           </div>
@@ -1794,7 +1770,7 @@ export default function AdminDatabaseModal({
                             className="w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-sm shadow-lg transition flex items-center justify-center gap-2"
                           >
                             <ArrowRight className="w-4 h-4" />
-                            Continuar a Revisión de la Lista Multi-Chip
+                            {t('continueReviewMulti')}
                           </button>
                         </form>
                       )}
@@ -1816,7 +1792,7 @@ export default function AdminDatabaseModal({
                                   : 'bg-[#072414] text-emerald-200 hover:text-white'
                               }`}
                             >
-                              Mis Agregados / Editados ({customList.length})
+                              {t('myAddedTab', { count: customList.length })}
                             </button>
                             <button
                               type="button"
@@ -1827,7 +1803,7 @@ export default function AdminDatabaseModal({
                                   : 'bg-[#072414] text-emerald-200 hover:text-white'
                               }`}
                             >
-                              Todo el Catálogo ({allCatalogList.length})
+                              {t('allCatalogTab', { count: allCatalogList.length })}
                             </button>
                           </div>
 
@@ -1837,7 +1813,7 @@ export default function AdminDatabaseModal({
                               onClick={handleExportCsv}
                               className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center gap-1.5"
                             >
-                              <Download className="w-3.5 h-3.5" /> Exportar CSV
+                              <Download className="w-3.5 h-3.5" /> {t('exportCsvBtn')}
                             </button>
                           )}
                         </div>
@@ -1848,7 +1824,7 @@ export default function AdminDatabaseModal({
                             type="text"
                             value={catalogSearch}
                             onChange={(e) => setCatalogSearch(e.target.value)}
-                            placeholder="Buscar chip por código, marca o capacidad para editar..."
+                            placeholder={t('catalogModalSearchPlaceholder')}
                             className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#072414] border border-emerald-500/30 font-mono text-base sm:text-xs text-white focus:outline-none focus:border-emerald-400"
                           />
                           {catalogSearch && (
@@ -1867,8 +1843,8 @@ export default function AdminDatabaseModal({
                         <div className="text-center py-8 px-4 rounded-2xl bg-[#031209] border border-emerald-500/20 space-y-2">
                           <p className="text-emerald-300/80 text-xs font-semibold">
                             {catalogViewScope === 'custom' && !catalogSearch
-                              ? 'Aún no has agregado ni editado chips manuales.'
-                              : 'No se encontraron chips con esa búsqueda.'}
+                              ? t('noCustomYet')
+                              : t('noSearchMatchesModal')}
                           </p>
                           {catalogViewScope === 'custom' && (
                             <button
@@ -1876,7 +1852,7 @@ export default function AdminDatabaseModal({
                               onClick={() => setCatalogViewScope('all')}
                               className="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs border border-emerald-500/30"
                             >
-                              Ver y editar chips de Todo el Catálogo ({allCatalogList.length})
+                              {t('viewAllCatalogBtn', { count: allCatalogList.length })}
                             </button>
                           )}
                         </div>
@@ -1902,7 +1878,7 @@ export default function AdminDatabaseModal({
                                   )}
                                   {item.isCustom && (
                                     <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold">
-                                      Editado / Propio
+                                      {t('editedCustomTag')}
                                     </span>
                                   )}
                                 </div>
@@ -1917,10 +1893,9 @@ export default function AdminDatabaseModal({
                                   type="button"
                                   onClick={() => startEditingChip(item)}
                                   className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-400 hover:text-black text-emerald-300 font-extrabold text-xs border border-emerald-500/35 transition flex items-center gap-1.5"
-                                  title="Editar este chip"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
-                                  <span>{isAdminUnlocked ? 'Editar' : 'Sugerir cambio'}</span>
+                                  <span>{isAdminUnlocked ? t('editBtn') : t('suggestChangeBtn')}</span>
                                 </button>
 
                                 {isAdminUnlocked && (
@@ -1952,14 +1927,14 @@ export default function AdminDatabaseModal({
                             onClick={handleApproveAllSuggestions}
                             className="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs flex items-center gap-1.5 shadow"
                           >
-                            <Check className="w-4 h-4" /> Aprobar todos tras revisión ({pendingList.length})
+                            <Check className="w-4 h-4" /> {t('approveAllBtn', { count: pendingList.length })}
                           </button>
                         </div>
                       )}
 
                       {pendingList.length === 0 ? (
                         <div className="text-center py-8 text-emerald-300/60 text-xs">
-                          No hay códigos pendientes de revisión en el buzón.
+                          {t('noPendingInbox')}
                         </div>
                       ) : (
                         pendingList.map((sug) => (
@@ -2005,25 +1980,23 @@ export default function AdminDatabaseModal({
                                 onClick={() => handleApproveSuggestion(sug)}
                                 className="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 text-black font-bold text-xs flex items-center gap-1"
                               >
-                                <Check className="w-3.5 h-3.5" /> Aprobar
+                                <Check className="w-3.5 h-3.5" /> {t('approveBtn')}
                               </button>
                               <button
                                 type="button"
                                 disabled={isSyncingCloud}
                                 onClick={() => startEditingChip(sug, sug.id)}
                                 className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 font-bold text-xs flex items-center gap-1"
-                                title="Editar antes de aprobar"
                               >
-                                <Pencil className="w-3.5 h-3.5" /> Editar
+                                <Pencil className="w-3.5 h-3.5" /> {t('editBtn')}
                               </button>
                               <button
                                 type="button"
                                 disabled={isSyncingCloud}
                                 onClick={() => handleRejectSuggestion(sug)}
                                 className="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 disabled:opacity-50 font-bold text-xs flex items-center gap-1"
-                                title="Rechazar y eliminar del buzón"
                               >
-                                <Trash2 className="w-3.5 h-3.5" /> Rechazar
+                                <Trash2 className="w-3.5 h-3.5" /> {t('rejectBtn')}
                               </button>
                             </div>
                           </div>
@@ -2036,9 +2009,7 @@ export default function AdminDatabaseModal({
                   {activeTab === 'import' && (
                     <div className="space-y-4">
                       <div className="p-4 rounded-2xl bg-[#031209] border border-emerald-500/25 space-y-2.5">
-                        <h4 className="font-bold text-sm text-white">
-                          Pegar lista masiva desde Excel, WhatsApp o Bloc de Notas
-                        </h4>
+                        <h4 className="font-bold text-sm text-white">{t('importTitle')}</h4>
                         <p className="text-xs text-emerald-300/75">
                           Escribe un chip por renglón:{' '}
                           <code className="text-emerald-300">
@@ -2060,14 +2031,14 @@ export default function AdminDatabaseModal({
                             onClick={handleBulkImportProceed}
                             className="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-extrabold text-xs flex items-center gap-1.5"
                           >
-                            <ArrowRight className="w-4 h-4" /> Continuar a Revisión de la Lista
+                            <ArrowRight className="w-4 h-4" /> {t('importContinueBtn')}
                           </button>
                           <button
                             type="button"
                             onClick={handleExportCsv}
                             className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center gap-1.5"
                           >
-                            <Download className="w-4 h-4" /> Descargar Respaldo (.CSV)
+                            <Download className="w-4 h-4" /> {t('downloadBackupCsv')}
                           </button>
                         </div>
                       </div>
@@ -2320,35 +2291,30 @@ export default function AdminDatabaseModal({
                   {/* TAB 5: ACTUALIZAR PIN */}
                   {activeTab === 'pin' && (
                     <div className="p-4 rounded-2xl bg-[#031209] border border-emerald-500/25 space-y-3">
-                      <h4 className="font-bold text-sm text-white">
-                        Actualizar PIN de Administrador
-                      </h4>
-                      <p className="text-xs text-emerald-300/70">
-                        Este PIN es requerido obligatoriamente para agregar chips o editar la
-                        información de la base de datos.
-                      </p>
+                      <h4 className="font-bold text-sm text-white">{t('pinTitle')}</h4>
+                      <p className="text-xs text-emerald-300/70">{t('pinDesc')}</p>
                       <div className="flex items-center gap-2">
                         <input
                           type="password"
                           inputMode="numeric"
                           value={newPinValue}
                           onChange={(e) => setNewPinValue(e.target.value)}
-                          placeholder="Nuevo PIN (mín. 4 dígitos)"
+                          placeholder={t('pinNewPlaceholder')}
                           className="px-3.5 py-2 rounded-xl bg-[#062011] border border-emerald-500/30 font-mono text-base sm:text-sm text-white focus:outline-none focus:border-emerald-400"
                         />
                         <button
                           type="button"
                           onClick={() => {
                             if (setAdminPin(newPinValue)) {
-                              setStatusMsg('PIN de Administrador actualizado correctamente.');
+                              setStatusMsg(t('pinUpdatedMsg'));
                               setNewPinValue('');
                             } else {
-                              setErrorMsg('El PIN debe tener al menos 4 dígitos.');
+                              setErrorMsg(t('pinMin4Err'));
                             }
                           }}
                           className="px-4 py-2 rounded-xl bg-emerald-400 text-black font-extrabold text-xs"
                         >
-                          Guardar PIN
+                          {t('savePinBtn')}
                         </button>
                       </div>
                     </div>

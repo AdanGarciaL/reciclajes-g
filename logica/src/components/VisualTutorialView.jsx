@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
 import { CheckCircle2, XCircle, Search, Eye } from 'lucide-react';
 import BrandLogoBadge from './BrandLogos';
+import { useI18n } from '../i18n/LanguageContext';
+
+const BRAND_RULE_KEYS = {
+  samsung: 'guideRuleSamsung',
+  skhynix: 'guideRuleHynix',
+  micron: 'guideRuleMicron',
+  sandisk: 'guideRuleSandisk',
+  kioxia: 'guideRuleKioxia',
+  iphone: 'guideRuleIphone',
+  otras: 'guideRuleOther',
+};
 
 // Guía Maestra 100% Visual, Directa e Interactiva (De 4GB a 2TB en todas las marcas)
 const VISUAL_BRANDS = [
@@ -281,8 +292,11 @@ const VISUAL_BRANDS = [
 ];
 
 export default function VisualTutorialView({ onSelectChip }) {
+  const { t } = useI18n();
   const [activeId, setActiveId] = useState('samsung');
   const brand = VISUAL_BRANDS.find((b) => b.id === activeId) || VISUAL_BRANDS[0];
+  const brandDisplayName = brand.id === 'otras' ? t('otherBrandsLabel') : brand.name;
+  const brandRuleText = BRAND_RULE_KEYS[brand.id] ? t(BRAND_RULE_KEYS[brand.id]) : brand.ruleTitle;
 
   function handleStepClick(sampleCode) {
     if (onSelectChip && sampleCode) {
@@ -300,10 +314,10 @@ export default function VisualTutorialView({ onSelectChip }) {
           </div>
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-black text-white leading-tight">
-              Guía Visual de Lectura IC
+              {t('guideTitle')}
             </h2>
             <p className="text-xs text-emerald-200/75">
-              Elige una marca y toca cualquier ejemplo para probarlo en el escáner
+              {t('guideSubtitle')}
             </p>
           </div>
         </div>
@@ -311,7 +325,7 @@ export default function VisualTutorialView({ onSelectChip }) {
         <div
           className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
           role="tablist"
-          aria-label="Seleccionar marca de chip"
+          aria-label={t('guideSelectBrandAria')}
         >
           {VISUAL_BRANDS.map((b) => (
             <button
@@ -327,7 +341,7 @@ export default function VisualTutorialView({ onSelectChip }) {
               }`}
             >
               <BrandLogoBadge brand={b.name} size="sm" />
-              <span>{b.name}</span>
+              <span>{b.id === 'otras' ? t('otherBrandsLabel') : b.name}</span>
             </button>
           ))}
         </div>
@@ -338,9 +352,9 @@ export default function VisualTutorialView({ onSelectChip }) {
         {/* COLUMNA IZQUIERDA: ILUSTRACIÓN DEL CHIP */}
         <div className="lg:col-span-5 rounded-3xl pro-panel-elevated p-4 sm:p-5 flex flex-col items-center justify-between text-center gap-3">
           <div className="w-full flex items-center justify-between gap-2 flex-wrap text-xs font-bold text-emerald-300/90">
-            <span>Anatomía {brand.name}</span>
+            <span>{t('guideAnatomy', { brand: brandDisplayName })}</span>
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-xs">
-              Renglón Central
+              {t('guideCenterRow')}
             </span>
           </div>
 
@@ -348,12 +362,12 @@ export default function VisualTutorialView({ onSelectChip }) {
             type="button"
             onClick={() => handleStepClick(brand.chip.sampleCode)}
             className="keep-dark w-full max-w-[20rem] rounded-2xl bg-gradient-to-b from-neutral-800 to-neutral-950 border-2 border-neutral-700 hover:border-emerald-400/60 shadow-2xl p-4 flex flex-col justify-between gap-3 transition group"
-            title="Probar este chip en el escáner"
+            title={t('guideTestExample')}
           >
             <div className="flex items-center justify-between w-full">
               <span className="w-3 h-3 rounded-full bg-neutral-500 shrink-0" />
               <span className="text-[11px] font-mono text-neutral-400 tracking-widest">
-                MEMORIA BGA IC
+                {t('guideBgaMemory')}
               </span>
             </div>
 
@@ -361,7 +375,7 @@ export default function VisualTutorialView({ onSelectChip }) {
               <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/5 flex items-center justify-between gap-2 text-xs font-mono text-gray-500">
                 <span className="line-through truncate">{brand.chip.top}</span>
                 <span className="text-[11px] text-rose-400/85 font-sans font-bold shrink-0">
-                  Ignorar
+                  {t('guideIgnore')}
                 </span>
               </div>
 
@@ -374,21 +388,21 @@ export default function VisualTutorialView({ onSelectChip }) {
                   <span>{brand.chip.post}</span>
                 </div>
                 <div className="text-xs text-emerald-300 font-mono font-bold mt-1 uppercase tracking-wide">
-                  Leer este renglón
+                  {t('guideReadThisRow')}
                 </div>
               </div>
 
               <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/5 flex items-center justify-between gap-2 text-xs font-mono text-gray-500">
                 <span className="line-through truncate">{brand.chip.bot}</span>
                 <span className="text-[11px] text-rose-400/85 font-sans font-bold shrink-0">
-                  Ignorar
+                  {t('guideIgnore')}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs w-full flex-wrap">
               <span className="text-emerald-300 font-bold inline-flex items-center gap-1 group-hover:underline">
-                <Search className="w-3.5 h-3.5 shrink-0" /> Probar ejemplo
+                <Search className="w-3.5 h-3.5 shrink-0" /> {t('guideTestExample')}
               </span>
               <span className="px-3 py-0.5 rounded-lg bg-[#3FD86A] text-black font-mono font-black">
                 {brand.chip.result}
@@ -397,7 +411,7 @@ export default function VisualTutorialView({ onSelectChip }) {
           </button>
 
           <p className="text-xs sm:text-sm font-semibold text-emerald-100/90 leading-relaxed">
-            {brand.ruleTitle}
+            {brandRuleText}
           </p>
         </div>
 
@@ -442,16 +456,11 @@ export default function VisualTutorialView({ onSelectChip }) {
           <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-xs leading-relaxed">
             <div className="flex items-start gap-2 text-emerald-300 font-bold">
               <CheckCircle2 className="w-4 h-4 text-[#3FD86A] shrink-0 mt-0.5" />
-              <span>
-                Sí son memoria: Samsung, SK Hynix, Micron, SanDisk, Kioxia, iPhone NAND, FORESEE,
-                Kingston, YMTC.
-              </span>
+              <span>{t('guideYesMemory')}</span>
             </div>
             <div className="flex items-start gap-2 text-rose-300/90 font-semibold">
               <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>
-                Ignorar procesador (CPU): Qualcomm SM/MSM, MediaTek MT, Exynos, Apple APL.
-              </span>
+              <span>{t('guideNoCpu')}</span>
             </div>
           </div>
         </div>

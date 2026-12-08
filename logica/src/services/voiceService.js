@@ -1,5 +1,6 @@
-// Servicio de Voz en Español (TTS) y Sonido de Confirmación para Eco Lógica García
+// Servicio de Voz Multilingüe (TTS) y Sonido de Confirmación para Eco Lógica García
 // Optimizado para iOS Safari/PWA, Android Chrome/PWA y Escritorio.
+import { getLanguageMeta, resolveLangCode } from '../i18n/translations';
 
 let audioCtx = null;
 let cachedVoices = [];
@@ -81,47 +82,59 @@ export function playDetectionBeep(storageStr, enabled = true) {
   }
 }
 
-function formatCapacityForSpeech(cap) {
+const SPEECH_UNITS = {
+  es: { tb1: '1 Terabyte', tbN: '{n} Terabytes', gb: '{n} Gigas', mb: '{n} Megabytes', typePrefix: 'tipo', ramOnly: 'solo RAM' },
+  en: { tb1: '1 Terabyte', tbN: '{n} Terabytes', gb: '{n} Gigabytes', mb: '{n} Megabytes', typePrefix: 'type', ramOnly: 'RAM only' },
+  hu: { tb1: '1 terabájt', tbN: '{n} terabájt', gb: '{n} gigabájt', mb: '{n} megabájt', typePrefix: 'típus', ramOnly: 'csak RAM' },
+  zh: { tb1: '1 TB', tbN: '{n} TB', gb: '{n} G', mb: '{n} MB', typePrefix: '类型', ramOnly: '仅运行内存' },
+  pt: { tb1: '1 Terabyte', tbN: '{n} Terabytes', gb: '{n} Gigas', mb: '{n} Megabytes', typePrefix: 'tipo', ramOnly: 'apenas RAM' },
+  fr: { tb1: '1 Téraoctet', tbN: '{n} Téraoctets', gb: '{n} Gigas', mb: '{n} Mégaoctets', typePrefix: 'type', ramOnly: 'RAM uniquement' },
+  de: { tb1: '1 Terabyte', tbN: '{n} Terabyte', gb: '{n} Gigabyte', mb: '{n} Megabyte', typePrefix: 'Typ', ramOnly: 'nur RAM' },
+  it: { tb1: '1 Terabyte', tbN: '{n} Terabyte', gb: '{n} Giga', mb: '{n} Megabyte', typePrefix: 'tipo', ramOnly: 'solo RAM' },
+  ru: { tb1: '1 терабайт', tbN: '{n} терабайт', gb: '{n} гигабайт', mb: '{n} мегабайт', typePrefix: 'тип', ramOnly: 'только RAM' },
+  ja: { tb1: '1 テラバイト', tbN: '{n} テラバイト', gb: '{n} ギガバイト', mb: '{n} メガバイト', typePrefix: 'タイプ', ramOnly: 'RAMのみ' },
+  ko: { tb1: '1 테라바이트', tbN: '{n} 테라바이트', gb: '{n} 기가바이트', mb: '{n} 메가바이트', typePrefix: '타입', ramOnly: 'RAM 전용' },
+  pl: { tb1: '1 terabajt', tbN: '{n} terabajtów', gb: '{n} gigabajtów', mb: '{n} megabajtów', typePrefix: 'typ', ramOnly: 'tylko RAM' },
+  tr: { tb1: '1 terabayt', tbN: '{n} terabayt', gb: '{n} gigabayt', mb: '{n} megabayt', typePrefix: 'tipi', ramOnly: 'sadece RAM' },
+  vi: { tb1: '1 Terabyte', tbN: '{n} Terabyte', gb: '{n} Gigabyte', mb: '{n} Megabyte', typePrefix: 'loại', ramOnly: 'chỉ RAM' },
+  hi: { tb1: '1 टेराबाइट', tbN: '{n} टेराबाइट', gb: '{n} गीगाबाइट', mb: '{n} मेगाबाइट', typePrefix: 'प्रकार', ramOnly: 'केवल RAM' },
+};
+
+function formatCapacityForSpeech(cap, lang = 'es') {
   if (!cap) return '';
+  const u = SPEECH_UNITS[resolveLangCode(lang)] || SPEECH_UNITS.es;
   const s = String(cap).toUpperCase().trim();
   if (s.endsWith('TB')) {
     const n = s.replace('TB', '').trim();
-    return n === '1' ? '1 Terabyte' : `${n} Terabytes`;
+    return n === '1' ? u.tb1 : u.tbN.replace('{n}', n);
   }
   if (s.endsWith('GB')) {
     const n = s.replace('GB', '').trim();
-    return `${n} Gigas`;
+    return u.gb.replace('{n}', n);
   }
   if (s.endsWith('MB')) {
     const n = s.replace('MB', '').trim();
-    return `${n} Megabytes`;
+    return u.mb.replace('{n}', n);
   }
   return s;
 }
 
-function formatChipTypeForSpeech(rawType) {
+function formatChipTypeForSpeech(rawType, lang = 'es') {
   if (!rawType) return '';
+  const code = resolveLangCode(lang);
+  const u = SPEECH_UNITS[code] || SPEECH_UNITS.es;
   const t = String(rawType).toUpperCase().trim();
-  if (t.includes('UMCP')) return 'tipo U M C P';
-  if (t.includes('EMCP')) return 'tipo E M C P';
-  if (t.includes('EMMC')) return 'tipo E M M C';
-  if (t.includes('UFS')) return 'tipo U F S';
-  if (t.includes('NVME') || t.includes('NAND')) return 'tipo NAND';
-  if (t.includes('LPDDR') || t.includes('DRAM')) return 'solo RAM';
-  return `tipo ${rawType}`;
-}
+  let label = rawType;
+  if (t.includes('UMCP')) label = 'U M C P';
+  else if (t.includes('EMCP')) label = 'E M C P';
+  else if (t.includes('EMMC')) label = 'E M M C';
+  else if (t.includes('UFS')) label = 'U F S';
+  else if (t.includes('NVME') || t.includes('NAND')) label = 'NAND';
+  else if (t.includes('LPDDR') || t.includes('DRAM')) return u.ramOnly;
 
-function resolveBoxTierSpeech(chip) {
-  const typeStr = String(chip?.type || '').toUpperCase();
-  const techStr = String(chip?.tech || '').toUpperCase();
-  const mfg = String(chip?.manufacturer || chip?.brand || '').toUpperCase();
-  if (mfg.includes('APPLE') || mfg.includes('IPHONE') || typeStr.includes('NVME') || techStr.includes('PCIE')) {
-    return 'caja iPhone';
-  }
-  if (typeStr.includes('UMCP') || typeStr.includes('UFS') || techStr.includes('UFS') || techStr.includes('UMCP')) {
-    return 'caja UFS';
-  }
-  return 'caja eMMC';
+  // Idiomas donde el orden natural es "<label> <sufijo>"
+  if (['hu', 'tr', 'ja', 'ko', 'hi'].includes(code)) return `${label} ${u.typePrefix}`;
+  return `${u.typePrefix} ${label}`;
 }
 
 export function stopSpeaking() {
@@ -133,7 +146,7 @@ export function stopSpeaking() {
   }
 }
 
-export function speakChipResult(chip, enabled = true) {
+export function speakChipResult(chip, enabled = true, lang = 'es') {
   if (!enabled || !chip || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return;
   }
@@ -145,24 +158,28 @@ export function speakChipResult(chip, enabled = true) {
     }
     synth.cancel();
 
-    const storageText = formatCapacityForSpeech(chip.storage || chip.capacity);
-    const typeText = formatChipTypeForSpeech(chip.type);
+    const code = resolveLangCode(lang);
+    const meta = getLanguageMeta(code);
+    const storageText = formatCapacityForSpeech(chip.storage || chip.capacity, code);
+    const typeText = formatChipTypeForSpeech(chip.type, code);
 
     // Dicta únicamente almacenamiento y tipo de chip (sin mencionar RAM)
     const phrase = [storageText, typeText].filter(Boolean).join(', ');
     if (!phrase) return;
 
     const utter = new SpeechSynthesisUtterance(phrase);
-    utter.lang = 'es-MX';
-    utter.rate = 1.1;
+    utter.lang = meta.speechLocale || 'es-MX';
+    utter.rate = 1.08;
     utter.pitch = 1.0;
 
     const voices = loadVoicesSafe();
-    const esVoice =
-      voices.find((v) => v.lang && v.lang.toLowerCase().includes('es-mx')) ||
-      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
-    if (esVoice) {
-      utter.voice = esVoice;
+    const targetLocaleLower = utter.lang.toLowerCase();
+    const matchedVoice =
+      voices.find((v) => v.lang && v.lang.toLowerCase() === targetLocaleLower) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(`${code}-`)) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(code));
+    if (matchedVoice) {
+      utter.voice = matchedVoice;
     }
 
     synth.speak(utter);

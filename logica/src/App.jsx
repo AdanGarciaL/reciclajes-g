@@ -26,6 +26,7 @@ import {
   Globe,
   Sun,
   Moon,
+  ChevronDown,
 } from 'lucide-react';
 import {
   decodeChipOffline,
@@ -58,12 +59,15 @@ import BrandTablesView, { highlightCodeDifference } from './components/BrandTabl
 import VisualTutorialView from './components/VisualTutorialView';
 import AppSettingsDrawer from './components/AppSettingsDrawer';
 import BrandLogoBadge from './components/BrandLogos';
+import CountryFlag from './components/CountryFlag';
+import LanguagePickerModal from './components/LanguagePickerModal';
+import { useI18n } from './i18n/LanguageContext';
 
 const TEXT_SCALE_OPTIONS = [
-  { id: 'compact', shortLabel: 'A-', fullLabel: 'Letra Chica' },
-  { id: 'normal', shortLabel: 'A', fullLabel: 'Letra Normal' },
-  { id: 'large', shortLabel: 'A+', fullLabel: 'Letra Grande' },
-  { id: 'xlarge', shortLabel: 'A++', fullLabel: 'Letra Extra Grande' },
+  { id: 'compact', shortLabel: 'A-', fullKey: 'scaleCompactFull' },
+  { id: 'normal', shortLabel: 'A', fullKey: 'scaleNormalFull' },
+  { id: 'large', shortLabel: 'A+', fullKey: 'scaleLargeFull' },
+  { id: 'xlarge', shortLabel: 'A++', fullKey: 'scaleXlargeFull' },
 ];
 
 function triggerHaptic(pattern) {
@@ -76,7 +80,8 @@ function triggerHaptic(pattern) {
   }
 }
 
-export function getCapacityTheme(storageStr) {
+export function getCapacityTheme(storageStr, t = null) {
+  const tr = (key, fallback) => (t ? t(key) : fallback);
   const s = String(storageStr || '').toUpperCase().trim();
   const num = parseInt(s.replace(/\D/g, ''), 10) || 0;
   if (s.includes('TB') || num >= 512) {
@@ -86,7 +91,7 @@ export function getCapacityTheme(storageStr) {
       card: 'border-rose-500/85 bg-gradient-to-br from-[#280914] via-[#0d1812] to-[#050b07]',
       accentText: 'text-rose-300',
       dot: 'bg-rose-400',
-      tierLabel: 'ALTA CAPACIDAD (512GB–2TB)',
+      tierLabel: tr('tierHigh512', 'ALTA CAPACIDAD (512GB–2TB)'),
     };
   }
   if (num === 256) {
@@ -96,7 +101,7 @@ export function getCapacityTheme(storageStr) {
       card: 'border-purple-500/85 bg-gradient-to-br from-[#1f0b33] via-[#0d1812] to-[#050b07]',
       accentText: 'text-purple-300',
       dot: 'bg-purple-400',
-      tierLabel: 'CAPACIDAD SUPERIOR (256 GB)',
+      tierLabel: tr('tierHigh256', 'CAPACIDAD SUPERIOR (256 GB)'),
     };
   }
   if (num === 128) {
@@ -106,7 +111,7 @@ export function getCapacityTheme(storageStr) {
       card: 'border-amber-400/90 bg-gradient-to-br from-[#281b05] via-[#0d1812] to-[#050b07]',
       accentText: 'text-amber-300',
       dot: 'bg-amber-400',
-      tierLabel: 'CAPACIDAD ALTA (128 GB)',
+      tierLabel: tr('tierHigh128', 'CAPACIDAD ALTA (128 GB)'),
     };
   }
   if (num === 64) {
@@ -116,7 +121,7 @@ export function getCapacityTheme(storageStr) {
       card: 'border-emerald-400/90 bg-gradient-to-br from-[#07301d] via-[#0b1a11] to-[#050a07]',
       accentText: 'text-emerald-300',
       dot: 'bg-emerald-400',
-      tierLabel: 'CAPACIDAD ESTÁNDAR (64 GB)',
+      tierLabel: tr('tierStd64', 'CAPACIDAD ESTÁNDAR (64 GB)'),
     };
   }
   if (num === 32) {
@@ -126,7 +131,7 @@ export function getCapacityTheme(storageStr) {
       card: 'border-cyan-400/85 bg-gradient-to-br from-[#062830] via-[#0b1812] to-[#050a07]',
       accentText: 'text-cyan-300',
       dot: 'bg-cyan-400',
-      tierLabel: 'CAPACIDAD MEDIA (32 GB)',
+      tierLabel: tr('tierMid32', 'CAPACIDAD MEDIA (32 GB)'),
     };
   }
   return {
@@ -135,20 +140,21 @@ export function getCapacityTheme(storageStr) {
     card: 'border-sky-400/85 bg-gradient-to-br from-[#072233] via-[#0b1812] to-[#050a07]',
     accentText: 'text-sky-300',
     dot: 'bg-sky-400',
-    tierLabel: 'CAPACIDAD BÁSICA (4–16 GB)',
+    tierLabel: tr('tierBasic16', 'CAPACIDAD BÁSICA (4–16 GB)'),
   };
 }
 
-function getChipTypeInfo(chip) {
+function getChipTypeInfo(chip, t = null) {
+  const tr = (key, fallback) => (t ? t(key) : fallback);
   const raw = String(chip?.type || 'IC').toUpperCase();
-  if (raw.includes('UMCP')) return { badge: 'uMCP', desc: 'UFS + RAM Integrada' };
-  if (raw.includes('EMCP')) return { badge: 'eMCP', desc: 'eMMC + RAM Integrada' };
-  if (raw.includes('EMMC')) return { badge: 'eMMC', desc: 'Solo Almacenamiento' };
-  if (raw.includes('UFS')) return { badge: 'UFS', desc: 'Flash UFS Alta Velocidad' };
+  if (raw.includes('UMCP')) return { badge: 'uMCP', desc: tr('typeUmcpDesc', 'UFS + RAM Integrada') };
+  if (raw.includes('EMCP')) return { badge: 'eMCP', desc: tr('typeEmcpDesc', 'eMMC + RAM Integrada') };
+  if (raw.includes('EMMC')) return { badge: 'eMMC', desc: tr('typeEmmcDesc', 'Solo Almacenamiento') };
+  if (raw.includes('UFS')) return { badge: 'UFS', desc: tr('typeUfsDesc', 'Flash UFS Alta Velocidad') };
   if (raw.includes('NVME') || raw.includes('NAND') || raw.includes('APPLE')) {
-    return { badge: 'NAND', desc: 'Memoria Flash iPhone' };
+    return { badge: 'NAND', desc: tr('typeNandDesc', 'Memoria Flash iPhone') };
   }
-  return { badge: chip?.type || 'IC', desc: 'Memoria Flash IC' };
+  return { badge: chip?.type || 'IC', desc: tr('typeIcDesc', 'Memoria Flash IC') };
 }
 
 export function getBoardTierInfo(chip) {
@@ -221,10 +227,12 @@ function safeSearchInstant(code, limit = 8) {
 }
 
 export default function App() {
+  const { lang, langMeta, t } = useI18n();
   const [activeTab, setActiveTab] = useState('search'); // 'search' | 'tables' | 'tutorial'
   const [catalogInitialScope, setCatalogInitialScope] = useState('ALL');
   const [mobileListTab, setMobileListTab] = useState('popular'); // 'popular' | 'recent'
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
   const [trendsVersion, setTrendsVersion] = useState(0);
   const [isRefreshingTrends, setIsRefreshingTrends] = useState(false);
 
@@ -274,21 +282,21 @@ export default function App() {
     return 'dark';
   });
 
-  const [toast, setToast] = useState({ msg: '', type: 'success' });
+  const [toast, setToast] = useState({ msg: '', type: 'success', flagCode: '' });
   const toastTimerRef = useRef(null);
 
-  const showToast = useCallback((msg, type = 'success', duration = 2200) => {
+  const showToast = useCallback((msg, type = 'success', duration = 2200, flagCode = '') => {
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
       toastTimerRef.current = null;
     }
     if (!msg) {
-      setToast({ msg: '', type: 'success' });
+      setToast({ msg: '', type: 'success', flagCode: '' });
       return;
     }
-    setToast({ msg: String(msg), type });
+    setToast({ msg: String(msg), type, flagCode });
     toastTimerRef.current = setTimeout(() => {
-      setToast({ msg: '', type: 'success' });
+      setToast({ msg: '', type: 'success', flagCode: '' });
       toastTimerRef.current = null;
     }, duration);
   }, []);
@@ -323,7 +331,19 @@ export default function App() {
 
   function handleSelectThemeMode(nextTheme) {
     setThemeMode(nextTheme);
-    showToast(nextTheme === 'light' ? 'Modo Claro activado' : 'Modo Oscuro activado', 'info', 1400);
+    showToast(nextTheme === 'light' ? t('themeLightToast') : t('themeDarkToast'), 'info', 1400);
+  }
+
+  function handleSelectLanguage(langOpt) {
+    if (!langOpt) return;
+    import('./i18n/translations').then(({ translate }) => {
+      showToast(
+        translate(langOpt.code, 'langChangedToast', { name: langOpt.nativeName }),
+        'info',
+        2100,
+        langOpt.code
+      );
+    });
   }
 
   useEffect(() => {
@@ -339,7 +359,7 @@ export default function App() {
     }
     function handleOffline() {
       setIsOnline(false);
-      showToast('Sin conexión · Modo Offline activo', 'warning', 2600);
+      showToast(t('offlineToast'), 'warning', 2600);
     }
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
@@ -381,7 +401,7 @@ export default function App() {
     setTextScale(nextScale);
     const found = TEXT_SCALE_OPTIONS.find((o) => o.id === nextScale);
     if (found) {
-      showToast(found.fullLabel, 'info', 1400);
+      showToast(t(found.fullKey), 'info', 1400);
     }
   }
 
@@ -484,7 +504,7 @@ export default function App() {
   async function handleInstantCloudSync() {
     if (isCloudSyncing) return;
     if (!isOnline) {
-      showToast('Sin internet · Modo offline activo', 'warning', 2200);
+      showToast(t('offlineToast'), 'warning', 2200);
       return;
     }
     setIsCloudSyncing(true);
@@ -497,25 +517,23 @@ export default function App() {
           reasonNote: 'sincronización directa desde ajustes',
         });
         if (res?.pushed) {
-          refreshCatalogStateAfterSync(
-            `Sincronizado: ${res.totalCount} chips en todos los equipos`
-          );
+          refreshCatalogStateAfterSync(t('syncDoneToast', { count: res.totalCount }));
           return;
         }
       }
       const res = await syncCloudDatabaseBidirectional({ promotePending: false });
       if (res?.pushed) {
-        refreshCatalogStateAfterSync(`Sincronizado: ${res.totalCount} chips activos`);
+        refreshCatalogStateAfterSync(t('syncActiveToast', { count: res.totalCount }));
       } else if (res?.pulled) {
-        refreshCatalogStateAfterSync(`Base actualizada (${res.cloudCount} chips)`);
+        refreshCatalogStateAfterSync(t('dbUpdatedToast', { count: res.cloudCount }));
       } else {
         refreshCatalogStateAfterSync(
-          `Base Global al día (${res?.cloudCount || getDatabaseStats().customCount} chips)`,
+          t('dbUpToDateToast', { count: res?.cloudCount || getDatabaseStats().customCount }),
           'info'
         );
       }
     } catch {
-      showToast('Modo offline activo · Tus chips están seguros', 'warning', 2400);
+      showToast(t('offlineSavedToast'), 'warning', 2400);
     } finally {
       setIsCloudSyncing(false);
     }
@@ -531,7 +549,7 @@ export default function App() {
         const regs = await navigator.serviceWorker.getRegistrations();
         await Promise.allSettled(regs.map((r) => r.update()));
       }
-      showToast('Caché actualizado · Recargando...', 'info', 1200);
+      showToast(t('repairCacheToast'), 'info', 1200);
       setTimeout(() => window.location.reload(), 600);
     } catch {
       window.location.reload();
@@ -541,7 +559,7 @@ export default function App() {
   async function handleRefreshGlobalTrends(showFeedback = true) {
     if (isRefreshingTrends) return;
     if (!isOnline) {
-      if (showFeedback) showToast('Sin internet · Mostrando tendencias guardadas', 'warning', 2000);
+      if (showFeedback) showToast(t('trendsOfflineToast'), 'warning', 2000);
       return;
     }
     setIsRefreshingTrends(true);
@@ -550,9 +568,7 @@ export default function App() {
       setTrendsVersion((v) => v + 1);
       if (showFeedback) {
         showToast(
-          res?.ok
-            ? 'Tendencias globales actualizadas entre todos los equipos'
-            : 'Tendencias locales al día',
+          res?.ok ? t('trendsGlobalUpdatedToast') : t('trendsLocalUpdatedToast'),
           'info',
           2000
         );
@@ -634,13 +650,10 @@ export default function App() {
         setDbStats(getDatabaseStats());
         setCloudSyncStatus(getCloudSyncStatus());
         if (res.pushed) {
-          refreshCatalogStateAfterSync(
-            `Sincronizado: ${res.totalCount} chips actualizados`,
-            'success'
-          );
+          refreshCatalogStateAfterSync(t('syncActiveToast', { count: res.totalCount }), 'success');
         } else if (res.pulled || res.promotedCount > 0) {
           refreshCatalogStateAfterSync(
-            res.pulled ? `Nube actualizada (${res.cloudCount} chips)` : '',
+            res.pulled ? t('cloudUpdatedToast', { count: res.cloudCount }) : '',
             'info'
           );
         }
@@ -656,7 +669,7 @@ export default function App() {
       unsubscribeRealtime = subscribeToCloudRealtime((liveRes) => {
         if (cancelled) return;
         refreshCatalogStateAfterSync(
-          `Actualización recibida (${liveRes?.cloudCount || ''} chips)`,
+          t('liveUpdateReceivedToast', { count: liveRes?.cloudCount || '' }),
           'info'
         );
       });
@@ -767,10 +780,10 @@ export default function App() {
   const dynamicSearchPlaceholder = useMemo(() => {
     const topCodes = mostSearchedChips.slice(0, 2).map((c) => c.code);
     if (topCodes.length > 0) {
-      return `Ej. ${topCodes.join(', ')}...`;
+      return t('searchPlaceholderExample', { codes: topCodes.join(', ') });
     }
-    return 'Escribe el código del chip...';
-  }, [mostSearchedChips]);
+    return t('searchPlaceholderDefault');
+  }, [mostSearchedChips, t]);
 
   useEffect(() => {
     function onBeforeInstallPrompt(e) {
@@ -781,7 +794,7 @@ export default function App() {
       setDeferredPrompt(null);
       setIsStandalone(true);
       setIsInstallModalOpen(false);
-      showToast('Aplicación instalada correctamente', 'success', 2400);
+      showToast(t('appInstalledToast'), 'success', 2400);
     }
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onAppInstalled);
@@ -902,7 +915,7 @@ export default function App() {
           lastSpokenCodeRef.current = `${clean}:${direct.storage}`;
           triggerHaptic(25);
           playDetectionBeep(direct.storage, voiceEnabled);
-          speakChipResult(direct, voiceEnabled);
+          speakChipResult(direct, voiceEnabled, lang);
           pushToRecent(direct);
         }
         return;
@@ -924,13 +937,13 @@ export default function App() {
               // ignore
             }
             playDetectionBeep(learned.storage, voiceEnabled);
-            speakChipResult(learned, voiceEnabled, false, false);
+            speakChipResult(learned, voiceEnabled, lang);
             pushToRecent(learned);
           }
         } catch (err) {
           if (!cancelled) {
             console.warn('[Detector IC] Consulta en línea fallida:', err);
-            setSearchErrorMsg('Sin respuesta en línea. Puedes agregar este código manualmente.');
+            setSearchErrorMsg(t('onlineSearchFailed'));
           }
         } finally {
           if (!cancelled) {
@@ -945,7 +958,7 @@ export default function App() {
     } else {
       setIsSearchingOnline(false);
     }
-  }, [query, catalogVersion, usageVersion, isOnline, voiceEnabled, pushToRecent]);
+  }, [query, catalogVersion, usageVersion, isOnline, voiceEnabled, lang, t, pushToRecent]);
 
   useEffect(() => {
     if (!activeResult || !activeResult.code || !activeResult.storage) return;
@@ -1055,7 +1068,7 @@ export default function App() {
         .catch(() => {});
       triggerHaptic(25);
       playDetectionBeep(full.storage, voiceEnabled);
-      speakChipResult(full, voiceEnabled);
+      speakChipResult(full, voiceEnabled, lang);
       pushToRecent(full);
       try {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1072,7 +1085,7 @@ export default function App() {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (activeResult) {
-        speakChipResult(activeResult, true, false, false);
+        speakChipResult(activeResult, true, lang);
         inputRef.current?.blur();
       } else if (suggestions.length > 0) {
         handleSelectChip(suggestions[0]);
@@ -1080,16 +1093,16 @@ export default function App() {
     }
   }
 
-  const theme = activeResult ? getCapacityTheme(activeResult.storage) : null;
+  const theme = activeResult ? getCapacityTheme(activeResult.storage, t) : null;
   const activeDiff = useMemo(() => {
     if (!activeResult) return null;
     try {
-      return highlightCodeDifference(activeResult);
+      return highlightCodeDifference(activeResult, lang);
     } catch {
       return { pre: '', highlight: activeResult.code || '', post: '', why: '', ruleDetail: '' };
     }
-  }, [activeResult]);
-  const activeTypeInfo = activeResult ? getChipTypeInfo(activeResult) : null;
+  }, [activeResult, lang]);
+  const activeTypeInfo = activeResult ? getChipTypeInfo(activeResult, t) : null;
   const activeBoardTier = activeResult ? getBoardTierInfo(activeResult) : null;
 
   const hasDualMemoryInChip = Boolean(
@@ -1106,9 +1119,9 @@ export default function App() {
     : suggestions.slice(0, 8);
 
   const navItems = [
-    { id: 'search', label: 'Escáner', icon: Search },
-    { id: 'tables', label: 'Catálogo', icon: Layers },
-    { id: 'tutorial', label: 'Guía IC', icon: Eye },
+    { id: 'search', label: t('navSearch'), icon: Search },
+    { id: 'tables', label: t('navCatalog'), icon: Layers },
+    { id: 'tutorial', label: t('navGuide'), icon: Eye },
   ];
 
   const settingsAlertCount =
@@ -1159,7 +1172,7 @@ export default function App() {
                   {!isOnline ? (
                     <span className="text-amber-300 font-bold inline-flex items-center gap-1">
                       <WifiOff className="w-3 h-3 shrink-0" />
-                      Offline
+                      {t('offline')}
                     </span>
                   ) : (
                     <span className="text-emerald-300 font-semibold truncate">
@@ -1174,7 +1187,7 @@ export default function App() {
             <nav
               className="hidden md:flex items-center gap-1 p-1 rounded-xl pro-inset shrink-0"
               role="tablist"
-              aria-label="Secciones principales"
+              aria-label={t('navSectionsAria')}
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -1206,9 +1219,22 @@ export default function App() {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
+                id="headerLangBtn"
+                onClick={() => setIsLanguageModalOpen(true)}
+                aria-label={t('langModalTitle')}
+                title={`${t('langModalTitle')} (${langMeta.nativeName})`}
+                className="touch-target px-2 rounded-xl pro-inset hover:border-[#3FD86A]/65 font-mono text-[11px] sm:text-[12px] font-black text-white inline-flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0"
+              >
+                <CountryFlag code={langMeta.code} className="w-5 h-3.5" />
+                <span className="hidden xs:inline sm:inline text-emerald-300">{langMeta.iso}</span>
+                <ChevronDown className="w-3 h-3 text-emerald-300/80 hidden sm:inline shrink-0" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => handleSelectThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
-                aria-label={themeMode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                title={themeMode === 'dark' ? 'Modo Claro (Luz)' : 'Modo Oscuro'}
+                aria-label={themeMode === 'dark' ? t('switchToLight') : t('switchToDark')}
+                title={themeMode === 'dark' ? t('themeLight') : t('themeDark')}
                 className="hidden sm:inline-flex touch-target p-2 rounded-xl pro-inset hover:border-emerald-400/50 text-emerald-300 items-center justify-center transition"
               >
                 {themeMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -1217,7 +1243,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={cycleTextScale}
-                title="Cambiar tamaño de letra (A- / A / A+ / A++)"
+                title={t('scaleTooltip')}
                 className="hidden sm:inline-flex touch-target px-2.5 rounded-xl pro-inset hover:border-emerald-400/50 font-mono text-[13px] font-black text-emerald-300 items-center justify-center transition"
               >
                 {currentScaleShort}
@@ -1226,8 +1252,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setVoiceEnabled((v) => !v)}
-                aria-label={voiceEnabled ? 'Silenciar voz' : 'Activar voz'}
-                title={voiceEnabled ? 'Voz activada' : 'Voz desactivada'}
+                aria-label={voiceEnabled ? t('voiceMuteAria') : t('voiceEnableAria')}
+                title={voiceEnabled ? t('voiceActiveDesc') : t('voiceMutedDesc')}
                 className={`hidden sm:inline-flex touch-target p-2 rounded-xl pro-inset items-center justify-center transition ${
                   voiceEnabled ? 'text-emerald-300 border-emerald-400/40' : 'text-gray-500'
                 }`}
@@ -1238,22 +1264,22 @@ export default function App() {
               <button
                 type="button"
                 onClick={openAddModal}
-                title="Agregar o editar chips IC"
+                title={t('addOrEditTooltip')}
                 className="touch-target px-2.5 sm:px-3 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-[12px] sm:text-[13px] flex items-center gap-1 shadow-[0_0_14px_rgba(63,216,106,0.3)] transition shrink-0"
               >
                 <Database className="w-3.5 h-3.5 shrink-0" />
-                <span>+Chip</span>
+                <span>{t('addChipShort')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsSettingsOpen(true)}
-                aria-label="Abrir ajustes"
-                title="Ajustes: tamaño de letra, voz, nube e instalación"
+                aria-label={t('settingsAria')}
+                title={t('settingsAndCloud')}
                 className="relative touch-target px-2.5 rounded-xl pro-inset hover:border-emerald-400/55 text-emerald-100 hover:text-white flex items-center justify-center gap-1.5 transition shrink-0"
               >
                 <SlidersHorizontal className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline text-[13px] font-bold">Ajustes</span>
+                <span className="hidden lg:inline text-[13px] font-bold">{t('settings')}</span>
                 {settingsAlertCount > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-black text-[10px] font-black flex items-center justify-center border border-[#030906]">
                     {settingsAlertCount}
@@ -1283,7 +1309,9 @@ export default function App() {
                     : 'bg-[#3FD86A] text-black border-emerald-200'
             }`}
           >
-            {toast.type === 'warning' || toast.type === 'error' ? (
+            {toast.flagCode ? (
+              <CountryFlag code={toast.flagCode} className="w-6 h-4 shrink-0" />
+            ) : toast.type === 'warning' || toast.type === 'error' ? (
               <AlertTriangle className="w-4 h-4 shrink-0" />
             ) : toast.type === 'info' ? (
               <Info className="w-4 h-4 shrink-0 text-[#3FD86A]" />
@@ -1298,7 +1326,7 @@ export default function App() {
       {/* ===================================================================== */}
       {/* CONTENIDO PRINCIPAL                                                   */}
       {/* ===================================================================== */}
-      <main className="max-w-6xl w-full mx-auto px-3 sm:px-4 pt-3 sm:pt-4 flex-1 min-w-0">
+      <main key={lang} className="animate-lang-swap max-w-6xl w-full mx-auto px-3 sm:px-4 pt-3 sm:pt-4 flex-1 min-w-0">
         {/* ================================================================= */}
         {/* 1. ESCÁNER IC                                                     */}
         {/* ================================================================= */}
@@ -1307,16 +1335,16 @@ export default function App() {
             {/* COLUMNA PRINCIPAL */}
             <div className="lg:col-span-7 space-y-3.5 min-w-0">
               <section
-                aria-label="Buscador de chips IC"
+                aria-label={t('scannerAria')}
                 className="rounded-3xl pro-panel-elevated p-4 sm:p-5 space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="min-w-0">
                     <h1 className="text-base sm:text-lg font-black text-white leading-tight">
-                      Escáner de Chips IC
+                      {t('scannerTitle')}
                     </h1>
                     <p className="text-xs text-emerald-200/75 mt-0.5">
-                      Escribe el código grabado en la memoria
+                      {t('scannerSubtitle')}
                     </p>
                   </div>
 
@@ -1341,12 +1369,12 @@ export default function App() {
                     )}
                     <span>
                       {isCloudSyncing
-                        ? 'Sincronizando...'
+                        ? t('syncingShort')
                         : !isOnline
-                          ? 'Offline'
+                          ? t('offline')
                           : (cloudSyncStatus?.unsyncedCount || 0) > 0
-                            ? `Subir (${cloudSyncStatus.unsyncedCount})`
-                            : 'Nube al día'}
+                            ? t('uploadShort', { count: cloudSyncStatus.unsyncedCount })
+                            : t('cloudUpToDate')}
                     </span>
                   </button>
                 </div>
@@ -1362,7 +1390,7 @@ export default function App() {
                     onChange={(e) => setQuery(e.target.value.toUpperCase())}
                     onKeyDown={handleSearchKeyDown}
                     placeholder={dynamicSearchPlaceholder}
-                    aria-label="Código del chip IC"
+                    aria-label={t('searchInputAria')}
                     autoComplete="off"
                     autoCorrect="off"
                     autoCapitalize="characters"
@@ -1377,7 +1405,7 @@ export default function App() {
                         setQuery('');
                         inputRef.current?.focus();
                       }}
-                      aria-label="Limpiar código"
+                      aria-label={t('clearCodeAria')}
                       className="touch-target absolute right-1.5 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 flex items-center justify-center transition"
                     >
                       <X className="w-4 h-4" />
@@ -1389,13 +1417,13 @@ export default function App() {
                 {!activeResult && !cpuWarning && (
                   <div className="space-y-2 pt-0.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
-                      <span className="font-bold text-emerald-200/80">Prefijos frecuentes:</span>
+                      <span className="font-bold text-emerald-200/80">{t('frequentPrefixes')}</span>
                       <button
                         type="button"
                         onClick={() => setActiveTab('tutorial')}
                         className="text-[#3FD86A] hover:underline font-bold inline-flex items-center gap-0.5"
                       >
-                        <span>¿Dónde leer el chip?</span>
+                        <span>{t('whereToReadChip')}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1433,11 +1461,11 @@ export default function App() {
                         </div>
                         <div className="min-w-0">
                           <span className="inline-block px-2 py-0.5 rounded bg-rose-500 text-white font-mono font-black text-xs uppercase">
-                            {cpuWarning.isRamOnlyWarning ? 'Chip de pura RAM' : 'Es Procesador / CPU'}
+                            {cpuWarning.isRamOnlyWarning ? t('pureRamBadge') : t('cpuBadge')}
                           </span>
                           <div className="text-sm sm:text-base font-black text-white mt-1 break-words">
                             {cpuWarning.isRamOnlyWarning
-                              ? `Solo Memoria RAM (${cpuWarning.ramDetected || cpuWarning.cpuBrand})`
+                              ? t('pureRamHeading', { detail: cpuWarning.ramDetected || cpuWarning.cpuBrand })
                               : `${cpuWarning.cpuType} (${cpuWarning.cpuBrand})`}
                           </div>
                         </div>
@@ -1448,8 +1476,7 @@ export default function App() {
                     </div>
 
                     <p className="text-xs sm:text-sm text-rose-100/95 leading-relaxed bg-black/40 p-3 rounded-xl border border-rose-400/25">
-                      Este chip <strong>no contiene los Gigabytes del equipo</strong>. Busca el chip
-                      de memoria que inicia con:{' '}
+                      {t('cpuWarningBody')}{' '}
                       <strong className="font-mono text-emerald-300 break-words">
                         KLM · KLU · KM · H9 · HN8T · JZ · JW · SDIN · THG · KICM
                       </strong>
@@ -1474,7 +1501,7 @@ export default function App() {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {(activeResult.isCustom || activeResult.source === 'custom-db') && (
                           <span className="px-2 py-0.5 rounded-md bg-black/80 text-white keep-dark font-mono font-black text-[11px]">
-                            Nube
+                            {t('cloudBadge')}
                           </span>
                         )}
                         {activeBoardTier && (
@@ -1509,8 +1536,8 @@ export default function App() {
                           </div>
                           <p className="text-xs sm:text-sm text-gray-300 leading-snug break-words">
                             {hasDualMemoryInChip
-                              ? `Incluye ${activeResult.ram} RAM (clasifica por ${activeResult.storage})`
-                              : 'Memoria pura de almacenamiento'}
+                              ? t('includesRamNote', { ram: activeResult.ram, storage: activeResult.storage })
+                              : t('pureStorageNote')}
                           </p>
                         </div>
                       </div>
@@ -1519,11 +1546,11 @@ export default function App() {
                       <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
                         <button
                           type="button"
-                          onClick={() => speakChipResult(activeResult, true)}
+                          onClick={() => speakChipResult(activeResult, true, lang)}
                           className="touch-target py-2.5 px-3 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
                         >
                           <Volume2 className="w-4 h-4 shrink-0" />
-                          <span>Escuchar</span>
+                          <span>{t('listenBtn')}</span>
                         </button>
                         <button
                           type="button"
@@ -1531,7 +1558,7 @@ export default function App() {
                           className="touch-target py-2.5 px-3 rounded-xl bg-black/65 hover:bg-white/10 border border-white/20 text-emerald-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
                         >
                           <Pencil className="w-4 h-4 text-[#3FD86A] shrink-0" />
-                          <span>Editar GB</span>
+                          <span>{t('editGbBtn')}</span>
                         </button>
                       </div>
 
@@ -1587,7 +1614,7 @@ export default function App() {
                       <div className="scale-cols-adapt grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <div className="p-2.5 rounded-xl bg-emerald-950/55 border border-emerald-400/40">
                           <span className="text-[11px] font-mono font-bold text-[#3FD86A] uppercase block">
-                            Capacidad
+                            {t('capacityLabel')}
                           </span>
                           <span className="font-mono font-black text-base text-white block mt-0.5">
                             {activeResult.storage}
@@ -1596,7 +1623,7 @@ export default function App() {
 
                         <div className="p-2.5 rounded-xl bg-black/55 border border-white/15">
                           <span className="text-[11px] font-mono font-bold text-emerald-300 uppercase block">
-                            Tipo IC
+                            {t('icTypeLabel')}
                           </span>
                           <span className="font-mono font-bold text-xs sm:text-sm text-sky-300 block mt-0.5 break-words">
                             {activeTypeInfo.badge}
@@ -1605,16 +1632,16 @@ export default function App() {
 
                         <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
                           <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
-                            RAM (No cuenta)
+                            {t('ramIgnoredLabel')}
                           </span>
                           <span className="font-mono font-bold text-xs sm:text-sm text-gray-200 block mt-0.5 break-words leading-snug">
-                            {hasDualMemoryInChip ? activeResult.ram : 'Sin RAM'}
+                            {hasDualMemoryInChip ? activeResult.ram : t('noRamValue')}
                           </span>
                         </div>
 
                         <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
                           <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
-                            Fabricante
+                            {t('manufacturerLabel')}
                           </span>
                           <span className="font-bold text-xs sm:text-sm text-white block mt-0.5 break-words leading-snug">
                             {activeResult.manufacturer}
@@ -1631,7 +1658,7 @@ export default function App() {
                               <div className="p-3 rounded-xl bg-black/45 border border-emerald-400/35 space-y-2">
                                 <span className="text-xs font-mono font-extrabold text-emerald-300 flex items-center gap-1.5">
                                   <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                                  <span>Misma capacidad ({activeResult.storage})</span>
+                                  <span>{t('sameCapacityTitle', { storage: activeResult.storage })}</span>
                                 </span>
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   {variantReport.sameCapacityVariants.map((v) => (
@@ -1659,7 +1686,7 @@ export default function App() {
                               <div className="p-3 rounded-xl bg-black/45 border border-amber-400/35 space-y-2">
                                 <span className="text-xs font-mono font-extrabold text-amber-300 flex items-center gap-1.5">
                                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                                  <span>Terminación cambia GB</span>
+                                  <span>{t('diffCapacityTitle')}</span>
                                 </span>
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   {variantReport.differentCapacityVariants.map((v) => {
@@ -1707,15 +1734,13 @@ export default function App() {
                           )}
                           <span className="break-all">
                             {isSearchingOnline
-                              ? `Buscando "${query}" en la base...`
-                              : `El código "${query}" aún no está registrado`}
+                              ? t('searchingOnlineCode', { code: query })
+                              : t('codeNotRegistered', { code: query })}
                           </span>
                         </div>
                         <p className="text-xs text-emerald-200/80 leading-relaxed">
                           {searchErrorMsg ||
-                            (!isOnline
-                              ? 'Estás sin internet. Puedes agregarlo localmente y se sincronizará al volver la señal.'
-                              : 'Agrégalo ahora para tenerlo disponible en todos tus equipos.')}
+                            (!isOnline ? t('notFoundOfflineHint') : t('notFoundOnlineHint'))}
                         </p>
                       </div>
                       <button
@@ -1723,7 +1748,7 @@ export default function App() {
                         onClick={openAddModal}
                         className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs sm:text-sm transition"
                       >
-                        + Agregar &ldquo;{query}&rdquo; a la Base
+                        {t('addCodeToBaseBtn', { code: query })}
                       </button>
                     </div>
                   )}
@@ -1732,13 +1757,13 @@ export default function App() {
                 {visibleSuggestions.length > 0 && (
                   <div className="space-y-2 pt-1">
                     <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300/85 block">
-                      Coincidencias cercanas:
+                      {t('nearbyMatches')}
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {visibleSuggestions.map((item, idx) => {
-                        const itemTheme = getCapacityTheme(item.storage);
-                        const diff = highlightCodeDifference(item);
-                        const tInfo = getChipTypeInfo(item);
+                        const itemTheme = getCapacityTheme(item.storage, t);
+                        const diff = highlightCodeDifference(item, lang);
+                        const tInfo = getChipTypeInfo(item, t);
                         return (
                           <button
                             key={`${item.code}-${item.partNumber || idx}-${idx}`}
@@ -1790,7 +1815,7 @@ export default function App() {
                         }`}
                       >
                         <TrendingUp className="w-3.5 h-3.5" />
-                        <span>Más consultados</span>
+                        <span>{t('mostSearchedTab')}</span>
                       </button>
                       <button
                         type="button"
@@ -1802,7 +1827,7 @@ export default function App() {
                         }`}
                       >
                         <Clock className="w-3.5 h-3.5" />
-                        <span>Recientes</span>
+                        <span>{t('recentTab')}</span>
                       </button>
                     </div>
 
@@ -1811,7 +1836,7 @@ export default function App() {
                       onClick={() => setActiveTab('tables')}
                       className="text-xs font-bold text-[#3FD86A] hover:underline inline-flex items-center gap-0.5 ml-auto"
                     >
-                      <span>Explorar Catálogo</span>
+                      <span>{t('exploreCatalog')}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1821,9 +1846,9 @@ export default function App() {
                       .slice(0, 6)
                       .map((item) => {
                         const cap = item.storage || item.capacity || '64GB';
-                        const itemTheme = getCapacityTheme(cap);
-                        const diff = highlightCodeDifference(item);
-                        const tInfo = getChipTypeInfo(item);
+                        const itemTheme = getCapacityTheme(cap, t);
+                        const diff = highlightCodeDifference(item, lang);
+                        const tInfo = getChipTypeInfo(item, t);
                         return (
                           <button
                             key={`${mobileListTab}-${item.code}`}
@@ -1873,7 +1898,7 @@ export default function App() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                     <Clock className="w-4 h-4 text-[#3FD86A]" />
-                    <span>Últimos Consultados</span>
+                    <span>{t('recentHeading')}</span>
                   </span>
                   <button
                     type="button"
@@ -1881,15 +1906,15 @@ export default function App() {
                     className="text-xs font-bold text-[#3FD86A] hover:underline flex items-center gap-1"
                   >
                     <Pencil className="w-3 h-3" />
-                    <span>Sugerir / Editar</span>
+                    <span>{t('suggestOrEdit')}</span>
                   </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   {recentHistory.slice(0, 6).map((item) => {
                     const cap = item.storage || item.capacity || '64GB';
-                    const itemTheme = getCapacityTheme(cap);
-                    const diff = highlightCodeDifference(item);
+                    const itemTheme = getCapacityTheme(cap, t);
+                    const diff = highlightCodeDifference(item, lang);
                     return (
                       <button
                         key={`rec-${item.code}`}
@@ -1925,7 +1950,7 @@ export default function App() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-[#3FD86A] flex items-center gap-1.5">
                     <Globe className="w-4 h-4 shrink-0" />
-                    <span>Más Buscados (Global)</span>
+                    <span>{t('mostSearchedGlobal')}</span>
                   </span>
                   <button
                     type="button"
@@ -1935,7 +1960,7 @@ export default function App() {
                     }}
                     className="text-xs font-bold text-emerald-300 hover:text-white inline-flex items-center gap-0.5"
                   >
-                    <span>Ver top{missingDemandedCodes.length > 0 ? ` (+${missingDemandedCodes.length})` : ''}</span>
+                    <span>{t('viewTop')}{missingDemandedCodes.length > 0 ? ` (+${missingDemandedCodes.length})` : ''}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1943,8 +1968,8 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-2">
                   {mostSearchedChips.slice(0, 6).map((item) => {
                     const cap = item.storage || item.capacity || '64GB';
-                    const itemTheme = getCapacityTheme(cap);
-                    const diff = highlightCodeDifference(item);
+                    const itemTheme = getCapacityTheme(cap, t);
+                    const diff = highlightCodeDifference(item, lang);
                     return (
                       <button
                         key={`pop-${item.code}`}
@@ -2016,7 +2041,7 @@ export default function App() {
         <nav
           className="app-bottomnav-shell md:hidden fixed bottom-0 inset-x-0 z-40 safe-bottom-bar pt-1.5 border-t border-emerald-500/25 shadow-[0_-10px_28px_rgba(0,0,0,0.92)]"
           role="tablist"
-          aria-label="Navegación principal"
+          aria-label={t('navMainAria')}
         >
           <div className="grid grid-cols-3 gap-1.5 max-w-md mx-auto p-1 rounded-2xl pro-panel">
             {navItems.map((item) => {
@@ -2052,7 +2077,7 @@ export default function App() {
         </nav>
       )}
 
-      {/* PANEL DE AJUSTES (LETRA, VOZ, NUBE, +CHIP E INSTALACIÓN) */}
+      {/* PANEL DE AJUSTES (IDIOMA, TEMA, LETRA, VOZ, NUBE, +CHIP E INSTALACIÓN) */}
       <AppSettingsDrawer
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
@@ -2060,6 +2085,8 @@ export default function App() {
         onSelectTextScale={handleSelectTextScale}
         themeMode={themeMode}
         onSelectThemeMode={handleSelectThemeMode}
+        onSelectLanguage={handleSelectLanguage}
+        onOpenLanguageModal={() => setIsLanguageModalOpen(true)}
         voiceEnabled={voiceEnabled}
         onToggleVoice={() => setVoiceEnabled((v) => !v)}
         isOnline={isOnline}
@@ -2078,13 +2105,20 @@ export default function App() {
         onRepairCache={handleRepairCache}
       />
 
+      {/* MODAL DINÁMICO DE 15 IDIOMAS CON BANDERAS HD */}
+      <LanguagePickerModal
+        isOpen={isLanguageModalOpen}
+        onClose={() => setIsLanguageModalOpen(false)}
+        onSelectLanguage={handleSelectLanguage}
+      />
+
       {/* MODAL DE INSTALACIÓN */}
       {isInstallModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Instalar aplicación"
+          aria-label={t('installAppTitle')}
           onClick={() => setIsInstallModalOpen(false)}
         >
           <div
@@ -2096,12 +2130,12 @@ export default function App() {
                 <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
                   <Smartphone className="w-5 h-5" />
                 </div>
-                <h3 className="font-black text-white text-base">Instalar Aplicación</h3>
+                <h3 className="font-black text-white text-base">{t('installAppTitle')}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsInstallModalOpen(false)}
-                aria-label="Cerrar ventana"
+                aria-label={t('closeWindow')}
                 className="touch-target p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center transition"
               >
                 <X className="w-4 h-4" />
@@ -2153,15 +2187,12 @@ export default function App() {
                       onClick={handleInstallClick}
                       className="w-full py-3 rounded-2xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-sm flex items-center justify-center gap-2 shadow-lg transition"
                     >
-                      <Download className="w-4 h-4" /> Instalar ahora
+                      <Download className="w-4 h-4" /> {t('installNowBtn')}
                     </button>
                   )}
                   <div className="p-3.5 rounded-2xl pro-inset space-y-2 leading-relaxed">
-                    <p>1. Abre el menú de Chrome (⋮) arriba a la derecha.</p>
-                    <p>
-                      2. Toca <strong>Instalar aplicación</strong> o{' '}
-                      <strong>Agregar a pantalla principal</strong>.
-                    </p>
+                    <p>{t('installAndroidStep1')}</p>
+                    <p>{t('installAndroidStep2')}</p>
                   </div>
                 </div>
               )}
@@ -2169,25 +2200,17 @@ export default function App() {
               {installPlatformTab === 'ios' && (
                 <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-sm text-emerald-100 leading-relaxed">
                   <p className="flex items-center gap-1 flex-wrap">
-                    1. En Safari, toca <strong>Compartir</strong>{' '}
-                    <Share className="w-4 h-4 inline text-emerald-400" /> en la barra inferior.
+                    {t('installIosStep1')}{' '}
+                    <Share className="w-4 h-4 inline text-emerald-400" />
                   </p>
-                  <p>
-                    2. Elige <strong>Agregar a inicio</strong> y confirma en{' '}
-                    <strong>Agregar</strong>.
-                  </p>
+                  <p>{t('installIosStep2')}</p>
                 </div>
               )}
 
               {installPlatformTab === 'pc' && (
                 <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-sm text-emerald-100 leading-relaxed">
-                  <p>
-                    1. En Chrome o Edge, haz clic en el ícono de instalar en la barra de
-                    direcciones.
-                  </p>
-                  <p>
-                    2. Confirma en <strong>Instalar</strong>.
-                  </p>
+                  <p>{t('installPcStep1')}</p>
+                  <p>{t('installPcStep2')}</p>
                 </div>
               )}
             </div>

@@ -1,5 +1,14 @@
 import React from 'react';
 import { RefreshCw, AlertTriangle, Wrench, ChevronDown } from 'lucide-react';
+import { DEFAULT_LANG, LANG_STORAGE_KEY, translate } from '../i18n/translations';
+
+function getSavedLangSafe() {
+  try {
+    return localStorage.getItem(LANG_STORAGE_KEY) || DEFAULT_LANG;
+  } catch {
+    return DEFAULT_LANG;
+  }
+}
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -51,7 +60,8 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      const errMsg = this.state.error?.message || String(this.state.error || 'Error desconocido');
+      const lang = getSavedLangSafe();
+      const errMsg = this.state.error?.message || String(this.state.error || 'Unknown error');
       return (
         <div className="min-h-dvh bg-[#030906] text-white flex items-center justify-center p-4">
           <div className="max-w-md w-full rounded-3xl bg-[#081910] border border-emerald-500/35 p-5 sm:p-6 text-center space-y-4 shadow-2xl">
@@ -60,10 +70,9 @@ export default class ErrorBoundary extends React.Component {
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="text-lg font-black text-white">Recuperación Automática</h2>
+              <h2 className="text-lg font-black text-white">{translate(lang, 'errRecoveryTitle')}</h2>
               <p className="text-sm text-emerald-100/80 leading-relaxed">
-                Ocurrió un problema inesperado en esta pantalla. Tus chips personalizados están
-                intactos.
+                {translate(lang, 'errRecoveryDesc')}
               </p>
             </div>
 
@@ -74,7 +83,7 @@ export default class ErrorBoundary extends React.Component {
                 className="w-full py-3 rounded-2xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-sm flex items-center justify-center gap-2 transition"
               >
                 <RefreshCw className="w-4 h-4" />
-                <span>Recargar Aplicación</span>
+                <span>{translate(lang, 'errReloadApp')}</span>
               </button>
 
               <button
@@ -86,8 +95,8 @@ export default class ErrorBoundary extends React.Component {
                 <Wrench className="w-3.5 h-3.5" />
                 <span>
                   {this.state.isRepairing
-                    ? 'Limpiando caché...'
-                    : 'Reparar caché visual (conserva tus datos)'}
+                    ? translate(lang, 'errRepairing')
+                    : translate(lang, 'errRepairCache')}
                 </span>
               </button>
             </div>
@@ -98,7 +107,7 @@ export default class ErrorBoundary extends React.Component {
                 onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
                 className="w-full flex items-center justify-between text-xs font-mono text-emerald-300/75 hover:text-emerald-200"
               >
-                <span>Detalle técnico</span>
+                <span>{translate(lang, 'errTechDetail')}</span>
                 <ChevronDown
                   className={`w-4 h-4 transition-transform ${this.state.showDetails ? 'rotate-180' : ''}`}
                 />
