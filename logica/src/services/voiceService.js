@@ -1,32 +1,64 @@
 // Servicio de Voz en Español (TTS) y Sonido de Confirmación para Eco Lógica García
-// Optimizado para iOS (iPhone 14 Pro), Android y Web.
+// Optimizado para iOS Safari/PWA, Android Chrome/PWA y Escritorio.
 
 let audioCtx = null;
+let cachedVoices = [];
+
+function loadVoicesSafe() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+  try {
+    const list = window.speechSynthesis.getVoices();
+    if (Array.isArray(list) && list.length > 0) {
+      cachedVoices = list;
+    }
+  } catch {
+    // ignore
+  }
+  return cachedVoices;
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  loadVoicesSafe();
+  try {
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoicesSafe);
+  } catch {
+    // Safari antiguo usa onvoiceschanged
+    try {
+      window.speechSynthesis.onvoiceschanged = loadVoicesSafe;
+    } catch {
+      // ignore
+    }
+  }
+}
 
 function getAudioCtx() {
   if (typeof window === 'undefined') return null;
-  if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioContextClass) {
-      audioCtx = new AudioContextClass();
+  try {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
     }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch {
+    return null;
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
-  return audioCtx;
 }
 
 // Emite un tono corto de confirmación al detectar un chip
-export function playDetectionBeep(storageStr) {
+export function playDetectionBeep(storageStr, enabled = true) {
+  if (!enabled) return;
   try {
     const ctx = getAudioCtx();
-    if (!ctx) return;
+    if (!ctx || ctx.state === 'closed') return;
 
     const s = String(storageStr || '').toUpperCase().trim();
     const rawNum = parseInt(s.replace(/\D/g, ''), 10) || 32;
     const num = s.includes('TB') ? rawNum * 1024 : rawNum;
-    // Frecuencia más aguda conforme mayor es la capacidad (64GB, 128GB, 256GB+)
     const baseFreq = num >= 256 ? 880 : num >= 128 ? 740 : num >= 64 ? 660 : 520;
 
     const osc = ctx.createOscillator();
@@ -36,7 +68,7 @@ export function playDetectionBeep(storageStr) {
     osc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, ctx.currentTime + 0.09);
 
-    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.setValueAtTime(0.11, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
 
     osc.connect(gain);
@@ -92,56 +124,49 @@ function resolveBoxTierSpeech(chip) {
   return 'caja eMMC';
 }
 
-export function speakChipResult(chip, enabled = true, shortMode = false, includeBox = true) {
+export function stopSpeaking() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    // ignore
+  }
+}
+
+export function speakChipResult(chip, enabled = true) {
   if (!enabled || !chip || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return;
   }
 
   try {
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    if (synth.paused) {
+      synth.resume();
+    }
+    synth.cancel();
 
     const storageText = formatCapacityForSpeech(chip.storage || chip.capacity);
     const typeText = formatChipTypeForSpeech(chip.type);
-    const boxText = includeBox ? resolveBoxTierSpeech(chip) : '';
-    const cleanRam =
-      chip.ram && !String(chip.ram).toLowerCase().includes('sin ram') ? chip.ram : '';
-    const ramText = cleanRam ? `${formatCapacityForSpeech(cleanRam)} de RAM` : '';
-    const brandRaw = chip.manufacturer || chip.brand || '';
-    const brandText = brandRaw
-      ? brandRaw.replace(/\s*\/.*$/, '').replace(/\(.*\)/, '').trim()
-      : '';
 
-    let phrase = '';
-    if (shortMode) {
-      phrase = [storageText, typeText, boxText].filter(Boolean).join(', ') || chip.code;
-    } else {
-      const parts = [];
-      if (storageText) parts.push(storageText);
-      if (typeText) parts.push(typeText);
-      if (brandText && brandText !== 'Desconocido') parts.push(brandText);
-      if (boxText) parts.push(boxText);
-      if (ramText) parts.push(ramText);
-      phrase = parts.join(', ');
-    }
-
+    // Dicta únicamente almacenamiento y tipo de chip (sin mencionar RAM)
+    const phrase = [storageText, typeText].filter(Boolean).join(', ');
     if (!phrase) return;
 
     const utter = new SpeechSynthesisUtterance(phrase);
     utter.lang = 'es-MX';
-    utter.rate = 1.12; // Rápido y claro para trabajo en lote
+    utter.rate = 1.1;
     utter.pitch = 1.0;
 
-    // Seleccionar voz en español si está disponible (iOS Paulina / Mónica / Juan)
-    const voices = window.speechSynthesis.getVoices();
+    const voices = loadVoicesSafe();
     const esVoice =
-      voices.find((v) => v.lang.includes('es-MX')) ||
-      voices.find((v) => v.lang.startsWith('es'));
+      voices.find((v) => v.lang && v.lang.toLowerCase().includes('es-mx')) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
     if (esVoice) {
       utter.voice = esVoice;
     }
 
-    window.speechSynthesis.speak(utter);
+    synth.speak(utter);
   } catch (e) {
-    console.warn('Error en síntesis de voz:', e);
+    console.warn('[Detector IC] Error en síntesis de voz:', e);
   }
 }

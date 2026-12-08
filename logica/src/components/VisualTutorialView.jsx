@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle, Search } from 'lucide-react';
+import { CheckCircle2, XCircle, Search, Eye } from 'lucide-react';
 
 // Guía Maestra 100% Visual, Directa e Interactiva (De 4GB a 2TB en todas las marcas)
 const VISUAL_BRANDS = [
@@ -18,7 +18,7 @@ const VISUAL_BRANDS = [
     },
     groups: [
       {
-        label: 'Serie KLM (eMMC) y KLU (UFS) — 4º Carácter = Capacidad (4GB a 2TB)',
+        label: 'Serie KLM (eMMC) y KLU (UFS) — 4º Carácter = Capacidad',
         steps: [
           { sampleCode: 'KLM4G1FE3B-B001', codePre: 'KLM', key: '4G', codePost: '1FE...', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'KLM8G1GETF-B041', codePre: 'KLM', key: '8G', codePost: '1GE...', cap: '8 GB', color: 'bg-sky-400 text-black' },
@@ -33,7 +33,7 @@ const VISUAL_BRANDS = [
         ],
       },
       {
-        label: 'Serie KM (eMCP / uMCP: Almacenamiento + RAM Juntos)',
+        label: 'Serie KM (eMCP / uMCP: Almacenamiento + RAM)',
         steps: [
           { sampleCode: 'KMK5X000VM-B314', codePre: 'KM', key: 'K5', codePost: 'X000...', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'KMFN10012M-B214', codePre: 'KM', key: 'FN', codePost: '1001...', cap: '8 GB', color: 'bg-sky-400 text-black' },
@@ -62,7 +62,7 @@ const VISUAL_BRANDS = [
     },
     groups: [
       {
-        label: 'eMMC (H26M) y UFS (H28U / H28S / HN8T) — De 4GB a 1TB',
+        label: 'eMMC (H26M) y UFS (H28U / H28S / HN8T)',
         steps: [
           { sampleCode: 'H26M31003GMR', codePre: 'H26M', key: '31', codePost: '003...', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'H26M41204HPR', codePre: 'H26M', key: '41', codePost: '204...', cap: '8 GB', color: 'bg-sky-400 text-black' },
@@ -76,7 +76,7 @@ const VISUAL_BRANDS = [
         ],
       },
       {
-        label: 'eMCP y uMCP (H9TP / H9TQ / H9HP / H9HQ / H9QT / H9HR)',
+        label: 'eMCP y uMCP (H9TP / H9TQ / H9HP / H9HQ / H9HR)',
         steps: [
           { sampleCode: 'H9TP32A4GDDCPR', codePre: 'H9TP', key: '32', codePost: 'A4G...', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'H9TQ64A8GTMCUR', codePre: 'H9TQ', key: '64', codePost: 'A8G...', cap: '8 GB', color: 'bg-sky-400 text-black' },
@@ -105,7 +105,7 @@ const VISUAL_BRANDS = [
     },
     groups: [
       {
-        label: 'Códigos Cortos FBGA Micron (5 caracteres) — De 4GB a 1TB',
+        label: 'Códigos Cortos FBGA Micron (5 caracteres)',
         steps: [
           { sampleCode: 'JW578', codePre: 'JW', key: '578', codePost: '', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'JW812', codePre: 'JW', key: '812', codePost: '', cap: '8 GB', color: 'bg-sky-400 text-black' },
@@ -149,7 +149,7 @@ const VISUAL_BRANDS = [
     },
     groups: [
       {
-        label: 'Series SDIN7 / SDIN8 / SDIN9 / SDINADF / SDINBDA / SDINBDD / SDINFD',
+        label: 'Series SDIN7 / SDIN8 / SDIN9 / SDINBDA / SDINFD',
         steps: [
           { sampleCode: 'SDIN7DP2-4G', codePre: 'SDIN7DP2-', key: '4G', codePost: '', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'SDIN8DE2-8G', codePre: 'SDIN8DE2-', key: '8G', codePost: '', cap: '8 GB', color: 'bg-sky-400 text-black' },
@@ -179,7 +179,7 @@ const VISUAL_BRANDS = [
     },
     groups: [
       {
-        label: 'Código Central Toshiba / Kioxia (eMMC THGBM, eMCP THGLF y UFS THGAF / THGJF)',
+        label: 'Código Central Toshiba / Kioxia (eMMC y UFS)',
         steps: [
           { sampleCode: 'THGBMNG5D1LBAIT', codePre: 'THGBMN', key: 'G5', codePost: 'D1L...', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'THGBMFG6C1LBAIL', codePre: 'THGBMF', key: 'G6', codePost: 'C1L...', cap: '8 GB', color: 'bg-sky-400 text-black' },
@@ -196,7 +196,7 @@ const VISUAL_BRANDS = [
   },
   {
     id: 'iphone',
-    name: 'Apple / iPhone NAND',
+    name: 'Apple / iPhone',
     ruleTitle: 'NAND de iPhone (BGA60 / BGA70 / BGA110 / BGA315) de 16GB a 2TB',
     chip: {
       sampleCode: 'H23B1T82D7AEQ',
@@ -209,7 +209,7 @@ const VISUAL_BRANDS = [
     },
     groups: [
       {
-        label: 'SK Hynix (H23Q / H23B) y SanDisk (SDM / SDSB) para iPhone',
+        label: 'SK Hynix (H23Q / H23B) y SanDisk para iPhone',
         steps: [
           { sampleCode: 'H23QDG8UD1ACS', codePre: 'H23Q', key: 'DG8', codePost: 'UD1...', cap: '16 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'H23QEG8I26ACS', codePre: 'H23Q', key: 'EG8', codePost: 'I26...', cap: '32 GB', color: 'bg-cyan-400 text-black' },
@@ -222,14 +222,14 @@ const VISUAL_BRANDS = [
         ],
       },
       {
-        label: 'Toshiba / Kioxia para iPhone (KICM / TSB / K5A / K6A / K6B)',
+        label: 'Toshiba / Kioxia para iPhone (KICM / TSB / K6A / K6B)',
         steps: [
           { sampleCode: 'TSB3243V85691', codePre: 'TSB', key: '3243', codePost: '', cap: '64 GB', color: 'bg-emerald-400 text-black' },
           { sampleCode: 'KICM223TY2821', codePre: 'KICM', key: '223', codePost: '', cap: '64 GB', color: 'bg-emerald-400 text-black' },
-          { sampleCode: 'KICM224AY2822', codePre: 'KICM', key: '224', codePost: ' / TSB4226', cap: '128 GB', color: 'bg-amber-400 text-black' },
-          { sampleCode: 'KICM225AY2823', codePre: 'KICM', key: '225', codePost: ' / K6A6', cap: '256 GB', color: 'bg-purple-500 text-white' },
-          { sampleCode: 'KICM226AY2824', codePre: 'KICM', key: '226', codePost: ' / K6A7', cap: '512 GB', color: 'bg-rose-500 text-white' },
-          { sampleCode: 'KICM227AY2825', codePre: 'KICM', key: '227', codePost: ' / K6A8', cap: '1 TB', color: 'bg-rose-600 text-white' },
+          { sampleCode: 'KICM224AY2822', codePre: 'KICM', key: '224', codePost: '', cap: '128 GB', color: 'bg-amber-400 text-black' },
+          { sampleCode: 'KICM225AY2823', codePre: 'KICM', key: '225', codePost: '', cap: '256 GB', color: 'bg-purple-500 text-white' },
+          { sampleCode: 'KICM226AY2824', codePre: 'KICM', key: '226', codePost: '', cap: '512 GB', color: 'bg-rose-500 text-white' },
+          { sampleCode: 'KICM227AY2825', codePre: 'KICM', key: '227', codePost: '', cap: '1 TB', color: 'bg-rose-600 text-white' },
           { sampleCode: 'K6B9RB5896', codePre: 'K6B', key: '9', codePost: 'RB5896', cap: '2 TB', color: 'bg-rose-700 text-white' },
         ],
       },
@@ -237,7 +237,7 @@ const VISUAL_BRANDS = [
   },
   {
     id: 'otras',
-    name: 'FORESEE / Kingston / YMTC / Otras',
+    name: 'FORESEE / Kingston / Otras',
     ruleTitle: 'En FORESEE, Kingston, BIWIN, Rayson, SCY y Phison los GB vienen directos en el código',
     chip: {
       sampleCode: 'FEMDNN064G-A3A56',
@@ -250,7 +250,7 @@ const VISUAL_BRANDS = [
     },
     groups: [
       {
-        label: 'FORESEE (FEMDNN / NCEM / FEUFS) y Kingston (EMMC / EMCP / UFS)',
+        label: 'FORESEE y Kingston (eMMC / eMCP / UFS)',
         steps: [
           { sampleCode: 'FEMDNN004G-58A43', codePre: 'FEMDNN', key: '004G', codePost: '...', cap: '4 GB', color: 'bg-sky-400 text-black' },
           { sampleCode: 'FEMDNN016G-58A43', codePre: 'FEMDNN', key: '016G', codePost: '...', cap: '16 GB', color: 'bg-sky-400 text-black' },
@@ -263,7 +263,7 @@ const VISUAL_BRANDS = [
         ],
       },
       {
-        label: 'YMTC (Huawei), BIWIN, Rayson, SCY, Phison y Silicon Motion',
+        label: 'YMTC (Huawei), BIWIN, Rayson y otras',
         steps: [
           { sampleCode: 'YMEC6A2TB1A2C1', codePre: 'YMEC', key: '6A', codePost: '2TB...', cap: '32 GB', color: 'bg-cyan-400 text-black' },
           { sampleCode: 'YMEC7C0TG2A2C3', codePre: 'YMEC', key: '7C', codePost: '0TG...', cap: '64 GB', color: 'bg-emerald-400 text-black' },
@@ -291,110 +291,131 @@ export default function VisualTutorialView({ onSelectChip }) {
 
   return (
     <div className="space-y-3.5">
-      {/* SELECTOR DE MARCA */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        {VISUAL_BRANDS.map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            onClick={() => setActiveId(b.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap border transition ${
-              activeId === b.id
-                ? 'bg-emerald-400 text-black border-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.3)]'
-                : 'pro-panel text-emerald-100/80 hover:border-emerald-400/50'
-            }`}
-          >
-            {b.name}
-          </button>
-        ))}
-      </div>
+      {/* CABECERA Y SELECTOR DE MARCA */}
+      <section className="rounded-3xl pro-panel-elevated p-4 sm:p-5 space-y-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[#3FD86A] flex items-center justify-center shrink-0">
+            <Eye className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-black text-white leading-tight">
+              Guía Visual de Lectura IC
+            </h2>
+            <p className="text-xs text-emerald-200/75">
+              Elige una marca y toca cualquier ejemplo para probarlo en el escáner
+            </p>
+          </div>
+        </div>
 
-      {/* PANEL PRINCIPAL: CHIP ILUSTRADO + ESCALERA VISUAL INTERACTIVA */}
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+          role="tablist"
+          aria-label="Seleccionar marca de chip"
+        >
+          {VISUAL_BRANDS.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              role="tab"
+              aria-selected={activeId === b.id}
+              onClick={() => setActiveId(b.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap border transition shrink-0 ${
+                activeId === b.id
+                  ? 'bg-[#3FD86A] text-black border-emerald-200 shadow-[0_0_14px_rgba(63,216,106,0.3)]'
+                  : 'pro-inset text-emerald-100/80 hover:border-emerald-400/50'
+              }`}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* PANEL PRINCIPAL: CHIP ILUSTRADO + ESCALERA VISUAL */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        {/* COLUMNA IZQUIERDA: ILUSTRACIÓN DEL CHIP (QUÉ RENGLÓN LEER) */}
-        <div className="lg:col-span-5 rounded-2xl pro-panel-elevated p-4 sm:p-5 flex flex-col items-center justify-between text-center">
-          <div className="w-full flex items-center justify-between text-xs font-bold text-emerald-300/80 mb-3">
-            <span>Anatomía del Chip {brand.name}</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px]">
+        {/* COLUMNA IZQUIERDA: ILUSTRACIÓN DEL CHIP */}
+        <div className="lg:col-span-5 rounded-3xl pro-panel-elevated p-4 sm:p-5 flex flex-col items-center justify-between text-center gap-3">
+          <div className="w-full flex items-center justify-between gap-2 flex-wrap text-xs font-bold text-emerald-300/90">
+            <span>Anatomía {brand.name}</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-xs">
               Renglón Central
             </span>
           </div>
 
-          {/* Dibujo del Chip Físico (Interactivo) */}
           <button
             type="button"
             onClick={() => handleStepClick(brand.chip.sampleCode)}
-            className="w-full max-w-[18.5rem] min-h-[16rem] rounded-2xl bg-gradient-to-b from-neutral-800 to-neutral-950 border-2 border-neutral-700 hover:border-emerald-400/60 shadow-2xl p-4 sm:p-5 flex flex-col justify-between gap-2 my-1 transition group"
+            className="w-full max-w-[20rem] rounded-2xl bg-gradient-to-b from-neutral-800 to-neutral-950 border-2 border-neutral-700 hover:border-emerald-400/60 shadow-2xl p-4 flex flex-col justify-between gap-3 transition group"
             title="Probar este chip en el escáner"
           >
             <div className="flex items-center justify-between w-full">
-              <span className="w-3 h-3 rounded-full bg-neutral-500" />
-              <span className="text-[10px] font-mono text-neutral-400 tracking-widest">
+              <span className="w-3 h-3 rounded-full bg-neutral-500 shrink-0" />
+              <span className="text-[11px] font-mono text-neutral-400 tracking-widest">
                 MEMORIA BGA IC
               </span>
             </div>
 
-            <div className="space-y-2.5 my-auto w-full">
-              {/* Renglón 1: Ignorar */}
-              <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/5 flex items-center justify-between text-xs font-mono text-gray-500">
-                <span className="line-through">{brand.chip.top}</span>
-                <span className="text-[10px] text-rose-400/80 font-sans font-bold">Lote</span>
+            <div className="space-y-2.5 w-full">
+              <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/5 flex items-center justify-between gap-2 text-xs font-mono text-gray-500">
+                <span className="line-through truncate">{brand.chip.top}</span>
+                <span className="text-[11px] text-rose-400/85 font-sans font-bold shrink-0">
+                  Ignorar
+                </span>
               </div>
 
-              {/* Renglón 2: LEER ESTE */}
-              <div className="px-3 py-2.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 shadow-lg">
-                <div className="font-mono text-base sm:text-lg font-black text-white flex items-center justify-center flex-wrap">
+              <div className="px-3 py-2.5 rounded-xl bg-emerald-500/20 border-2 border-[#3FD86A] shadow-lg">
+                <div className="font-mono text-base sm:text-lg font-black text-white flex items-center justify-center flex-wrap break-all">
                   <span>{brand.chip.pre}</span>
-                  <span className="px-2 py-0.5 mx-1 rounded-lg bg-emerald-400 text-black shadow">
+                  <span className="px-2 py-0.5 mx-1 rounded-lg bg-[#3FD86A] text-black shadow">
                     {brand.chip.key}
                   </span>
                   <span>{brand.chip.post}</span>
                 </div>
-                <div className="text-[10px] text-emerald-300 font-mono font-bold mt-1 uppercase tracking-wider">
+                <div className="text-xs text-emerald-300 font-mono font-bold mt-1 uppercase tracking-wide">
                   Leer este renglón
                 </div>
               </div>
 
-              {/* Renglón 3: Ignorar */}
-              <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/5 flex items-center justify-between text-xs font-mono text-gray-500">
-                <span className="line-through">{brand.chip.bot}</span>
-                <span className="text-[10px] text-rose-400/80 font-sans font-bold">Serie</span>
+              <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/5 flex items-center justify-between gap-2 text-xs font-mono text-gray-500">
+                <span className="line-through truncate">{brand.chip.bot}</span>
+                <span className="text-[11px] text-rose-400/85 font-sans font-bold shrink-0">
+                  Ignorar
+                </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs w-full">
-              <span className="text-emerald-300 font-bold flex items-center gap-1 group-hover:underline">
-                <Search className="w-3.5 h-3.5" /> Probar en escáner
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs w-full flex-wrap">
+              <span className="text-emerald-300 font-bold inline-flex items-center gap-1 group-hover:underline">
+                <Search className="w-3.5 h-3.5 shrink-0" /> Probar ejemplo
               </span>
-              <span className="px-3 py-0.5 rounded-lg bg-emerald-400 text-black font-mono font-black">
+              <span className="px-3 py-0.5 rounded-lg bg-[#3FD86A] text-black font-mono font-black">
                 {brand.chip.result}
               </span>
             </div>
           </button>
 
-          <p className="text-xs font-bold text-emerald-200 mt-3">{brand.ruleTitle}</p>
+          <p className="text-xs sm:text-sm font-semibold text-emerald-100/90 leading-relaxed">
+            {brand.ruleTitle}
+          </p>
         </div>
 
-        {/* COLUMNA DERECHA: ESCALERA DE CAPACIDADES INTERACTIVA */}
-        <div className="lg:col-span-7 rounded-2xl pro-panel-elevated p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        {/* COLUMNA DERECHA: ESCALERA DE CAPACIDADES */}
+        <div className="lg:col-span-7 rounded-3xl pro-panel-elevated p-4 sm:p-5 flex flex-col justify-between space-y-4">
           {brand.groups.map((grp, gIdx) => (
-            <div key={gIdx} className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300">
+            <div key={gIdx} className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="text-xs font-mono font-extrabold uppercase tracking-wide text-emerald-300 leading-snug">
                   {grp.label}
-                </span>
-                <span className="text-[10px] font-mono text-gray-400 hidden sm:inline">
-                  Toca cualquiera para probar
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              <div className="scale-cols-adapt grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                 {grp.steps.map((st, sIdx) => (
                   <button
                     key={sIdx}
                     type="button"
                     onClick={() => handleStepClick(st.sampleCode)}
-                    className="p-2.5 rounded-xl pro-inset hover:border-emerald-400/50 flex flex-col items-center justify-center gap-1.5 text-center transition"
+                    className="p-2.5 rounded-xl pro-inset hover:border-[#3FD86A]/55 flex flex-col items-center justify-center gap-1.5 text-center transition"
                   >
                     <span
                       className={`px-2.5 py-0.5 rounded-lg font-mono font-black text-xs sm:text-sm ${st.color}`}
@@ -402,11 +423,9 @@ export default function VisualTutorialView({ onSelectChip }) {
                       {st.cap}
                     </span>
 
-                    <div className="font-mono text-xs sm:text-sm font-bold flex items-center justify-center flex-wrap">
+                    <div className="font-mono text-xs sm:text-sm font-bold flex items-center justify-center flex-wrap break-all">
                       <span className="text-gray-400">{st.codePre}</span>
-                      <span
-                        className={`px-1.5 py-0.5 mx-0.5 rounded font-black text-xs sm:text-sm ${st.color}`}
-                      >
+                      <span className={`px-1.5 py-0.5 mx-0.5 rounded font-black ${st.color}`}>
                         {st.key}
                       </span>
                       <span className="text-gray-400">{st.codePost}</span>
@@ -418,14 +437,19 @@ export default function VisualTutorialView({ onSelectChip }) {
           ))}
 
           {/* Regla rápida CPU vs Memoria */}
-          <div className="p-3 rounded-xl pro-inset flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-emerald-300 font-bold">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Memoria: Samsung, Hynix, Micron, SanDisk, Kioxia, iPhone, FORESEE, Kingston, YMTC</span>
+          <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-xs leading-relaxed">
+            <div className="flex items-start gap-2 text-emerald-300 font-bold">
+              <CheckCircle2 className="w-4 h-4 text-[#3FD86A] shrink-0 mt-0.5" />
+              <span>
+                Sí son memoria: Samsung, SK Hynix, Micron, SanDisk, Kioxia, iPhone NAND, FORESEE,
+                Kingston, YMTC.
+              </span>
             </div>
-            <div className="flex items-center gap-1.5 text-rose-300/80 font-medium">
-              <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-              <span>Ignorar CPU: Qualcomm SM/MSM, MediaTek MT, Apple APL</span>
+            <div className="flex items-start gap-2 text-rose-300/90 font-semibold">
+              <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <span>
+                Ignorar procesador (CPU): Qualcomm SM/MSM, MediaTek MT, Exynos, Apple APL.
+              </span>
             </div>
           </div>
         </div>

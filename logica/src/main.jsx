@@ -4,6 +4,14 @@ import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import './index.css';
 
+// Defensa global ante promesas rechazadas sin capturar en navegadores móviles (iOS/Android)
+if (typeof window !== 'undefined') {
+  window.addEventListener('unhandledrejection', (event) => {
+    console.warn('[Detector IC] Promesa no capturada controlada:', event?.reason);
+    event.preventDefault();
+  });
+}
+
 if (
   'serviceWorker' in navigator &&
   (window.location.protocol === 'https:' ||
@@ -44,14 +52,19 @@ if (
           reg.update().catch(() => {});
         });
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[Detector IC] Service Worker no disponible:', err);
+      });
   });
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </React.StrictMode>
-);
+const rootEl = document.getElementById('root');
+if (rootEl) {
+  ReactDOM.createRoot(rootEl).render(
+    <React.StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </React.StrictMode>
+  );
+}

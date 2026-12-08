@@ -181,9 +181,11 @@ export default function AdminDatabaseModal({
     }
   }, [isOpen, initialCode, initialEditChip]);
 
-  // Cerrar con tecla Escape
+  // Cerrar con tecla Escape y bloquear scroll del fondo en iOS/Android
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
         if (reviewData) {
@@ -194,7 +196,10 @@ export default function AdminDatabaseModal({
       }
     }
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, reviewData, onClose]);
 
   function refreshLists() {
@@ -828,60 +833,54 @@ export default function AdminDatabaseModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-2.5 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Administración y Edición de Base de Datos"
       onClick={onClose}
     >
       <div
-        className="relative w-full min-w-0 max-w-3xl rounded-3xl pro-panel-elevated shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
+        className="relative w-full min-w-0 max-w-3xl rounded-t-3xl sm:rounded-3xl pro-panel-elevated shadow-2xl overflow-hidden flex flex-col h-[92dvh] sm:h-auto sm:max-h-[90dvh] safe-drawer-pad sm:pt-0 sm:pb-0"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Superior */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-emerald-500/20 bg-black/40">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400 shrink-0">
+        {/* Header Compacto Fijo (1 sola línea cómoda para dejar máximo espacio en móvil) */}
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-emerald-500/20 bg-black/50 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-emerald-500/20 text-[#3FD86A] shrink-0">
               <Database className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2 flex-wrap">
-                <span>Gestión y Edición de Chips IC</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <h3 className="font-black text-white text-sm sm:text-base flex items-center gap-2 flex-wrap leading-tight">
+                <span className="truncate">Chips IC</span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   {stats.totalOfflineCount.toLocaleString()}
                 </span>
               </h3>
               <p className="text-xs text-emerald-300/75 truncate">
-                {isAdminUnlocked
-                  ? 'Modo Administrador (NIP) — Aprobar sugerencias, editar y eliminar para todos'
-                  : 'Modo Colaborador — Sugiere chips nuevos o ediciones para revisión del Admin'}
+                {isAdminUnlocked ? 'Modo Administrador (NIP)' : 'Modo Colaborador'}
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar ventana"
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 transition shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
-        {/* Barra superior de Rol: Colaborador vs Admin con NIP */}
-        <div
-          className={`px-4 sm:px-5 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 ${
-            isAdminUnlocked
-              ? 'bg-emerald-500/15 border-emerald-500/30'
-              : 'bg-amber-500/10 border-amber-400/25'
-          }`}
-        >
-          {isAdminUnlocked ? (
-            <>
-              <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5 min-w-0 truncate">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">Admin NIP Verificado — Cambios sincronizados para todos</span>
-              </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!isAdminUnlocked ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAdminLogin((v) => !v);
+                  setPinError('');
+                }}
+                className="touch-target px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs shadow transition flex items-center gap-1 shrink-0"
+              >
+                <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                <span>{showAdminLogin ? 'Ocultar' : 'Admin'}</span>
+                {pendingList.length > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-black text-amber-300 text-[10px] font-black leading-none">
+                    {pendingList.length}
+                  </span>
+                )}
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={() => {
@@ -891,42 +890,28 @@ export default function AdminDatabaseModal({
                     setActiveTab('add');
                   }
                 }}
-                className="text-xs font-semibold text-emerald-200 hover:text-white underline shrink-0"
+                className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200 hover:text-white shrink-0"
               >
-                Salir de Admin
+                Salir Admin
               </button>
-            </>
-          ) : (
-            <>
-              <span className="text-xs font-semibold text-amber-200/90 flex items-center gap-1.5 min-w-0">
-                <Inbox className="w-4 h-4 text-amber-300 shrink-0" />
-                <span className="truncate">Tus altas y ediciones pasan por revisión del Administrador</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAdminLogin((v) => !v);
-                  setPinError('');
-                }}
-                className="relative px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs shadow transition flex items-center gap-1.5 shrink-0"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>{showAdminLogin ? 'Ocultar NIP' : 'Entrar Admin (NIP)'}</span>
-                {pendingList.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-black text-amber-300 text-[10px] font-black">
-                    {pendingList.length}
-                  </span>
-                )}
-              </button>
-            </>
-          )}
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar ventana"
+              className="touch-target p-2 rounded-xl bg-white/5 hover:bg-white/15 text-gray-200 flex items-center justify-center transition shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Formulario compacto de desbloqueo Admin NIP (cuando se pulsa Entrar Admin) */}
+        {/* Formulario compacto de desbloqueo Admin NIP */}
         {!isAdminUnlocked && showAdminLogin && (
           <form
             onSubmit={handleUnlockPin}
-            className="px-4 sm:px-5 py-3 bg-[#031209] border-b border-amber-400/30 flex flex-wrap items-center gap-2"
+            className="px-4 sm:px-5 py-3 bg-[#031209] border-b border-amber-400/30 flex flex-wrap items-center gap-2 shrink-0"
           >
             <Lock className="w-4 h-4 text-amber-300 shrink-0" />
             <input
@@ -935,15 +920,15 @@ export default function AdminDatabaseModal({
               autoFocus
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
-              placeholder="Ingresa tu código NIP de Admin..."
+              placeholder="NIP de Admin..."
               aria-label="Código NIP de Administrador"
-              className="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-[#072414] border border-emerald-500/40 font-mono font-bold text-base sm:text-sm text-white focus:outline-none focus:border-emerald-400"
+              className="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-[#072414] border border-emerald-500/40 font-mono font-bold text-base sm:text-sm text-white focus:outline-none focus:border-emerald-400"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs transition shrink-0"
+              className="touch-target px-4 py-2 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs transition shrink-0"
             >
-              Verificar NIP
+              Entrar
             </button>
             {pinError && (
               <span className="w-full text-xs text-rose-300 font-bold">{pinError}</span>
@@ -952,113 +937,8 @@ export default function AdminDatabaseModal({
         )}
 
         <>
-
-            {/* Barra Rápida de Sincronización con Base Global (Nube) */}
-            <div
-              className={`px-4 sm:px-5 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 ${
-                !syncStatus.isConnected
-                  ? syncStatus.localCount > 0
-                    ? 'bg-amber-500/15 border-amber-400/35'
-                    : 'bg-[#04180d] border-emerald-500/20'
-                  : syncStatus.unsyncedCount > 0
-                  ? 'bg-amber-500/15 border-amber-400/40'
-                  : 'bg-emerald-950/45 border-emerald-500/25'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <Cloud
-                  className={`w-4 h-4 shrink-0 ${
-                    !syncStatus.isConnected || syncStatus.unsyncedCount > 0
-                      ? 'text-amber-300'
-                      : 'text-emerald-400'
-                  }`}
-                />
-                <span className="text-xs font-semibold text-white leading-snug">
-                  {!syncStatus.isConnected ? (
-                    syncStatus.localCount > 0 ? (
-                      <>
-                        Tienes <strong className="text-amber-300">{syncStatus.localCount}</strong>{' '}
-                        chip(s) en este celular sin subir a la Base Global
-                      </>
-                    ) : (
-                      <>Base Global desconectada · Conecta tu celular una vez para subir cambios</>
-                    )
-                  ) : syncStatus.unsyncedCount > 0 ? (
-                    <>
-                      Tienes{' '}
-                      <strong className="text-amber-300">{syncStatus.unsyncedCount}</strong>{' '}
-                      cambio(s) en este celular listos para subir a la Base Global
-                    </>
-                  ) : (
-                    <>
-                      Base Global al día
-                      {syncStatus.githubUser ? ` (@${syncStatus.githubUser})` : ''} ·{' '}
-                      <strong className="text-emerald-300">{syncStatus.cloudCount}</strong> chip(s)
-                      en todos los equipos
-                    </>
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                {!syncStatus.isConnected ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setReviewData(null);
-                      setActiveTab('cloud');
-                    }}
-                    className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs shadow transition flex items-center gap-1.5"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>
-                      {syncStatus.localCount > 0
-                        ? `Conectar y Subir (${syncStatus.localCount})`
-                        : 'Conectar Nube'}
-                    </span>
-                  </button>
-                ) : syncStatus.unsyncedCount > 0 ? (
-                  <button
-                    type="button"
-                    disabled={isSyncingCloud}
-                    onClick={() => handleManualPushToCloud('subir cambios guardados en celular')}
-                    className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-black font-black text-xs shadow transition flex items-center gap-1.5"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCloud ? 'animate-spin' : ''}`} />
-                    <span>
-                      {isSyncingCloud
-                        ? 'Subiendo...'
-                        : `Subir mis cambios (${syncStatus.unsyncedCount})`}
-                    </span>
-                  </button>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      disabled={isSyncingCloud}
-                      onClick={() => handleManualPushToCloud('resincronizar celular con Base Global')}
-                      className="px-2.5 py-1 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-60 text-black font-extrabold text-[11px] transition flex items-center gap-1"
-                      title="Subir todos los chips de este celular a la Base Global"
-                    >
-                      <Upload className="w-3 h-3" />
-                      <span>{isSyncingCloud ? 'Subiendo...' : 'Subir'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isSyncingCloud}
-                      onClick={handleManualPullFromCloud}
-                      className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-60 text-emerald-200 transition"
-                      title="Descargar últimos chips de la Base Global"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCloud ? 'animate-spin' : ''}`} />
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Pestañas de Navegación */}
-            <div className="w-full min-w-0 flex overflow-x-auto no-scrollbar gap-1.5 px-4 sm:px-5 pt-3 border-b border-emerald-500/20 bg-[#051a0e]">
+            {/* Pestañas de Navegación Fijas */}
+            <div className="w-full min-w-0 flex overflow-x-auto no-scrollbar gap-1.5 px-4 sm:px-5 pt-2.5 border-b border-emerald-500/20 bg-[#051a0e] shrink-0">
               {isAdminUnlocked && (
                 <button
                   type="button"
@@ -1176,8 +1056,75 @@ export default function AdminDatabaseModal({
               )}
             </div>
 
-            {/* Contenedor de Contenido Principal */}
-            <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
+            {/* Contenedor de Contenido Principal (flex-1 min-h-0 para scroll perfecto en iOS y Android) */}
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 space-y-4">
+              {/* Estado de Sincronización con Base Global (dentro del scroll para no robar espacio fijo en móvil) */}
+              <div
+                className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 ${
+                  !syncStatus.isConnected || syncStatus.unsyncedCount > 0
+                    ? 'bg-amber-500/12 border-amber-400/40'
+                    : 'bg-emerald-950/45 border-emerald-500/25'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <Cloud
+                    className={`w-4 h-4 shrink-0 ${
+                      !syncStatus.isConnected || syncStatus.unsyncedCount > 0
+                        ? 'text-amber-300'
+                        : 'text-[#3FD86A]'
+                    }`}
+                  />
+                  <span className="text-xs font-semibold text-white leading-snug">
+                    {!syncStatus.isConnected ? (
+                      syncStatus.localCount > 0 ? (
+                        <>
+                          Tienes <strong className="text-amber-300">{syncStatus.localCount}</strong>{' '}
+                          chip(s) sin subir a la Base Global
+                        </>
+                      ) : (
+                        <>Base Global local activa · Sincroniza cuando quieras</>
+                      )
+                    ) : syncStatus.unsyncedCount > 0 ? (
+                      <>
+                        <strong className="text-amber-300">{syncStatus.unsyncedCount}</strong>{' '}
+                        cambio(s) listos para subir a la Base Global
+                      </>
+                    ) : (
+                      <>
+                        Base Global al día ·{' '}
+                        <strong className="text-emerald-300">{syncStatus.cloudCount}</strong>{' '}
+                        chip(s) en todos los equipos
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {syncStatus.unsyncedCount > 0 ? (
+                    <button
+                      type="button"
+                      disabled={isSyncingCloud}
+                      onClick={() => handleManualPushToCloud('subir cambios guardados en celular')}
+                      className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-black font-black text-xs transition flex items-center gap-1.5"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCloud ? 'animate-spin' : ''}`} />
+                      <span>{isSyncingCloud ? 'Subiendo...' : 'Subir'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isSyncingCloud}
+                      onClick={handleManualPullFromCloud}
+                      className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-60 text-emerald-200 font-bold text-xs flex items-center gap-1 transition"
+                      title="Actualizar chips de la Base Global"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCloud ? 'animate-spin' : ''}`} />
+                      <span>Actualizar</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {statusMsg && (
                 <div className="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-semibold text-emerald-200 flex items-center justify-between gap-2">
                   <span>{statusMsg}</span>

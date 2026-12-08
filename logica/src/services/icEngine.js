@@ -3342,11 +3342,81 @@ export function recordChipUsage(chip, actionType = 'scan') {
 
 export function getMostSearchedChips(limit = 8) {
   const profile = getUsageProfile();
-  const userChips = Object.values(profile.chips || {})
+  const globalTrends = safeGetStorage('eco_global_trends_v1', null);
+  const globalChipsMap =
+    globalTrends && typeof globalTrends === 'object' && globalTrends.chips
+      ? globalTrends.chips
+      : {};
+
+  const combinedMap = new Map();
+
+  // 1. Cargar búsquedas locales de este dispositivo
+  for (const c of Object.values(profile.chips || {})) {
+    if (!c || !c.code || !c.storage) continue;
+    const clean = normalizeCode(c.code);
+    if (!clean) continue;
+    const localCount = (c.readCount || 0) + (c.batchCount || 0);
+    combinedMap.set(clean, {
+      ...c,
+      code: clean,
+      localCount,
+      globalCount: 0,
+      deviceCount: localCount > 0 ? 1 : 0,
+      totalUses: localCount,
+      score: c.score || localCount,
+      lastUsedAt: c.lastUsedAt || 0,
+      isUserLearned: true,
+      isGlobalTrend: false,
+    });
+  }
+
+  // 2. Fusionar retroalimentación global de TODOS los dispositivos
+  for (const [rawKey, g] of Object.entries(globalChipsMap)) {
+    if (!g || !g.storage) continue;
+    const clean = normalizeCode(g.code || rawKey);
+    if (!clean) continue;
+    const gCount = Number(g.count) || 0;
+    if (gCount <= 0) continue;
+    const gDevices = Math.max(1, Array.isArray(g.devices) ? g.devices.length : 1);
+    const prev = combinedMap.get(clean);
+
+    if (prev) {
+      const mergedUses = Math.max(prev.localCount || 0, gCount);
+      combinedMap.set(clean, {
+        ...prev,
+        globalCount: gCount,
+        deviceCount: Math.max(prev.deviceCount || 1, gDevices),
+        totalUses: mergedUses,
+        score: Math.max(prev.score || 0, gCount * 2 + gDevices),
+        lastUsedAt: Math.max(prev.lastUsedAt || 0, Number(g.lastAt) || 0),
+        isGlobalTrend: true,
+      });
+    } else {
+      combinedMap.set(clean, {
+        code: clean,
+        partNumber: clean,
+        storage: g.storage,
+        manufacturer: g.manufacturer || 'Memoria IC',
+        type: g.type || 'eMMC / UFS',
+        localCount: 0,
+        globalCount: gCount,
+        deviceCount: gDevices,
+        readCount: gCount,
+        batchCount: 0,
+        totalUses: gCount,
+        score: gCount * 2 + gDevices,
+        lastUsedAt: Number(g.lastAt) || 0,
+        isUserLearned: true,
+        isGlobalTrend: true,
+      });
+    }
+  }
+
+  const rankedChips = Array.from(combinedMap.values())
     .filter((c) => c && c.code && c.storage)
     .sort((a, b) => {
+      if ((b.totalUses || 0) !== (a.totalUses || 0)) return (b.totalUses || 0) - (a.totalUses || 0);
       if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
-      if ((b.readCount || 0) !== (a.readCount || 0)) return (b.readCount || 0) - (a.readCount || 0);
       return (b.lastUsedAt || 0) - (a.lastUsedAt || 0);
     })
     .map((c) => {
@@ -3356,12 +3426,13 @@ export function getMostSearchedChips(limit = 8) {
         storage: verified?.storage || c.storage,
         ram: verified?.ram || c.ram,
         manufacturer: verified?.manufacturer || c.manufacturer,
-        isUserLearned: true,
-        totalUses: (c.readCount || 0) + (c.batchCount || 0),
+        type: verified?.type || c.type,
+        commonModels: verified?.commonModels || c.commonModels || '',
+        isCustom: Boolean(verified?.isCustom || verified?.source === 'custom-db'),
       };
     });
 
-  const results = [...userChips];
+  const results = [...rankedChips];
   const seen = new Set(results.map((r) => normalizeCode(r.code)));
 
   if (results.length < limit) {
@@ -3381,8 +3452,11 @@ export function getMostSearchedChips(limit = 8) {
           manufacturer: found.manufacturer || found.brand,
           readCount: 0,
           batchCount: 0,
+          globalCount: 0,
+          deviceCount: 0,
           totalUses: 0,
           isUserLearned: false,
+          isGlobalTrend: false,
         });
       }
     }
@@ -3394,32 +3468,71 @@ export function getMostSearchedChips(limit = 8) {
 export function getAdaptiveQuickPrefixes(limit = 12) {
   const profile = getUsageProfile();
   const userPrefixes = profile.prefixes || {};
+  const globalTrends = safeGetStorage('eco_global_trends_v1', null);
+  const globalChipsMap =
+    globalTrends && typeof globalTrends === 'object' && globalTrends.chips
+      ? globalTrends.chips
+      : {};
+
+  // Calcular conteos globales de prefijos a partir de los chips buscados entre todos los equipos
+  const globalPrefixCounts = {};
+  for (const g of Object.values(globalChipsMap)) {
+    if (!g || !g.code) continue;
+    const pInfo = extractChipPrefixInfo(g.code, g.manufacturer || '');
+    if (pInfo.prefix && pInfo.prefix.length >= 2) {
+      const prev = globalPrefixCounts[pInfo.prefix] || {
+        brand: pInfo.brand || g.manufacturer || 'Memoria IC',
+        count: 0,
+        lastUsedAt: 0,
+      };
+      prev.count += Number(g.count) || 1;
+      prev.lastUsedAt = Math.max(prev.lastUsedAt, Number(g.lastAt) || 0);
+      globalPrefixCounts[pInfo.prefix] = prev;
+    }
+  }
 
   const mergedMap = new Map();
 
   // Primero cargar los prefijos base
   for (const def of DEFAULT_ADAPTIVE_PREFIXES) {
     const stat = userPrefixes[def.prefix];
+    const gStat = globalPrefixCounts[def.prefix];
+    const combinedCount = Math.max(stat ? stat.count || 0 : 0, gStat ? gStat.count || 0 : 0);
     mergedMap.set(def.prefix, {
       prefix: def.prefix,
       brand: def.brand,
-      count: stat ? stat.count || 0 : 0,
-      lastUsedAt: stat ? stat.lastUsedAt || 0 : 0,
+      count: combinedCount,
+      lastUsedAt: Math.max(stat ? stat.lastUsedAt || 0 : 0, gStat ? gStat.lastUsedAt || 0 : 0),
       lastCode: stat ? stat.lastCode || null : null,
-      isUserLearned: Boolean(stat && stat.count > 0),
+      isUserLearned: combinedCount > 0,
     });
   }
 
-  // Agregar cualquier prefijo nuevo que el usuario haya escaneado en su taller
+  // Agregar prefijos locales o globales nuevos
   for (const [prefKey, stat] of Object.entries(userPrefixes)) {
     if (!mergedMap.has(prefKey) && prefKey.length >= 2) {
+      const gStat = globalPrefixCounts[prefKey];
+      const combinedCount = Math.max(stat.count || 0, gStat ? gStat.count || 0 : 0);
       mergedMap.set(prefKey, {
         prefix: prefKey,
         brand: stat.brand || 'Frecuente',
-        count: stat.count || 0,
-        lastUsedAt: stat.lastUsedAt || 0,
+        count: combinedCount,
+        lastUsedAt: Math.max(stat.lastUsedAt || 0, gStat ? gStat.lastUsedAt || 0 : 0),
         lastCode: stat.lastCode || null,
-        isUserLearned: (stat.count || 0) > 0,
+        isUserLearned: combinedCount > 0,
+      });
+    }
+  }
+
+  for (const [prefKey, gStat] of Object.entries(globalPrefixCounts)) {
+    if (!mergedMap.has(prefKey) && prefKey.length >= 2 && gStat.count > 0) {
+      mergedMap.set(prefKey, {
+        prefix: prefKey,
+        brand: gStat.brand || 'Global',
+        count: gStat.count,
+        lastUsedAt: gStat.lastUsedAt || 0,
+        lastCode: null,
+        isUserLearned: true,
       });
     }
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ecologica-garcia-ic-v25';
+const CACHE_NAME = 'ecologica-garcia-ic-v29';
 const ASSETS = [
   './',
   './index.html',
@@ -10,14 +10,16 @@ const ASSETS = [
   './apple-touch-icon.png',
   './assets/icon-192-B3KlBdDv.png',
   './assets/icon-DBmVwXEj.svg',
-  './assets/index-Cd09zNB1.js',
+  './assets/index-Dr2_UvKZ.js',
   './assets/manifest-i-u5wQwz.json',
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(ASSETS.map((url) => cache.add(url)))
+    )
   );
 });
 

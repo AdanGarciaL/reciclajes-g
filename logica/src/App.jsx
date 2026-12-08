@@ -1,33 +1,29 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   Search,
   Volume2,
   VolumeX,
   Database,
-  Plus,
-  Minus,
-  Cpu,
   X,
   CheckCircle2,
-  Table2,
+  Layers,
   Eye,
-  PackageCheck,
   AlertTriangle,
   Download,
   Smartphone,
   Share,
-  ArrowLeft,
   Pencil,
   ChevronRight,
   GitBranch,
   TrendingUp,
-  Zap,
-  Box,
+  Cpu,
   Cloud,
   RefreshCw,
-  Sparkles,
-  Check,
-  Layers,
+  SlidersHorizontal,
+  WifiOff,
+  Clock,
+  Info,
+  Globe,
 } from 'lucide-react';
 import {
   decodeChipOffline,
@@ -40,70 +36,31 @@ import {
   recordChipUsage,
   getMostSearchedChips,
   getAdaptiveQuickPrefixes,
-  getUsageSummary,
-  pullCloudDatabase,
-  pushChangesToCloudDatabase,
   syncCloudDatabaseBidirectional,
   subscribeToCloudRealtime,
   getCloudSyncStatus,
   safeGetStorage,
   safeSetStorage,
 } from './services/icEngine';
-import { speakChipResult, playDetectionBeep } from './services/voiceService';
+import { speakChipResult, playDetectionBeep, stopSpeaking } from './services/voiceService';
+import {
+  reportGlobalChipHit,
+  reportGlobalMissingCode,
+  pullGlobalTrends,
+  subscribeToGlobalTrendsRealtime,
+  getGlobalMissingDemandedCodes,
+  isValidMissingChipCandidate,
+} from './services/globalTrends';
 import AdminDatabaseModal from './components/AdminDatabaseModal';
-import BatchCounterPanel, { normalizeBucketKey } from './components/BatchCounterPanel';
 import BrandTablesView, { highlightCodeDifference } from './components/BrandTablesView';
 import VisualTutorialView from './components/VisualTutorialView';
+import AppSettingsDrawer from './components/AppSettingsDrawer';
 
 const TEXT_SCALE_OPTIONS = [
-  { id: 'normal', shortLabel: 'A', fullLabel: 'Letra Estándar' },
+  { id: 'compact', shortLabel: 'A-', fullLabel: 'Letra Chica' },
+  { id: 'normal', shortLabel: 'A', fullLabel: 'Letra Normal' },
   { id: 'large', shortLabel: 'A+', fullLabel: 'Letra Grande' },
   { id: 'xlarge', shortLabel: 'A++', fullLabel: 'Letra Extra Grande' },
-];
-
-const QUICK_LOT_BUCKETS = [
-  {
-    key: '16GB',
-    label: '4–16 GB',
-    sub: 'Básica',
-    pill: 'bg-sky-400 text-black border-sky-200',
-    border: 'border-sky-500/40 bg-sky-950/25',
-  },
-  {
-    key: '32GB',
-    label: '32 GB',
-    sub: 'Media',
-    pill: 'bg-cyan-400 text-black border-cyan-200',
-    border: 'border-cyan-500/40 bg-cyan-950/25',
-  },
-  {
-    key: '64GB',
-    label: '64 GB',
-    sub: 'Estándar',
-    pill: 'bg-emerald-400 text-black border-emerald-200',
-    border: 'border-emerald-500/50 bg-emerald-950/30',
-  },
-  {
-    key: '128GB',
-    label: '128 GB',
-    sub: 'Alta',
-    pill: 'bg-amber-400 text-black border-amber-200',
-    border: 'border-amber-500/50 bg-amber-950/30',
-  },
-  {
-    key: '256GB',
-    label: '256 GB',
-    sub: 'Superior',
-    pill: 'bg-purple-500 text-white border-purple-300',
-    border: 'border-purple-500/50 bg-purple-950/30',
-  },
-  {
-    key: '512GB+',
-    label: '512G–2TB',
-    sub: 'Máxima',
-    pill: 'bg-rose-500 text-white border-rose-300',
-    border: 'border-rose-500/50 bg-rose-950/30',
-  },
 ];
 
 export function getCapacityTheme(storageStr) {
@@ -111,61 +68,55 @@ export function getCapacityTheme(storageStr) {
   const num = parseInt(s.replace(/\D/g, ''), 10) || 0;
   if (s.includes('TB') || num >= 512) {
     return {
-      badge: 'bg-rose-500 text-white border-rose-300 shadow-[0_0_26px_rgba(244,63,94,0.45)]',
+      badge: 'bg-rose-500 text-white border-rose-300 shadow-[0_0_24px_rgba(244,63,94,0.42)]',
       card: 'border-rose-500/80 bg-gradient-to-br from-[#280914] via-[#0d1812] to-[#050b07]',
       accentText: 'text-rose-300',
       dot: 'bg-rose-400',
-      tierLabel: 'ALTA GAMA (512GB–2TB)',
-      bagLabel: `Bolsa ${s}`,
+      tierLabel: 'Alta capacidad (512GB – 2TB)',
     };
   }
   if (num === 256) {
     return {
-      badge: 'bg-purple-500 text-white border-purple-300 shadow-[0_0_26px_rgba(168,85,247,0.45)]',
+      badge: 'bg-purple-500 text-white border-purple-300 shadow-[0_0_24px_rgba(168,85,247,0.42)]',
       card: 'border-purple-500/80 bg-gradient-to-br from-[#1f0b33] via-[#0d1812] to-[#050b07]',
       accentText: 'text-purple-300',
       dot: 'bg-purple-400',
-      tierLabel: 'CAPACIDAD SUPERIOR (256GB)',
-      bagLabel: 'Bolsa 256 GB',
+      tierLabel: 'Capacidad superior (256 GB)',
     };
   }
   if (num === 128) {
     return {
-      badge: 'bg-amber-400 text-black border-amber-200 shadow-[0_0_26px_rgba(251,191,36,0.42)]',
+      badge: 'bg-amber-400 text-black border-amber-200 shadow-[0_0_24px_rgba(251,191,36,0.4)]',
       card: 'border-amber-400/85 bg-gradient-to-br from-[#281b05] via-[#0d1812] to-[#050b07]',
       accentText: 'text-amber-300',
       dot: 'bg-amber-400',
-      tierLabel: 'CAPACIDAD ALTA (128GB)',
-      bagLabel: 'Bolsa 128 GB',
+      tierLabel: 'Capacidad alta (128 GB)',
     };
   }
   if (num === 64) {
     return {
-      badge: 'bg-emerald-400 text-black border-emerald-200 shadow-[0_0_28px_rgba(52,211,153,0.48)]',
+      badge: 'bg-emerald-400 text-black border-emerald-200 shadow-[0_0_26px_rgba(52,211,153,0.45)]',
       card: 'border-emerald-400/85 bg-gradient-to-br from-[#07301d] via-[#0b1a11] to-[#050a07]',
       accentText: 'text-emerald-300',
       dot: 'bg-emerald-400',
-      tierLabel: 'CAPACIDAD ESTÁNDAR (64GB)',
-      bagLabel: 'Bolsa 64 GB',
+      tierLabel: 'Capacidad estándar (64 GB)',
     };
   }
   if (num === 32) {
     return {
-      badge: 'bg-cyan-400 text-black border-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.42)]',
+      badge: 'bg-cyan-400 text-black border-cyan-200 shadow-[0_0_22px_rgba(34,211,238,0.4)]',
       card: 'border-cyan-400/80 bg-gradient-to-br from-[#062830] via-[#0b1812] to-[#050a07]',
       accentText: 'text-cyan-300',
       dot: 'bg-cyan-400',
-      tierLabel: 'CAPACIDAD MEDIA (32GB)',
-      bagLabel: 'Bolsa 32 GB',
+      tierLabel: 'Capacidad media (32 GB)',
     };
   }
   return {
-    badge: 'bg-sky-400 text-black border-sky-200 shadow-[0_0_24px_rgba(56,189,248,0.42)]',
+    badge: 'bg-sky-400 text-black border-sky-200 shadow-[0_0_22px_rgba(56,189,248,0.4)]',
     card: 'border-sky-400/80 bg-gradient-to-br from-[#072233] via-[#0b1812] to-[#050a07]',
     accentText: 'text-sky-300',
     dot: 'bg-sky-400',
-    tierLabel: 'CAPACIDAD BÁSICA (4–16GB)',
-    bagLabel: `Bolsa ${s || '8–16 GB'}`,
+    tierLabel: 'Capacidad básica (4 – 16 GB)',
   };
 }
 
@@ -187,7 +138,6 @@ export function getBoardTierInfo(chip) {
   const techStr = String(chip.tech || '').toUpperCase();
   const mfg = String(chip.manufacturer || chip.brand || '').toUpperCase();
 
-  // 1. Apple iPhone NVMe NAND (BGA60 / 70 / 110 / 315)
   if (
     mfg.includes('APPLE') ||
     mfg.includes('IPHONE') ||
@@ -198,18 +148,11 @@ export function getBoardTierInfo(chip) {
     return {
       tierKey: 'IPHONE',
       tierName: 'Apple NVMe NAND',
-      boxLabel: 'Separar en: Caja / Bolsa iPhone (Tipo L / Normal)',
-      shortBox: 'Caja iPhone',
-      voiceBox: 'caja iPhone',
-      badgeClass: 'bg-amber-400 text-black border-amber-200',
-      boxClass: 'border-amber-400/75 bg-amber-950/45 text-amber-200',
-      pillClass: 'bg-amber-500/20 text-amber-300 border-amber-400/45',
-      isModernUfs: false,
-      isApple: true,
+      categoryLabel: 'Lógica iPhone · Memoria NAND',
+      boxClass: 'border-amber-400/70 bg-amber-950/45 text-amber-200',
     };
   }
 
-  // 2. UFS / uMCP (Generación Moderna 2018–2026, alta velocidad)
   if (
     typeStr.includes('UMCP') ||
     typeStr.includes('UFS') ||
@@ -224,41 +167,52 @@ export function getBoardTierInfo(chip) {
     return {
       tierKey: 'UFS',
       tierName: isUmcp ? `uMCP (${gen})` : `UFS Flash (${gen})`,
-      boxLabel: `Separar en: Bolsa ${chip.storage || ''} · Caja UFS / uMCP`,
-      shortBox: 'Caja UFS/uMCP',
-      voiceBox: 'caja UFS',
-      badgeClass: 'bg-emerald-400 text-black border-emerald-200',
-      boxClass: 'border-emerald-400/75 bg-emerald-950/45 text-emerald-200',
-      pillClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/45',
-      isModernUfs: true,
-      isApple: false,
+      categoryLabel: `Memoria Moderna ${isUmcp ? 'uMCP (UFS + RAM)' : 'UFS'}`,
+      boxClass: 'border-emerald-400/70 bg-emerald-950/45 text-emerald-200',
     };
   }
 
-  // 3. eMMC / eMCP (Generación Estándar)
   const isEmcp = typeStr.includes('EMCP') || techStr.includes('EMCP');
   const gen = techStr.includes('5.1') ? 'eMMC 5.1' : techStr.includes('5.0') ? 'eMMC 5.0' : 'eMMC';
   return {
     tierKey: 'EMMC',
     tierName: isEmcp ? `eMCP (${gen} + RAM)` : `eMMC (${gen})`,
-    boxLabel: `Separar en: Bolsa ${chip.storage || ''} · Caja eMMC / eMCP`,
-    shortBox: 'Caja eMMC/eMCP',
-    voiceBox: 'caja eMMC',
-    badgeClass: 'bg-sky-400 text-black border-sky-200',
+    categoryLabel: isEmcp ? 'Memoria Estándar eMCP (eMMC + RAM)' : 'Memoria Estándar eMMC',
     boxClass: 'border-sky-400/65 bg-sky-950/40 text-sky-200',
-    pillClass: 'bg-sky-500/20 text-sky-300 border-sky-400/45',
-    isModernUfs: false,
-    isApple: false,
   };
 }
 
+function safeDecodeChip(code) {
+  try {
+    return decodeChipOffline(code);
+  } catch (err) {
+    console.warn('[Detector IC] Error decodificando código:', err);
+    return null;
+  }
+}
+
+function safeSearchInstant(code, limit = 8) {
+  try {
+    const res = searchChipsInstant(code, limit);
+    return Array.isArray(res) ? res : [];
+  } catch (err) {
+    console.warn('[Detector IC] Error en búsqueda instantánea:', err);
+    return [];
+  }
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('search');
+  const [activeTab, setActiveTab] = useState('search'); // 'search' | 'tables' | 'tutorial'
+  const [catalogInitialScope, setCatalogInitialScope] = useState('ALL');
+  const [mobileListTab, setMobileListTab] = useState('popular'); // 'popular' | 'recent'
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [trendsVersion, setTrendsVersion] = useState(0);
+  const [isRefreshingTrends, setIsRefreshingTrends] = useState(false);
 
   const [query, setQuery] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return (params.get('q') || '').toUpperCase().trim();
+      return (params.get('q') || '').toUpperCase().trim().slice(0, 48);
     } catch {
       return '';
     }
@@ -267,21 +221,54 @@ export default function App() {
   const [cpuWarning, setCpuWarning] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [isSearchingOnline, setIsSearchingOnline] = useState(false);
+  const [searchErrorMsg, setSearchErrorMsg] = useState('');
 
-  const [isInputFocused, setIsInputFocused] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine !== false
+  );
 
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] = useState(() => {
+    const saved = safeGetStorage('eco_voice_enabled_v1', true);
+    return saved !== false;
+  });
 
   const [textScale, setTextScale] = useState(() => {
     try {
       const saved = localStorage.getItem('eco_text_scale_v1');
-      if (saved === 'normal' || saved === 'large' || saved === 'xlarge') return saved;
+      if (saved === 'compact' || saved === 'normal' || saved === 'large' || saved === 'xlarge') {
+        return saved;
+      }
     } catch {
       // ignore
     }
     return 'normal';
   });
+
+  const [toast, setToast] = useState({ msg: '', type: 'success' });
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((msg, type = 'success', duration = 2200) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    if (!msg) {
+      setToast({ msg: '', type: 'success' });
+      return;
+    }
+    setToast({ msg: String(msg), type });
+    toastTimerRef.current = setTimeout(() => {
+      setToast({ msg: '', type: 'success' });
+      toastTimerRef.current = null;
+    }, duration);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -293,6 +280,30 @@ export default function App() {
   }, [textScale]);
 
   useEffect(() => {
+    safeSetStorage('eco_voice_enabled_v1', voiceEnabled);
+    if (!voiceEnabled) {
+      stopSpeaking();
+    }
+  }, [voiceEnabled]);
+
+  useEffect(() => {
+    function handleOnline() {
+      setIsOnline(true);
+    }
+    function handleOffline() {
+      setIsOnline(false);
+      showToast('Sin conexión · Modo Offline activo', 'warning', 2600);
+    }
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [showToast]);
+
+  // Detectar teclado móvil real para esconder la barra inferior mientras escribes
+  useEffect(() => {
     if (typeof window === 'undefined' || !window.visualViewport) return;
     const vv = window.visualViewport;
     let baselineHeight = Math.max(window.innerHeight, vv.height);
@@ -301,15 +312,14 @@ export default function App() {
       if (vv.height > baselineHeight) {
         baselineHeight = vv.height;
       }
-      const heightDiff = baselineHeight - vv.height;
-      setIsKeyboardOpen(heightDiff > 140);
+      setIsKeyboardOpen(baselineHeight - vv.height > 160);
     }
 
     function handleOrientationChange() {
       setTimeout(() => {
         baselineHeight = Math.max(window.innerHeight, vv.height);
         setIsKeyboardOpen(false);
-      }, 250);
+      }, 280);
     }
 
     vv.addEventListener('resize', handleViewportResize);
@@ -324,104 +334,112 @@ export default function App() {
     setTextScale(nextScale);
     const found = TEXT_SCALE_OPTIONS.find((o) => o.id === nextScale);
     if (found) {
-      setToastMsg(found.fullLabel);
-      setTimeout(() => setToastMsg(''), 1500);
+      showToast(found.fullLabel, 'info', 1400);
     }
   }
 
   function cycleTextScale() {
-    const scales = ['normal', 'large', 'xlarge'];
+    const scales = TEXT_SCALE_OPTIONS.map((o) => o.id);
     const currentIdx = Math.max(0, scales.indexOf(textScale));
     const nextScale = scales[(currentIdx + 1) % scales.length];
     handleSelectTextScale(nextScale);
   }
 
-  const [isHudMode, setIsHudMode] = useState(() => {
-    return Boolean(safeGetStorage('eco_hud_mode_v1', false));
-  });
-
-  function toggleHudMode() {
-    setIsHudMode((prev) => {
-      const next = !prev;
-      safeSetStorage('eco_hud_mode_v1', next);
-      setToastMsg(next ? '⚡ Modo Mesa Activado (Operador Rápido)' : 'Modo Estándar');
-      setTimeout(() => setToastMsg(''), 1400);
-      return next;
-    });
-  }
-
   const [usageVersion, setUsageVersion] = useState(0);
 
   const [recentHistory, setRecentHistory] = useState(() => {
-    const saved = safeGetStorage('eco_recent_history_v1', null);
-    if (Array.isArray(saved) && saved.length > 0) {
-      const isLegacySeedDefault =
-        saved[0]?.code === 'KLM4G1FE3B-B001' && saved[1]?.code === 'KLM8G1GETF-B041';
-      if (!isLegacySeedDefault) {
-        return saved.map((x) => {
-          const verified = x?.code ? decodeChipOffline(x.code) : null;
-          return {
-            ...x,
-            storage: verified?.storage || x.storage || x.capacity || '64GB',
-            ram: verified?.ram || x.ram,
-            manufacturer: verified?.manufacturer || x.manufacturer || x.brand || 'Samsung',
-          };
-        });
+    try {
+      const saved = safeGetStorage('eco_recent_history_v1', null);
+      if (Array.isArray(saved) && saved.length > 0) {
+        const cleanSaved = saved.filter((x) => x && typeof x === 'object' && x.code);
+        const isLegacySeedDefault =
+          cleanSaved[0]?.code === 'KLM4G1FE3B-B001' && cleanSaved[1]?.code === 'KLM8G1GETF-B041';
+        if (cleanSaved.length > 0 && !isLegacySeedDefault) {
+          return cleanSaved.slice(0, 6).map((x) => {
+            const verified = safeDecodeChip(x.code);
+            return {
+              ...x,
+              storage: verified?.storage || x.storage || x.capacity || '64GB',
+              ram: verified?.ram || x.ram,
+              manufacturer: verified?.manufacturer || x.manufacturer || x.brand || 'Samsung',
+            };
+          });
+        }
       }
+      return getMostSearchedChips(6);
+    } catch {
+      return [];
     }
-    return getMostSearchedChips(6);
   });
-
-  const [batchCounts, setBatchCounts] = useState(() =>
-    safeGetStorage('eco_batch_counts_v1', {
-      '16GB': 0,
-      '32GB': 0,
-      '64GB': 0,
-      '128GB': 0,
-      '256GB': 0,
-      '512GB+': 0,
-    })
-  );
-  const [clientName, setClientName] = useState('');
-  const [toastMsg, setToastMsg] = useState('');
 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [editingChipTarget, setEditingChipTarget] = useState(null);
+  const [prefillAddCode, setPrefillAddCode] = useState('');
   const [catalogVersion, setCatalogVersion] = useState(0);
-  const [dbStats, setDbStats] = useState(() => getDatabaseStats());
-  const [cloudSyncStatus, setCloudSyncStatus] = useState(() => getCloudSyncStatus());
+  const [dbStats, setDbStats] = useState(() => {
+    try {
+      return getDatabaseStats();
+    } catch {
+      return { totalOfflineCount: 25400, customCount: 0, pendingCount: 0, unsyncedCount: 0 };
+    }
+  });
+  const [cloudSyncStatus, setCloudSyncStatus] = useState(() => {
+    try {
+      return getCloudSyncStatus();
+    } catch {
+      return { isConnected: false, unsyncedCount: 0, localCount: 0, cloudCount: 0 };
+    }
+  });
   const [isCloudSyncing, setIsCloudSyncing] = useState(false);
 
-  function refreshCatalogStateAfterSync(toastText = '') {
-    setDbStats(getDatabaseStats());
-    setCloudSyncStatus(getCloudSyncStatus());
-    setCatalogVersion((v) => v + 1);
-    setRecentHistory((prev) => {
-      if (!Array.isArray(prev) || prev.length === 0) return getMostSearchedChips(6);
-      const updated = prev.map((x) => {
-        const verified = x?.code ? decodeChipOffline(x.code) : null;
-        return verified
-          ? {
-              ...x,
-              storage: verified.storage || x.storage || x.capacity || '64GB',
-              ram: verified.ram || x.ram,
-              manufacturer: verified.manufacturer || x.manufacturer || x.brand || 'Samsung',
-              type: verified.type || x.type,
-              isCustom: Boolean(verified.isCustom || verified.source === 'custom-db'),
-            }
-          : x;
+  const refreshCatalogStateAfterSync = useCallback(
+    (toastText = '', toastType = 'success') => {
+      try {
+        setDbStats(getDatabaseStats());
+        setCloudSyncStatus(getCloudSyncStatus());
+      } catch {
+        // ignore
+      }
+      setCatalogVersion((v) => v + 1);
+      setRecentHistory((prev) => {
+        if (!Array.isArray(prev) || prev.length === 0) {
+          try {
+            return getMostSearchedChips(6);
+          } catch {
+            return [];
+          }
+        }
+        const updated = prev
+          .filter((x) => x && x.code)
+          .map((x) => {
+            const verified = safeDecodeChip(x.code);
+            return verified
+              ? {
+                  ...x,
+                  storage: verified.storage || x.storage || x.capacity || '64GB',
+                  ram: verified.ram || x.ram,
+                  manufacturer: verified.manufacturer || x.manufacturer || x.brand || 'Samsung',
+                  type: verified.type || x.type,
+                  isCustom: Boolean(verified.isCustom || verified.source === 'custom-db'),
+                }
+              : x;
+          });
+        safeSetStorage('eco_recent_history_v1', updated);
+        return updated;
       });
-      safeSetStorage('eco_recent_history_v1', updated);
-      return updated;
-    });
-    if (toastText) {
-      setToastMsg(toastText);
-      setTimeout(() => setToastMsg(''), 3400);
-    }
-  }
+      if (toastText) {
+        showToast(toastText, toastType, 2600);
+      }
+    },
+    [showToast]
+  );
 
   async function handleInstantCloudSync() {
     if (isCloudSyncing) return;
+    if (!isOnline) {
+      showToast('Sin internet · Modo offline activo', 'warning', 2200);
+      return;
+    }
     setIsCloudSyncing(true);
     try {
       const currentStatus = getCloudSyncStatus();
@@ -429,45 +447,139 @@ export default function App() {
         const res = await syncCloudDatabaseBidirectional({
           promotePending: false,
           forcePushAllLocal: true,
-          reasonNote: 'sincronización directa desde cabecera',
+          reasonNote: 'sincronización directa desde ajustes',
         });
         if (res?.pushed) {
           refreshCatalogStateAfterSync(
-            `☁️ ¡Sincronizado! ${res.totalCount} chip(s) activos en todos los equipos`
+            `Sincronizado: ${res.totalCount} chips en todos los equipos`
           );
           return;
         }
       }
       const res = await syncCloudDatabaseBidirectional({ promotePending: false });
       if (res?.pushed) {
-        refreshCatalogStateAfterSync(
-          `☁️ ¡Sincronizado! Tus ${res.totalCount} chips actualizados ya están en todos los equipos`
-        );
+        refreshCatalogStateAfterSync(`Sincronizado: ${res.totalCount} chips activos`);
       } else if (res?.pulled) {
-        refreshCatalogStateAfterSync(
-          `☁️ Base actualizada (${res.cloudCount} chips sincronizados)`
-        );
+        refreshCatalogStateAfterSync(`Base actualizada (${res.cloudCount} chips)`);
       } else {
         refreshCatalogStateAfterSync(
-          `☁️ Base Global al día (${res?.cloudCount || getDatabaseStats().customCount} chips sincronizados)`
+          `Base Global al día (${res?.cloudCount || getDatabaseStats().customCount} chips)`,
+          'info'
         );
       }
     } catch {
-      setToastMsg('Modo offline activo · Tus chips están seguros en este equipo');
-      setTimeout(() => setToastMsg(''), 2500);
+      showToast('Modo offline activo · Tus chips están seguros', 'warning', 2400);
     } finally {
       setIsCloudSyncing(false);
     }
   }
 
-  // Sincronización bidireccional automática y en tiempo real con la Base Global (iPhone 14 Pro ↔ Todos los equipos y PWAs)
+  async function handleRepairCache() {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.allSettled(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.allSettled(regs.map((r) => r.update()));
+      }
+      showToast('Caché actualizado · Recargando...', 'info', 1200);
+      setTimeout(() => window.location.reload(), 600);
+    } catch {
+      window.location.reload();
+    }
+  }
+
+  async function handleRefreshGlobalTrends(showFeedback = true) {
+    if (isRefreshingTrends) return;
+    if (!isOnline) {
+      if (showFeedback) showToast('Sin internet · Mostrando tendencias guardadas', 'warning', 2000);
+      return;
+    }
+    setIsRefreshingTrends(true);
+    try {
+      const res = await pullGlobalTrends();
+      setTrendsVersion((v) => v + 1);
+      if (showFeedback) {
+        showToast(
+          res?.ok
+            ? 'Tendencias globales actualizadas entre todos los equipos'
+            : 'Tendencias locales al día',
+          'info',
+          2000
+        );
+      }
+    } finally {
+      setIsRefreshingTrends(false);
+    }
+  }
+
+  // Sincronización en tiempo real de tendencias globales entre todos los dispositivos
+  useEffect(() => {
+    let cancelled = false;
+    let lastPullMs = 0;
+
+    async function syncTrends(force = false) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const now = Date.now();
+      if (!force && now - lastPullMs < 40000) return;
+      lastPullMs = now;
+      try {
+        const res = await pullGlobalTrends();
+        if (!cancelled && res?.changed) {
+          setTrendsVersion((v) => v + 1);
+        }
+      } catch {
+        // ignore offline
+      }
+    }
+
+    syncTrends(true);
+
+    const unsubTrends = subscribeToGlobalTrendsRealtime(() => {
+      if (!cancelled) {
+        setTrendsVersion((v) => v + 1);
+      }
+    });
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncTrends(false);
+      }
+    }, 45000);
+
+    function handleVisibleTrends() {
+      if (document.visibilityState === 'visible') syncTrends(true);
+    }
+    function handleOnlineTrends() {
+      syncTrends(true);
+    }
+
+    document.addEventListener('visibilitychange', handleVisibleTrends);
+    window.addEventListener('online', handleOnlineTrends);
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+      try {
+        unsubTrends();
+      } catch {
+        // ignore
+      }
+      document.removeEventListener('visibilitychange', handleVisibleTrends);
+      window.removeEventListener('online', handleOnlineTrends);
+    };
+  }, []);
+
+  // Sincronización automática en segundo plano
   useEffect(() => {
     let cancelled = false;
     let lastCheckMs = 0;
 
     async function syncFromGlobalCloud(force = false) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       const now = Date.now();
-      if (!force && now - lastCheckMs < 20000) return;
+      if (!force && now - lastCheckMs < 25000) return;
       lastCheckMs = now;
       try {
         const res = await syncCloudDatabaseBidirectional({ promotePending: false });
@@ -476,65 +588,76 @@ export default function App() {
         setCloudSyncStatus(getCloudSyncStatus());
         if (res.pushed) {
           refreshCatalogStateAfterSync(
-            `☁️ ¡Sincronizado! Tus ${res.totalCount} chips actualizados ya están en todos los equipos`
+            `Sincronizado: ${res.totalCount} chips actualizados`,
+            'success'
           );
         } else if (res.pulled || res.promotedCount > 0) {
           refreshCatalogStateAfterSync(
-            res.pulled ? `☁️ Nuevas actualizaciones recibidas (${res.cloudCount} chips)` : ''
+            res.pulled ? `Nube actualizada (${res.cloudCount} chips)` : '',
+            'info'
           );
         }
       } catch {
-        // Continúa 100% offline sin interrumpir al usuario
+        // Continúa offline
       }
     }
 
     syncFromGlobalCloud(true);
 
-    const unsubscribeRealtime = subscribeToCloudRealtime((liveRes) => {
-      if (cancelled) return;
-      refreshCatalogStateAfterSync(
-        `☁️ Actualización en vivo recibida (${liveRes?.cloudCount || ''} chips)`
-      );
-    });
+    let unsubscribeRealtime = () => {};
+    try {
+      unsubscribeRealtime = subscribeToCloudRealtime((liveRes) => {
+        if (cancelled) return;
+        refreshCatalogStateAfterSync(
+          `Actualización recibida (${liveRes?.cloudCount || ''} chips)`,
+          'info'
+        );
+      });
+    } catch {
+      // ignore
+    }
 
     const intervalId = setInterval(() => {
       if (document.visibilityState === 'visible') {
         syncFromGlobalCloud(false);
       }
-    }, 25000);
+    }, 30000);
 
     function handleVisibility() {
       if (document.visibilityState === 'visible') {
         syncFromGlobalCloud(true);
       }
     }
-    function handleOnline() {
+    function handleOnlineSync() {
       syncFromGlobalCloud(true);
     }
 
     document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('online', handleOnline);
+    window.addEventListener('online', handleOnlineSync);
     return () => {
       cancelled = true;
       clearInterval(intervalId);
-      unsubscribeRealtime();
+      try {
+        unsubscribeRealtime();
+      } catch {
+        // ignore
+      }
       document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('online', handleOnlineSync);
     };
-  }, []);
+  }, [refreshCatalogStateAfterSync]);
 
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isStandalone, setIsStandalone] = useState(() => {
     if (typeof window === 'undefined') return false;
-    return (
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true
-    );
-  });
-  const [isIOS] = useState(() => {
-    if (typeof navigator === 'undefined') return false;
-    const ua = navigator.userAgent || '';
-    return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    try {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true
+      );
+    } catch {
+      return false;
+    }
   });
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [installPlatformTab, setInstallPlatformTab] = useState(() => {
@@ -544,60 +667,63 @@ export default function App() {
     if (/Android/i.test(ua)) return 'android';
     return 'pc';
   });
-  const [cookieAccepted, setCookieAccepted] = useState(() => {
-    try {
-      return Boolean(localStorage.getItem('eco_cookie_notice_accepted_v1'));
-    } catch {
-      return true;
-    }
-  });
-
-  function handleAcceptCookies(mode = 'accepted') {
-    try {
-      localStorage.setItem('eco_cookie_notice_accepted_v1', mode);
-    } catch {
-      // ignore
-    }
-    setCookieAccepted(true);
-  }
 
   function openAddModal() {
     setEditingChipTarget(null);
+    setPrefillAddCode('');
+    setIsAdminOpen(true);
+  }
+
+  function openAddModalWithCode(codeStr) {
+    setEditingChipTarget(null);
+    setPrefillAddCode(normalizeCode(codeStr || ''));
     setIsAdminOpen(true);
   }
 
   function openEditChipModal(chip) {
     if (!chip) return;
+    setPrefillAddCode('');
     setEditingChipTarget(chip);
     setIsAdminOpen(true);
   }
 
   const inputRef = useRef(null);
-  const scannerTopRef = useRef(null);
   const lastSpokenCodeRef = useRef('');
   const lastRecordedScanRef = useRef('');
 
-  const mostSearchedChips = useMemo(
-    () => getMostSearchedChips(8),
-    [usageVersion, catalogVersion]
-  );
+  const mostSearchedChips = useMemo(() => {
+    try {
+      const list = getMostSearchedChips(6);
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }, [usageVersion, catalogVersion, trendsVersion]);
 
-  const adaptivePrefixes = useMemo(
-    () => getAdaptiveQuickPrefixes(12),
-    [usageVersion, catalogVersion]
-  );
+  const adaptivePrefixes = useMemo(() => {
+    try {
+      const list = getAdaptiveQuickPrefixes(12);
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }, [usageVersion, catalogVersion, trendsVersion]);
 
-  const usageSummary = useMemo(() => getUsageSummary(), [usageVersion]);
+  const missingDemandedCodes = useMemo(() => {
+    try {
+      return getGlobalMissingDemandedCodes(safeDecodeChip, 12);
+    } catch {
+      return [];
+    }
+  }, [trendsVersion, catalogVersion]);
 
   const dynamicSearchPlaceholder = useMemo(() => {
-    const topCodes = mostSearchedChips.slice(0, 3).map((c) => c.code);
+    const topCodes = mostSearchedChips.slice(0, 2).map((c) => c.code);
     if (topCodes.length > 0) {
-      return `Escribe código IC (ej. ${topCodes.slice(0, 2).join(', ')})...`;
+      return `Ej. ${topCodes.join(', ')}...`;
     }
-    return 'Escribe el código grabado en el chip...';
+    return 'Escribe el código del chip...';
   }, [mostSearchedChips]);
-
-  const totalBatchPieces = Object.values(batchCounts).reduce((acc, v) => acc + (v || 0), 0);
 
   useEffect(() => {
     function onBeforeInstallPrompt(e) {
@@ -608,8 +734,7 @@ export default function App() {
       setDeferredPrompt(null);
       setIsStandalone(true);
       setIsInstallModalOpen(false);
-      setToastMsg('Aplicación instalada');
-      setTimeout(() => setToastMsg(''), 2500);
+      showToast('Aplicación instalada correctamente', 'success', 2400);
     }
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onAppInstalled);
@@ -627,7 +752,7 @@ export default function App() {
       window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
       window.removeEventListener('appinstalled', onAppInstalled);
     };
-  }, [isStandalone]);
+  }, [isStandalone, showToast]);
 
   async function handleInstallClick() {
     if (deferredPrompt) {
@@ -639,17 +764,33 @@ export default function App() {
         }
         return;
       } catch {
-        // fallback to modal
+        // fallback
       }
     }
     setIsInstallModalOpen(true);
   }
 
-  useEffect(() => {
-    safeSetStorage('eco_batch_counts_v1', batchCounts);
-  }, [batchCounts]);
+  const pushToRecent = useCallback((chip) => {
+    if (!chip || !chip.code) return;
+    const normalizedChip = {
+      ...chip,
+      storage: chip.storage || chip.capacity || '64GB',
+      manufacturer: chip.manufacturer || chip.brand || 'Samsung',
+    };
+    setRecentHistory((prev) => {
+      const list = Array.isArray(prev) ? prev.filter((x) => x && x.code) : [];
+      const filtered = list.filter(
+        (x) => normalizeCode(x.code) !== normalizeCode(normalizedChip.code)
+      );
+      const next = [normalizedChip, ...filtered].slice(0, 6);
+      safeSetStorage('eco_recent_history_v1', next);
+      return next;
+    });
+  }, []);
 
+  // Motor principal de búsqueda + manejo robusto de errores
   useEffect(() => {
+    setSearchErrorMsg('');
     const clean = normalizeCode(query);
     if (!clean || clean.length < 1) {
       setActiveResult(null);
@@ -661,7 +802,7 @@ export default function App() {
       return;
     }
 
-    const instantList = searchChipsInstant(clean, 8);
+    const instantList = safeSearchInstant(clean, 8);
     setSuggestions(instantList);
 
     if (clean.length < 2) {
@@ -671,10 +812,15 @@ export default function App() {
       return;
     }
 
-    const cpuDetected = detectCpuInsteadOfMemory(clean);
+    let cpuDetected = null;
+    try {
+      cpuDetected = detectCpuInsteadOfMemory(clean);
+    } catch {
+      cpuDetected = null;
+    }
     setCpuWarning(cpuDetected);
 
-    const direct = decodeChipOffline(clean);
+    const direct = safeDecodeChip(clean);
     if (direct) {
       if (direct.isPureDram || (!direct.storage && direct.ram)) {
         setActiveResult(null);
@@ -703,8 +849,8 @@ export default function App() {
 
         if (isStrongMatch && lastSpokenCodeRef.current !== `${clean}:${direct.storage}`) {
           lastSpokenCodeRef.current = `${clean}:${direct.storage}`;
-          playDetectionBeep(direct.storage);
-          speakChipResult(direct, voiceEnabled, false);
+          playDetectionBeep(direct.storage, voiceEnabled);
+          speakChipResult(direct, voiceEnabled, false, false);
           pushToRecent(direct);
         }
         return;
@@ -712,28 +858,42 @@ export default function App() {
     }
 
     setActiveResult(null);
-    if (clean.length >= 4 && !cpuDetected) {
+    if (clean.length >= 4 && !cpuDetected && isOnline) {
       let cancelled = false;
       setIsSearchingOnline(true);
       const timer = setTimeout(async () => {
-        const learned = await lookupOnlineFallbackAndLearn(clean);
-        if (!cancelled) {
-          setIsSearchingOnline(false);
-          if (learned && learned.storage) {
+        try {
+          const learned = await lookupOnlineFallbackAndLearn(clean);
+          if (!cancelled && learned && learned.storage) {
             setActiveResult(learned);
-            setDbStats(getDatabaseStats());
-            playDetectionBeep(learned.storage);
-            speakChipResult(learned, voiceEnabled, false);
+            try {
+              setDbStats(getDatabaseStats());
+            } catch {
+              // ignore
+            }
+            playDetectionBeep(learned.storage, voiceEnabled);
+            speakChipResult(learned, voiceEnabled, false, false);
             pushToRecent(learned);
           }
+        } catch (err) {
+          if (!cancelled) {
+            console.warn('[Detector IC] Consulta en línea fallida:', err);
+            setSearchErrorMsg('Sin respuesta en línea. Puedes agregar este código manualmente.');
+          }
+        } finally {
+          if (!cancelled) {
+            setIsSearchingOnline(false);
+          }
         }
-      }, 280);
+      }, 300);
       return () => {
         cancelled = true;
         clearTimeout(timer);
       };
+    } else {
+      setIsSearchingOnline(false);
     }
-  }, [query, catalogVersion, usageVersion]);
+  }, [query, catalogVersion, usageVersion, isOnline, voiceEnabled, pushToRecent]);
 
   useEffect(() => {
     if (!activeResult || !activeResult.code || !activeResult.storage) return;
@@ -743,40 +903,62 @@ export default function App() {
     const timer = setTimeout(() => {
       if (lastRecordedScanRef.current !== cleanTarget) {
         lastRecordedScanRef.current = cleanTarget;
-        recordChipUsage(activeResult, 'scan');
+        try {
+          recordChipUsage(activeResult, 'scan');
+        } catch {
+          // ignore
+        }
         setUsageVersion((v) => v + 1);
+        reportGlobalChipHit(activeResult)
+          .then((sent) => {
+            if (sent) setTrendsVersion((v) => v + 1);
+          })
+          .catch(() => {});
       }
     }, 650);
 
     return () => clearTimeout(timer);
   }, [activeResult]);
 
+  // Registrar automáticamente en la red global los códigos válidos buscados que AÚN no existen
+  useEffect(() => {
+    const clean = normalizeCode(query);
+    if (
+      !clean ||
+      activeResult ||
+      cpuWarning ||
+      isSearchingOnline ||
+      suggestions.length > 0 ||
+      !isValidMissingChipCandidate(clean)
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      reportGlobalMissingCode(clean)
+        .then((sent) => {
+          if (sent) setTrendsVersion((v) => v + 1);
+        })
+        .catch(() => {});
+    }, 1150);
+
+    return () => clearTimeout(timer);
+  }, [query, activeResult, cpuWarning, isSearchingOnline, suggestions.length]);
+
   const variantReport = useMemo(() => {
     const clean = normalizeCode(query);
     if (!clean || clean.length < 3 || cpuWarning) return null;
-    return analyzeChipVariants(clean, activeResult);
+    try {
+      return analyzeChipVariants(clean, activeResult);
+    } catch {
+      return null;
+    }
   }, [query, activeResult, cpuWarning, catalogVersion]);
-
-  function pushToRecent(chip) {
-    if (!chip || !chip.code) return;
-    const normalizedChip = {
-      ...chip,
-      storage: chip.storage || chip.capacity || '64GB',
-      manufacturer: chip.manufacturer || chip.brand || 'Samsung',
-    };
-    setRecentHistory((prev) => {
-      const list = Array.isArray(prev) ? prev : [];
-      const filtered = list.filter((x) => normalizeCode(x.code) !== normalizeCode(normalizedChip.code));
-      const next = [normalizedChip, ...filtered].slice(0, 6);
-      safeSetStorage('eco_recent_history_v1', next);
-      return next;
-    });
-  }
 
   function handleSelectPrefix(prefixVal) {
     if (!prefixVal) return;
     setActiveTab('search');
-    setQuery(prefixVal);
+    setQuery(String(prefixVal).slice(0, 48));
     setTimeout(() => {
       if (inputRef.current) {
         inputRef.current.focus();
@@ -787,18 +969,17 @@ export default function App() {
           // ignore
         }
       }
-    }, 20);
+    }, 30);
   }
 
   function handleSelectChip(chip) {
     if (!chip) return;
-    const targetCode = chip.code || chip.partNumber || chip.value;
+    const targetCode = String(chip.code || chip.partNumber || chip.value || '').slice(0, 48);
     if (!targetCode) return;
     setActiveTab('search');
     setQuery(targetCode);
-    setIsInputFocused(false);
     inputRef.current?.blur();
-    const full = decodeChipOffline(targetCode) || {
+    const full = safeDecodeChip(targetCode) || {
       ...chip,
       code: targetCode,
       storage: chip.storage || chip.capacity,
@@ -809,74 +990,36 @@ export default function App() {
       const cleanCode = normalizeCode(full.code || targetCode);
       lastSpokenCodeRef.current = `${cleanCode}:${full.storage}`;
       lastRecordedScanRef.current = cleanCode;
-      recordChipUsage(full, 'select');
+      try {
+        recordChipUsage(full, 'select');
+      } catch {
+        // ignore
+      }
       setUsageVersion((v) => v + 1);
-      playDetectionBeep(full.storage);
-      speakChipResult(full, voiceEnabled, false);
+      reportGlobalChipHit(full)
+        .then((sent) => {
+          if (sent) setTrendsVersion((v) => v + 1);
+        })
+        .catch(() => {});
+      playDetectionBeep(full.storage, voiceEnabled);
+      speakChipResult(full, voiceEnabled, false, false);
       pushToRecent(full);
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch {
+        window.scrollTo(0, 0);
+      }
     }
-  }
-
-  function addChipToBatch(chip) {
-    const cap = chip?.storage || chip?.capacity;
-    if (!chip || !cap) return;
-    const bucket = normalizeBucketKey(cap);
-    setBatchCounts((prev) => ({
-      ...prev,
-      [bucket]: (prev[bucket] || 0) + 1,
-    }));
-    recordChipUsage({ ...chip, storage: cap }, 'batch');
-    setUsageVersion((v) => v + 1);
-    playDetectionBeep(cap);
-    speakChipResult({ ...chip, storage: cap }, voiceEnabled, true);
-    setToastMsg(`+1 (${cap}) sumado a tu bolsa / lote`);
-    setTimeout(() => setToastMsg(''), 1500);
-    if (isHudMode) {
-      setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 60);
-    }
-  }
-
-  function handleAdjustBatchCount(bucketKey, delta) {
-    setBatchCounts((prev) => ({
-      ...prev,
-      [bucketKey]: Math.max(0, (prev[bucketKey] || 0) + delta),
-    }));
-  }
-
-  function handleSetBatchCount(bucketKey, exactVal) {
-    setBatchCounts((prev) => ({
-      ...prev,
-      [bucketKey]: Math.max(0, exactVal || 0),
-    }));
-  }
-
-  function handleResetBatch() {
-    setBatchCounts({ '16GB': 0, '32GB': 0, '64GB': 0, '128GB': 0, '256GB': 0, '512GB+': 0 });
-  }
-
-  function handleAddDirectBucket(capKey) {
-    const bucket = normalizeBucketKey(capKey);
-    setBatchCounts((prev) => ({
-      ...prev,
-      [bucket]: (prev[bucket] || 0) + 1,
-    }));
-    playDetectionBeep(capKey);
-    speakChipResult({ code: capKey, storage: capKey, type: 'Flash' }, voiceEnabled, true, false);
-    setToastMsg(`+1 (${capKey}) sumado al lote`);
-    setTimeout(() => setToastMsg(''), 1400);
   }
 
   function handleSearchKeyDown(e) {
     if (e.key === 'Escape') {
       setQuery('');
-      setIsInputFocused(false);
       inputRef.current?.blur();
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (activeResult) {
-        speakChipResult(activeResult, true, false);
-        setIsInputFocused(false);
+        speakChipResult(activeResult, true, false, false);
         inputRef.current?.blur();
       } else if (suggestions.length > 0) {
         handleSelectChip(suggestions[0]);
@@ -885,7 +1028,14 @@ export default function App() {
   }
 
   const theme = activeResult ? getCapacityTheme(activeResult.storage) : null;
-  const activeDiff = activeResult ? highlightCodeDifference(activeResult) : null;
+  const activeDiff = useMemo(() => {
+    if (!activeResult) return null;
+    try {
+      return highlightCodeDifference(activeResult);
+    } catch {
+      return { pre: '', highlight: activeResult.code || '', post: '', why: '', ruleDetail: '' };
+    }
+  }, [activeResult]);
   const activeTypeInfo = activeResult ? getChipTypeInfo(activeResult) : null;
   const activeBoardTier = activeResult ? getBoardTierInfo(activeResult) : null;
 
@@ -897,90 +1047,81 @@ export default function App() {
   );
 
   const visibleSuggestions = activeResult
-    ? suggestions.filter((s) => normalizeCode(s.code) !== normalizeCode(activeResult.code)).slice(0, 6)
+    ? suggestions
+        .filter((s) => normalizeCode(s.code) !== normalizeCode(activeResult.code))
+        .slice(0, 6)
     : suggestions.slice(0, 8);
-
-  const compactKeyboardMode = activeTab === 'search' && (isInputFocused || isKeyboardOpen);
 
   const navItems = [
     { id: 'search', label: 'Escáner', icon: Search },
-    { id: 'tables', label: 'Catálogo', icon: Table2 },
+    { id: 'tables', label: 'Catálogo', icon: Layers },
     { id: 'tutorial', label: 'Guía IC', icon: Eye },
-    { id: 'batch', label: 'Bolsas / Lote', icon: PackageCheck, badge: totalBatchPieces },
   ];
 
-  const headerShieldClass =
-    isStandalone && isIOS
-      ? 'ios-top-shield-standalone'
-      : isIOS
-        ? 'ios-top-shield-iphone'
-        : 'ios-top-shield';
+  const settingsAlertCount =
+    (dbStats?.pendingCount || 0) +
+    (cloudSyncStatus?.unsyncedCount || 0) +
+    missingDemandedCodes.length;
+  const currentScaleShort =
+    TEXT_SCALE_OPTIONS.find((o) => o.id === textScale)?.shortLabel || 'A';
 
   return (
-    <div className="min-h-dvh flex flex-col text-white pb-24 md:pb-12">
+    <div className="min-h-dvh w-full max-w-[100vw] overflow-x-clip flex flex-col text-white safe-main-bottom">
       {/* ===================================================================== */}
-      {/* CABECERA CORPORATIVA ECO LÓGICA GARCÍA — CON LOGO OFICIAL Y NUBE VIVA */}
+      {/* BARRA SUPERIOR LIMPIA — CERO DUPLICIDAD Y CERO DESBORDES              */}
       {/* ===================================================================== */}
-      <header
-        className={`sticky top-0 z-30 ${headerShieldClass} pb-1.5 px-2 sm:px-4 border-b border-emerald-500/25 shadow-[0_12px_36px_rgba(0,0,0,0.88)]`}
-      >
-        <div className="relative max-w-6xl mx-auto rounded-2xl pro-panel px-2.5 sm:px-4 py-2">
-          <div className="xmas-header-lights" aria-hidden="true" />
-          <div className="flex items-center justify-between gap-2">
-            {/* Identidad Corporativa con Logo Oficial */}
-            <div className="flex items-center gap-2 min-w-0 shrink-0">
-              {!isStandalone && (
-                <a
-                  href="../index.html#app-logica"
-                  title="Volver a ecologicagarcia.com"
-                  className="hidden xl:inline-flex px-2.5 py-1.5 rounded-xl pro-inset hover:border-emerald-400/50 text-emerald-300 text-xs font-bold items-center gap-1 transition shrink-0"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Sitio</span>
-                </a>
-              )}
+      <header className="app-topbar-shell sticky top-0 z-30 safe-header-bar pb-2 border-b border-emerald-500/20 shadow-[0_8px_28px_rgba(0,0,0,0.85)]">
+        <div className="relative max-w-6xl mx-auto rounded-2xl pro-panel px-2.5 sm:px-3.5 py-2">
+          <div className="brand-top-accent" aria-hidden="true" />
 
-              {/* Escudo Oficial Eco Lógica García */}
-              <div className="relative w-9 h-9 rounded-xl bg-[#072615] border border-emerald-400/50 p-0.5 flex items-center justify-center shadow-[0_0_18px_rgba(63,216,106,0.32)] shrink-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            {/* Identidad */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('search')}
+              className="flex items-center gap-2.5 min-w-0 text-left focus:outline-none"
+            >
+              <div className="relative w-9 h-9 rounded-xl bg-[#072615] border border-emerald-400/45 p-0.5 flex items-center justify-center shadow-[0_0_16px_rgba(63,216,106,0.28)] shrink-0">
                 <img
                   src="./logo-ecologica.png"
-                  alt="Logo Oficial Eco Lógica García"
+                  alt="Logo Eco Lógica García"
                   className="w-full h-full object-contain rounded-lg"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
                   }}
                 />
                 <span
-                  className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#040b07] eco-live-dot"
-                  title="Base Global Sincronizada en Vivo"
+                  className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#040b07] ${
+                    isOnline ? 'bg-[#3FD86A] eco-live-dot' : 'bg-amber-400'
+                  }`}
                 />
               </div>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h1 className="font-black tracking-tight text-white text-xs sm:text-sm lg:text-base leading-none whitespace-nowrap">
-                    ECO <span className="text-[#3FD86A]">LÓGICA</span>{' '}
-                    <span className="text-emerald-100/90 font-extrabold">GARCÍA</span>
-                  </h1>
+                <div className="font-black tracking-tight text-white text-[13px] sm:text-[15px] leading-tight truncate">
+                  ECO <span className="text-[#3FD86A]">LÓGICA</span>{' '}
+                  <span className="hidden sm:inline text-emerald-100/90">GARCÍA</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[10px] text-emerald-200/80 font-mono font-medium whitespace-nowrap mt-0.5">
-                  <span className="inline-flex items-center gap-1 text-emerald-300 font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3FD86A] inline-block" />
-                    {dbStats.totalOfflineCount.toLocaleString()} Chips
-                  </span>
-                  {dbStats.customCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-bold text-[9px] sm:text-[10px]">
-                      +{dbStats.customCount} Nube
+                <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-200/80 leading-tight truncate">
+                  {!isOnline ? (
+                    <span className="text-amber-300 font-bold inline-flex items-center gap-1">
+                      <WifiOff className="w-3 h-3 shrink-0" />
+                      Offline
+                    </span>
+                  ) : (
+                    <span className="text-emerald-300 font-semibold truncate">
+                      Detector IC · {(dbStats?.totalOfflineCount || 0).toLocaleString()}
                     </span>
                   )}
                 </div>
               </div>
-            </div>
+            </button>
 
-            {/* Navegación Desktop */}
+            {/* Navegación Desktop (3 pestañas limpias) */}
             <nav
-              className="hidden md:flex items-center gap-1 p-1 rounded-xl pro-inset"
+              className="hidden md:flex items-center gap-1 p-1 rounded-xl pro-inset shrink-0"
               role="tablist"
+              aria-label="Secciones principales"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -991,72 +1132,40 @@ export default function App() {
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition ${
+                    onClick={() => {
+                      if (item.id === 'tables') setCatalogInitialScope('ALL');
+                      setActiveTab(item.id);
+                    }}
+                    className={`px-4 py-1.5 rounded-lg text-[13px] font-extrabold flex items-center gap-1.5 transition ${
                       active
-                        ? 'bg-[#3FD86A] text-black shadow-[0_0_16px_rgba(63,216,106,0.4)]'
+                        ? 'bg-[#3FD86A] text-black shadow-[0_0_14px_rgba(63,216,106,0.35)]'
                         : 'text-emerald-100/80 hover:text-white'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className="w-4 h-4 shrink-0" />
                     <span>{item.label}</span>
-                    {item.badge > 0 && (
-                      <span
-                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-black ${
-                          active ? 'bg-black text-[#3FD86A]' : 'bg-[#3FD86A] text-black'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
                   </button>
                 );
               })}
             </nav>
 
-            {/* Controles Rápidos Optimizados para Móvil y Escritorio */}
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              {/* Botón táctil para ciclar letra en móvil (A -> A+ -> A++) */}
+            {/* Acciones Rápidas (Ajustes, nunca repite pestañas de navegación) */}
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={cycleTextScale}
-                title="Cambiar tamaño de letra (A / A+ / A++)"
-                className="sm:hidden px-2 py-1.5 rounded-xl pro-inset font-mono text-xs font-black text-emerald-300 hover:text-white transition"
+                title="Cambiar tamaño de letra (A- / A / A+ / A++)"
+                className="hidden sm:inline-flex touch-target px-2.5 rounded-xl pro-inset hover:border-emerald-400/50 font-mono text-[13px] font-black text-emerald-300 items-center justify-center transition"
               >
-                {TEXT_SCALE_OPTIONS.find((o) => o.id === textScale)?.shortLabel || 'A'}
+                {currentScaleShort}
               </button>
-
-              {/* Segmented control en tablet/desktop */}
-              <div
-                className="hidden sm:flex items-center p-0.5 rounded-xl pro-inset"
-                role="group"
-                aria-label="Tamaño de letra"
-              >
-                {TEXT_SCALE_OPTIONS.map((opt) => {
-                  const active = textScale === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleSelectTextScale(opt.id)}
-                      title={opt.fullLabel}
-                      aria-pressed={active}
-                      className={`px-2 py-1 rounded-lg font-mono text-xs font-black transition ${
-                        active ? 'bg-[#3FD86A] text-black' : 'text-emerald-200/80 hover:text-white'
-                      }`}
-                    >
-                      {opt.shortLabel}
-                    </button>
-                  );
-                })}
-              </div>
 
               <button
                 type="button"
-                onClick={() => setVoiceEnabled(!voiceEnabled)}
-                aria-label={voiceEnabled ? 'Desactivar voz' : 'Activar voz'}
+                onClick={() => setVoiceEnabled((v) => !v)}
+                aria-label={voiceEnabled ? 'Silenciar voz' : 'Activar voz'}
                 title={voiceEnabled ? 'Voz activada' : 'Voz desactivada'}
-                className={`p-2 rounded-xl pro-inset text-xs font-bold transition ${
+                className={`hidden sm:inline-flex touch-target p-2 rounded-xl pro-inset items-center justify-center transition ${
                   voiceEnabled ? 'text-emerald-300 border-emerald-400/40' : 'text-gray-500'
                 }`}
               >
@@ -1065,66 +1174,26 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={toggleHudMode}
-                title={isHudMode ? 'Volver a modo completo' : 'Activar Modo Mesa (Operador Rápido)'}
-                aria-pressed={isHudMode}
-                className={`px-2 sm:px-2.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1 transition shrink-0 ${
-                  isHudMode
-                    ? 'bg-amber-400 text-black border border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.5)]'
-                    : 'pro-inset hover:border-emerald-400/50 text-emerald-300'
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5 fill-current" />
-                <span className="hidden sm:inline">Mesa</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleInstantCloudSync}
-                disabled={isCloudSyncing}
-                title={
-                  (cloudSyncStatus.unsyncedCount || 0) > 0
-                    ? `Sincronizar ahora ${cloudSyncStatus.unsyncedCount} chip(s) con todos los equipos`
-                    : `Base Global sincronizada en todos los celulares y PCs (${dbStats.customCount || 0} chips personalizados) · Toca para actualizar`
-                }
-                className={`px-2 sm:px-2.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1 transition shrink-0 ${
-                  (cloudSyncStatus.unsyncedCount || 0) > 0
-                    ? 'bg-amber-400 hover:bg-amber-300 text-black border border-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.45)]'
-                    : 'pro-inset hover:border-emerald-400/50 text-emerald-300'
-                }`}
-              >
-                {isCloudSyncing ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-300" />
-                ) : (
-                  <Cloud className="w-3.5 h-3.5" />
-                )}
-                <span className="hidden lg:inline">
-                  {(cloudSyncStatus.unsyncedCount || 0) > 0
-                    ? `Subir (${cloudSyncStatus.unsyncedCount})`
-                    : 'Nube'}
-                </span>
-                {dbStats.customCount > 0 && (cloudSyncStatus.unsyncedCount || 0) === 0 && (
-                  <span className="font-mono text-[10px] text-emerald-400">
-                    {dbStats.customCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
                 onClick={openAddModal}
-                title={
-                  (dbStats.unsyncedCount || 0) > 0
-                    ? `Tienes ${dbStats.unsyncedCount} chip(s) en este celular listos para sincronizar`
-                    : 'Agregar o editar chips IC / Base Global Sincronizada'
-                }
-                className="relative px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs flex items-center gap-1 shadow-[0_0_16px_rgba(63,216,106,0.35)] transition"
+                title="Agregar o editar chips IC"
+                className="touch-target px-2.5 sm:px-3 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-[12px] sm:text-[13px] flex items-center gap-1 shadow-[0_0_14px_rgba(63,216,106,0.3)] transition shrink-0"
               >
-                <Database className="w-3.5 h-3.5" />
+                <Database className="w-3.5 h-3.5 shrink-0" />
                 <span>+Chip</span>
-                {dbStats.pendingCount + (dbStats.unsyncedCount || 0) > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-black text-[10px] font-black flex items-center justify-center border border-black">
-                    {dbStats.pendingCount + (dbStats.unsyncedCount || 0)}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsSettingsOpen(true)}
+                aria-label="Abrir ajustes"
+                title="Ajustes: tamaño de letra, voz, nube e instalación"
+                className="relative touch-target px-2.5 rounded-xl pro-inset hover:border-emerald-400/55 text-emerald-100 hover:text-white flex items-center justify-center gap-1.5 transition shrink-0"
+              >
+                <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                <span className="hidden lg:inline text-[13px] font-bold">Ajustes</span>
+                {settingsAlertCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-black text-[10px] font-black flex items-center justify-center border border-[#030906]">
+                    {settingsAlertCount}
                   </span>
                 )}
               </button>
@@ -1133,877 +1202,759 @@ export default function App() {
         </div>
       </header>
 
-      {/* ===================================================================== */}
-      {/* CONTENEDOR PRINCIPAL ADAPTATIVO (MÓVIL, TABLET Y WORKSTATION PC)      */}
-      {/* ===================================================================== */}
-      <main
-        ref={scannerTopRef}
-        className="max-w-6xl w-full mx-auto px-2.5 sm:px-4 pt-2.5 sm:pt-4 flex-1"
-      >
-        {toastMsg && (
+      {/* NOTIFICACIÓN TOAST SEGURA */}
+      {toast.msg && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-[4.5rem] inset-x-3 z-40 flex justify-center pointer-events-none"
+        >
           <div
-            role="status"
-            aria-live="polite"
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#3FD86A] text-black font-black text-xs shadow-2xl flex items-center gap-1.5 max-w-[92vw] text-center"
+            className={`max-w-md w-fit px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-2xl border flex items-center gap-2 text-left leading-snug ${
+              toast.type === 'warning'
+                ? 'bg-amber-400 text-black border-amber-200'
+                : toast.type === 'error'
+                  ? 'bg-rose-500 text-white border-rose-300'
+                  : toast.type === 'info'
+                    ? 'bg-[#0c2618] text-emerald-100 border-emerald-400/60'
+                    : 'bg-[#3FD86A] text-black border-emerald-200'
+            }`}
           >
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span className="truncate">{toastMsg}</span>
+            {toast.type === 'warning' || toast.type === 'error' ? (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            ) : toast.type === 'info' ? (
+              <Info className="w-4 h-4 shrink-0 text-[#3FD86A]" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <span className="break-words">{toast.msg}</span>
           </div>
-        )}
+        </div>
+      )}
 
+      {/* ===================================================================== */}
+      {/* CONTENIDO PRINCIPAL                                                   */}
+      {/* ===================================================================== */}
+      <main className="max-w-6xl w-full mx-auto px-3 sm:px-4 pt-3 sm:pt-4 flex-1 min-w-0">
         {/* ================================================================= */}
-        {/* 1. PÁGINA DE ESCÁNER — WORKSTATION DE 2 COLUMNAS EN PC / 1 EN MÓVIL */}
+        {/* 1. ESCÁNER IC                                                     */}
         {/* ================================================================= */}
         {activeTab === 'search' && (
-          <div className="space-y-3.5">
-            {/* BANNER HUD CUANDO EL MODO MESA ESTÁ ACTIVO */}
-            {isHudMode && (
-              <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-950/85 via-black to-emerald-950/85 border-2 border-amber-400/75 shadow-[0_0_24px_rgba(251,191,36,0.22)] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-amber-400 text-black flex items-center justify-center font-black shrink-0">
-                    <Zap className="w-5 h-5 fill-current" />
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+            {/* COLUMNA PRINCIPAL */}
+            <div className="lg:col-span-7 space-y-3.5 min-w-0">
+              <section
+                aria-label="Buscador de chips IC"
+                className="rounded-3xl pro-panel-elevated p-4 sm:p-5 space-y-3.5"
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="min-w-0">
-                    <div className="font-mono font-black text-xs sm:text-sm text-white flex items-center gap-1.5 truncate">
-                      <span>MODO MESA DE SEPARACIÓN</span>
-                      <span className="px-1.5 py-0.2 rounded bg-amber-400 text-black text-[9px] font-black uppercase shrink-0">
-                        Rápido
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-emerald-300 font-mono block truncate">
-                      Dicta GB y bolsa en voz alta · Suma y limpia para el siguiente chip
-                    </span>
+                    <h1 className="text-base sm:text-lg font-black text-white leading-tight">
+                      Escáner de Chips IC
+                    </h1>
+                    <p className="text-xs text-emerald-200/75 mt-0.5">
+                      Escribe el código grabado en la memoria
+                    </p>
                   </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <div className="px-2.5 py-1 rounded-xl bg-black/70 border border-emerald-400/50 font-mono text-xs font-black text-emerald-300">
-                    Lote: {totalBatchPieces}
-                  </div>
+
                   <button
                     type="button"
-                    onClick={toggleHudMode}
-                    className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 font-mono text-xs font-bold transition"
+                    onClick={handleInstantCloudSync}
+                    disabled={isCloudSyncing}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold border flex items-center gap-1.5 transition shrink-0 ${
+                      !isOnline
+                        ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                        : (cloudSyncStatus?.unsyncedCount || 0) > 0
+                          ? 'bg-amber-400 text-black border-amber-200'
+                          : 'pro-inset text-emerald-300 hover:border-emerald-400/50'
+                    }`}
                   >
-                    ✕ Salir
+                    {isCloudSyncing ? (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    ) : !isOnline ? (
+                      <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <Cloud className="w-3.5 h-3.5 text-[#3FD86A] shrink-0" />
+                    )}
+                    <span>
+                      {isCloudSyncing
+                        ? 'Sincronizando...'
+                        : !isOnline
+                          ? 'Offline'
+                          : (cloudSyncStatus?.unsyncedCount || 0) > 0
+                            ? `Subir (${cloudSyncStatus.unsyncedCount})`
+                            : 'Nube al día'}
+                    </span>
                   </button>
                 </div>
-              </div>
-            )}
 
-            <div className={`grid grid-cols-1 ${!isHudMode ? 'lg:grid-cols-12' : ''} gap-3.5 items-start`}>
-              {/* ============================================================= */}
-              {/* COLUMNA PRINCIPAL (7 COLS EN PC): ESCÁNER + TARJETA DE LECTURA */}
-              {/* ============================================================= */}
-              <div className={`${!isHudMode ? 'lg:col-span-7' : ''} space-y-3`}>
-                {/* PANEL DEL ESCÁNER */}
-                <div
-                  className={`rounded-3xl pro-panel-elevated p-3.5 sm:p-5 space-y-3.5 ${
-                    isHudMode ? 'border-amber-400/50' : ''
-                  }`}
-                >
-                  {/* Barra de título del escáner */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-[#3FD86A]/15 border border-[#3FD86A]/40 text-[#3FD86A] font-mono font-black text-[10px] uppercase tracking-wider">
-                        Detector IC Oficial
-                      </span>
-                      <span className="text-xs font-bold text-emerald-100/90">
-                        Escribe el código grabado en la memoria
-                      </span>
-                    </div>
+                {/* Campo de búsqueda (>= 16px para evitar auto-zoom iOS) */}
+                <div className="relative flex items-center">
+                  <Search className="w-5 h-5 absolute left-3.5 text-[#3FD86A] pointer-events-none" />
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    maxLength={48}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value.toUpperCase())}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder={dynamicSearchPlaceholder}
+                    aria-label="Código del chip IC"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    className="w-full pl-11 pr-12 py-3.5 rounded-2xl pro-inset focus:outline-none focus:border-[#3FD86A] focus:ring-2 focus:ring-[#3FD86A]/25 font-mono font-black text-lg sm:text-xl text-white placeholder:text-emerald-100/40 placeholder:font-sans placeholder:font-medium placeholder:text-sm tracking-wide transition"
+                  />
+
+                  {query && (
                     <button
                       type="button"
-                      onClick={handleInstantCloudSync}
-                      className="text-[11px] font-mono font-bold text-emerald-300/90 hover:text-white flex items-center gap-1 transition"
-                      title="Toca para verificar sincronización con otros equipos"
+                      onClick={() => {
+                        setQuery('');
+                        inputRef.current?.focus();
+                      }}
+                      aria-label="Limpiar código"
+                      className="touch-target absolute right-1.5 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 flex items-center justify-center transition"
                     >
-                      <Cloud className="w-3.5 h-3.5 text-[#3FD86A]" />
-                      <span>
-                        {isCloudSyncing
-                          ? 'Sincronizando...'
-                          : `Nube al día${dbStats.customCount > 0 ? ` (${dbStats.customCount})` : ''}`}
-                      </span>
+                      <X className="w-4 h-4" />
                     </button>
-                  </div>
-
-                  {/* CAMPO DE BÚSQUEDA A ANCHO COMPLETO (NUNCA SE CORTA EN IPHONE) */}
-                  <div className="relative flex items-center">
-                    <Search
-                      className={`w-5 h-5 sm:w-6 sm:h-6 absolute left-3.5 pointer-events-none ${
-                        isHudMode ? 'text-amber-400' : 'text-[#3FD86A]'
-                      }`}
-                    />
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={query}
-                      onFocus={() => setIsInputFocused(true)}
-                      onBlur={() => setTimeout(() => setIsInputFocused(false), 180)}
-                      onChange={(e) => setQuery(e.target.value.toUpperCase())}
-                      onKeyDown={handleSearchKeyDown}
-                      placeholder={
-                        isHudMode
-                          ? 'Escribe chip (KMDP, KMGX, H9, JZ...)'
-                          : dynamicSearchPlaceholder
-                      }
-                      aria-label="Código del chip"
-                      autoComplete="off"
-                      autoCorrect="off"
-                      autoCapitalize="characters"
-                      spellCheck={false}
-                      className={`w-full pl-11 sm:pl-12 pr-12 py-3.5 sm:py-4 rounded-2xl pro-inset focus:outline-none font-mono font-black text-lg sm:text-2xl text-white placeholder:text-emerald-100/40 placeholder:font-sans placeholder:font-medium placeholder:text-xs sm:placeholder:text-sm tracking-wider transition ${
-                        isHudMode
-                          ? 'focus:border-amber-400 border-amber-400/35'
-                          : 'focus:border-[#3FD86A] focus:ring-2 focus:ring-[#3FD86A]/25'
-                      }`}
-                    />
-
-                    {query && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuery('');
-                          inputRef.current?.focus();
-                        }}
-                        aria-label="Limpiar código"
-                        className="absolute right-2.5 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 transition"
-                      >
-                        <X className="w-4 h-4 sm:w-5 sm:h-5" />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* ACCESO RÁPIDO A PREFIJOS DE MARCA DEBAJO DEL BUSCADOR */}
-                  {!activeResult && !cpuWarning && (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-emerald-200/80">
-                        <span className="font-bold uppercase tracking-wider">
-                          Toca el inicio de tu chip para escribir más rápido:
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('tutorial')}
-                          className="text-[#3FD86A] hover:underline font-bold flex items-center gap-0.5"
-                        >
-                          <span>¿Dónde leer?</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
-                        {adaptivePrefixes.slice(0, 12).map((p) => (
-                          <button
-                            key={p.prefix}
-                            type="button"
-                            onClick={() => handleSelectPrefix(p.prefix)}
-                            className="px-2.5 py-2 rounded-xl pro-inset hover:border-[#3FD86A]/60 flex flex-col items-center justify-center text-center transition active:scale-95 group"
-                          >
-                            <span className="font-mono font-black text-xs sm:text-sm text-white group-hover:text-[#3FD86A]">
-                              {p.prefix}
-                            </span>
-                            <span className="text-[9px] text-emerald-200/70 truncate max-w-full">
-                              {p.brand}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* ========================================================= */}
-                  {/* ALERTA DIRECTA DE CHIP EQUIVOCADO (PURA RAM O PROCESADOR) */}
-                  {/* ========================================================= */}
-                  {cpuWarning && (
-                    <div
-                      role="alert"
-                      className="p-3.5 rounded-2xl bg-gradient-to-r from-rose-950/95 to-[#16070b] border-2 border-rose-500/85 space-y-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center shrink-0">
-                            <AlertTriangle className="w-5 h-5 text-rose-400" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="px-2 py-0.5 rounded bg-rose-500 text-white font-mono font-black text-[10px] uppercase">
-                              {cpuWarning.isRamOnlyWarning ? 'CHIP DE PURA RAM' : 'ES PROCESADOR / CPU'}
-                            </span>
-                            <div className="text-sm sm:text-base font-black text-white truncate mt-0.5">
-                              {cpuWarning.isRamOnlyWarning
-                                ? `Solo Memoria RAM (${cpuWarning.ramDetected || cpuWarning.cpuBrand})`
-                                : `${cpuWarning.cpuType} (${cpuWarning.cpuBrand})`}
-                            </div>
-                          </div>
-                        </div>
-                        <span className="px-3 py-1.5 rounded-xl bg-rose-500 text-white font-mono font-black text-xs sm:text-sm shrink-0">
-                          0 GB
-                        </span>
-                      </div>
-                      <p className="text-xs text-rose-100/95 leading-relaxed bg-black/40 p-2.5 rounded-xl border border-rose-400/25">
-                        Este chip <strong>no tiene los Gigabytes del teléfono</strong>. Busca en la
-                        lógica el chip de almacenamiento que inicia con:{' '}
-                        <strong className="font-mono text-emerald-300">
-                          KLM · KLU · KM · H9 · HN8T · JZ · JW · SDIN · THG · KICM
-                        </strong>
-                      </p>
-                    </div>
-                  )}
-
-                  {/* ========================================================= */}
-                  {/* MODO MESA / HUD DE OPERADOR RÁPIDO                        */}
-                  {/* ========================================================= */}
-                  {isHudMode && activeResult && theme && activeTypeInfo && activeBoardTier && (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className="rounded-2xl border-2 border-amber-400/80 bg-gradient-to-b from-[#141006] via-black to-[#05130b] p-3.5 sm:p-4 shadow-[0_0_30px_rgba(251,191,36,0.22)] space-y-3"
-                    >
-                      <div
-                        className={`p-2.5 sm:p-3 rounded-xl border-2 flex items-center justify-between gap-2 ${activeBoardTier.boxClass}`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Box className="w-5 h-5 shrink-0" />
-                          <span className="font-mono font-black text-xs sm:text-sm uppercase tracking-wide truncate">
-                            {activeBoardTier.boxLabel}
-                          </span>
-                        </div>
-                        <span className="px-2 py-0.5 rounded bg-black/70 font-mono text-[10px] font-black shrink-0">
-                          {activeBoardTier.tierName}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={`px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-2xl border-2 font-mono font-black text-4xl sm:text-6xl tracking-tight leading-none shrink-0 ${theme.badge}`}
-                          >
-                            {activeResult.storage}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-mono font-black text-lg sm:text-2xl text-white truncate">
-                              {activeTypeInfo.badge}
-                            </div>
-                            <div className="text-xs font-mono text-gray-300 truncate">
-                              {activeResult.manufacturer}{' '}
-                              {hasDualMemoryInChip ? `· RAM ${activeResult.ram}` : ''}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => speakChipResult(activeResult, true, false, true)}
-                            aria-label="Escuchar capacidad y caja"
-                            className="p-3 sm:p-3.5 rounded-xl bg-black/70 border border-emerald-400/40 text-emerald-300 hover:bg-black transition shrink-0"
-                          >
-                            <Volume2 className="w-5 h-5" />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => addChipToBatch(activeResult)}
-                            className="flex-1 sm:flex-initial px-5 sm:px-7 py-3 sm:py-4 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-[0_0_25px_rgba(63,216,106,0.5)] active:scale-95 transition"
-                          >
-                            <Plus className="w-5 h-5 stroke-[3]" />
-                            <span>+1 SUMAR</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* ========================================================= */}
-                  {/* TARJETA MAESTRA DE RESULTADO (DISEÑO PROFESIONAL CLARO)   */}
-                  {/* ========================================================= */}
-                  {!isHudMode && activeResult && theme && activeTypeInfo && (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className={`rounded-3xl border-2 p-3.5 sm:p-5 transition-all space-y-3.5 ${theme.card}`}
-                    >
-                      {/* PASO 1: INSTRUCCIÓN DIRECTA DE SEPARACIÓN (BOLSA Y CAJA) */}
-                      {activeBoardTier && (
-                        <div
-                          className={`p-2.5 sm:p-3 rounded-2xl border flex items-center justify-between gap-2 flex-wrap ${activeBoardTier.boxClass}`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Box className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                            <span className="font-mono font-black text-xs sm:text-sm uppercase tracking-wide">
-                              {activeBoardTier.boxLabel}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {(activeResult.isCustom || activeResult.source === 'custom-db') && (
-                              <span className="px-2 py-0.5 rounded-md bg-emerald-400 text-black font-mono font-black text-[10px] shadow">
-                                ☁️ ACTUALIZADO EN NUBE
-                              </span>
-                            )}
-                            <span className="px-2.5 py-0.5 rounded-lg bg-black/70 font-mono text-[11px] font-black text-white">
-                              {activeBoardTier.tierName}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* PASO 2: LECTURA PRINCIPAL GIGANTE + ACCIONES RÁPIDAS */}
-                      <div className="flex flex-col gap-3">
-                        <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                          {/* Badge Gigante de GB */}
-                          <div
-                            className={`px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl border-2 font-mono font-black text-3xl sm:text-5xl tracking-tight leading-none shrink-0 shadow-lg ${theme.badge}`}
-                          >
-                            {activeResult.storage}
-                          </div>
-
-                          <div className="min-w-0 space-y-1 flex-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-2 py-0.5 rounded-md bg-black/70 border border-emerald-400/50 font-mono font-black text-xs text-[#3FD86A]">
-                                {activeTypeInfo.badge}
-                              </span>
-                              <span className="text-xs font-mono text-emerald-200/90 font-semibold">
-                                {activeTypeInfo.desc}
-                              </span>
-                            </div>
-                            <div className="font-black text-base sm:text-xl text-white truncate">
-                              {activeResult.manufacturer}
-                            </div>
-                            <div className="text-xs font-mono text-gray-300 leading-snug">
-                              {hasDualMemoryInChip
-                                ? `Incluye ${activeResult.ram} RAM (se clasifica por ${activeResult.storage})`
-                                : 'Memoria pura de almacenamiento'}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Botones de Acción Táctiles */}
-                        <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-white/10">
-                          <button
-                            type="button"
-                            onClick={() => speakChipResult(activeResult, true, false, true)}
-                            aria-label="Escuchar capacidad y tipo"
-                            className="px-3 py-2.5 rounded-xl bg-black/65 hover:bg-black/85 border border-emerald-400/40 text-emerald-300 font-mono font-bold text-xs flex items-center gap-1.5 transition shrink-0"
-                            title="Escuchar capacidad en voz alta"
-                          >
-                            <Volume2 className="w-4 h-4" />
-                            <span>Voz</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => openEditChipModal(activeResult)}
-                            aria-label="Editar capacidad o datos del chip"
-                            className="px-3 py-2.5 rounded-xl bg-black/65 hover:bg-white/10 border border-white/20 text-emerald-200 font-bold text-xs flex items-center gap-1.5 transition shrink-0"
-                            title="Actualizar capacidad de este chip en todos los equipos"
-                          >
-                            <Pencil className="w-3.5 h-3.5 text-[#3FD86A]" />
-                            <span>Editar / Sugerir GB</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => addChipToBatch(activeResult)}
-                            className="ml-auto flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-[0_0_22px_rgba(63,216,106,0.45)] active:scale-95 transition"
-                          >
-                            <Plus className="w-4 h-4 stroke-[3]" />
-                            <span>+1 Bolsa {activeResult.storage}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* PASO 3: REPRESENTACIÓN VISUAL DEL CHIP FÍSICO (QUÉ LETRAS INDICAN LOS GB) */}
-                      <div className="p-3 sm:p-3.5 rounded-2xl chip-silicon-surface space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-gray-400">
-                          <span className="flex items-center gap-1.5 text-emerald-300 font-bold">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
-                            Lectura visual sobre el chip físico
-                          </span>
-                          {activeDiff?.why && (
-                            <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-black">
-                              {activeDiff.why}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
-                          <div className="font-mono flex items-center gap-1 flex-wrap">
-                            {activeDiff && activeDiff.highlight ? (
-                              <>
-                                {activeDiff.pre && (
-                                  <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-gray-200 font-bold text-sm sm:text-base">
-                                    {activeDiff.pre}
-                                  </span>
-                                )}
-                                <span
-                                  className={`px-2.5 py-1 rounded-lg font-black text-sm sm:text-base border-2 ${theme.badge}`}
-                                  title="Esta parte del código define los Gigabytes"
-                                >
-                                  {activeDiff.highlight}
-                                </span>
-                                {activeDiff.post && (
-                                  <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-gray-300 font-bold text-sm sm:text-base break-all">
-                                    {activeDiff.post}
-                                  </span>
-                                )}
-                              </>
-                            ) : (
-                              <span className="font-mono font-black text-sm sm:text-base text-white break-all">
-                                {activeResult.code}
-                              </span>
-                            )}
-                          </div>
-
-                          {activeDiff?.ruleDetail && (
-                            <p className="text-[11px] text-emerald-100/80 leading-snug sm:max-w-xs">
-                              {activeDiff.ruleDetail}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* PASO 4: 4 FICHAS TÉCNICAS CLARAS */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <div className="px-3 py-2 rounded-xl bg-emerald-950/55 border border-emerald-400/45 flex flex-col justify-between">
-                          <span className="text-[10px] font-mono font-bold text-[#3FD86A] uppercase">
-                            1. Almacenamiento
-                          </span>
-                          <span className="font-mono font-black text-base sm:text-lg text-white mt-0.5">
-                            {activeResult.storage}
-                          </span>
-                        </div>
-
-                        <div className="px-3 py-2 rounded-xl bg-black/55 border border-white/15 flex flex-col justify-between">
-                          <span className="text-[10px] font-mono font-bold text-emerald-300 uppercase">
-                            2. Bolsa Destino
-                          </span>
-                          <span className="font-mono font-bold text-xs sm:text-sm text-sky-300 truncate mt-0.5">
-                            {theme.bagLabel}
-                          </span>
-                        </div>
-
-                        <div className="px-3 py-2 rounded-xl bg-black/55 border border-white/10 flex flex-col justify-between">
-                          <span className="text-[10px] font-mono font-bold text-gray-400 uppercase">
-                            3. RAM (No cuenta)
-                          </span>
-                          <span className="font-mono font-bold text-xs sm:text-sm text-gray-200 truncate mt-0.5">
-                            {hasDualMemoryInChip ? activeResult.ram : 'Sin RAM'}
-                          </span>
-                        </div>
-
-                        <div className="px-3 py-2 rounded-xl bg-black/55 border border-white/10 flex flex-col justify-between">
-                          <span className="text-[10px] font-mono font-bold text-gray-400 uppercase">
-                            4. Marca / Tipo
-                          </span>
-                          <span className="font-bold text-xs sm:text-sm text-white truncate mt-0.5">
-                            {activeResult.manufacturer}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* PASO 5: VARIANTES DE TERMINACIÓN */}
-                      {variantReport &&
-                        (variantReport.sameCapacityVariants.length > 1 ||
-                          variantReport.differentCapacityVariants.length > 0) && (
-                          <div className="pt-2 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {variantReport.sameCapacityVariants.length > 1 && (
-                              <div className="p-2.5 rounded-xl bg-black/45 border border-emerald-400/35 space-y-1.5">
-                                <span className="text-[11px] font-mono font-extrabold text-emerald-300 flex items-center gap-1">
-                                  <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                                  <span>MISMA CAPACIDAD ({activeResult.storage})</span>
-                                </span>
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  {variantReport.sameCapacityVariants.map((v) => (
-                                    <button
-                                      key={v.code}
-                                      type="button"
-                                      onClick={() => handleSelectChip(v)}
-                                      className={`px-2 py-1 rounded-lg font-mono text-xs border transition flex items-center gap-1 ${
-                                        v.isCurrent
-                                          ? 'bg-emerald-500/25 border-emerald-400 text-white'
-                                          : 'bg-black/60 hover:bg-black/80 border-white/15 text-gray-300'
-                                      }`}
-                                    >
-                                      <span className="text-gray-400">{v.basePart}</span>
-                                      <span className="px-1 rounded bg-emerald-400/20 border border-emerald-400/50 font-black text-emerald-300">
-                                        {v.diffTermination}
-                                      </span>
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {variantReport.differentCapacityVariants.length > 0 && (
-                              <div className="p-2.5 rounded-xl bg-black/45 border border-amber-400/35 space-y-1.5">
-                                <span className="text-[11px] font-mono font-extrabold text-amber-300 flex items-center gap-1">
-                                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                                  <span>TERMINACIÓN CAMBIA GB</span>
-                                </span>
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  {variantReport.differentCapacityVariants.map((v) => {
-                                    const vTheme = getCapacityTheme(v.storage);
-                                    return (
-                                      <button
-                                        key={v.code}
-                                        type="button"
-                                        onClick={() => handleSelectChip(v)}
-                                        className="px-2 py-1 rounded-lg bg-black/65 hover:bg-black/90 border border-white/15 font-mono text-xs flex items-center gap-1.5 transition"
-                                      >
-                                        <span>
-                                          <span className="text-gray-400">{v.basePart}</span>
-                                          <span className="px-1 mx-0.5 rounded bg-white/10 font-black text-white underline decoration-amber-400">
-                                            {v.diffTermination}
-                                          </span>
-                                        </span>
-                                        <span
-                                          className={`px-1.5 py-0.5 rounded text-[10px] font-black border ${vTheme.badge}`}
-                                        >
-                                          {v.storage}
-                                        </span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                    </div>
-                  )}
-
-                  {/* Estado sin coincidencias */}
-                  {query.trim().length >= 2 &&
-                    !activeResult &&
-                    suggestions.length === 0 &&
-                    !cpuWarning && (
-                      <div className="p-4 rounded-2xl pro-inset border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <span className="text-xs sm:text-sm font-mono font-bold text-white block">
-                            {isSearchingOnline
-                              ? `Buscando "${query}" en base global...`
-                              : `El código "${query}" aún no está registrado`}
-                          </span>
-                          <span className="text-xs text-emerald-200/75">
-                            Agrégalo aquí y se sincronizará automáticamente en todos los celulares y PCs.
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={openAddModal}
-                          className="px-4 py-2.5 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs shrink-0 transition shadow-lg"
-                        >
-                          + Agregar &ldquo;{query}&rdquo; a la Base
-                        </button>
-                      </div>
-                    )}
-
-                  {/* SUGERENCIAS EN VIVO DE LA SERIE MIENTRAS ESCRIBES */}
-                  {visibleSuggestions.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300/85 block">
-                        Coincidencias cercanas (toca una para ver o editar):
-                      </span>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                        {visibleSuggestions.map((item, idx) => {
-                          const itemTheme = getCapacityTheme(item.storage);
-                          const diff = highlightCodeDifference(item);
-                          const tInfo = getChipTypeInfo(item);
-                          return (
-                            <button
-                              key={`${item.code}-${item.partNumber}-${idx}`}
-                              type="button"
-                              onClick={() => handleSelectChip(item)}
-                              className="px-3 py-2.5 rounded-xl pro-inset hover:border-[#3FD86A]/60 flex items-center justify-between gap-2 text-left transition"
-                            >
-                              <div className="min-w-0">
-                                <div className="font-mono font-bold text-xs sm:text-sm flex items-center flex-wrap break-all">
-                                  <span className="text-gray-300">{diff.pre}</span>
-                                  <span
-                                    className={`px-1 py-0.2 mx-0.5 rounded font-black ${itemTheme.badge}`}
-                                  >
-                                    {diff.highlight}
-                                  </span>
-                                  <span className="text-gray-300">{diff.post}</span>
-                                </div>
-                                <div className="flex items-center gap-1.5 text-[10px] text-emerald-200/75 truncate mt-0.5">
-                                  <span>{item.manufacturer}</span>
-                                  <span className="px-1.5 py-0.2 rounded bg-black/50 border border-emerald-400/35 text-emerald-300 font-mono font-bold">
-                                    {tInfo.badge}
-                                  </span>
-                                  {(item.isCustom || item.source === 'custom-db') && (
-                                    <span className="text-amber-300 font-bold">· ☁️ Nube</span>
-                                  )}
-                                </div>
-                              </div>
-
-                              <span
-                                className={`px-2.5 py-1 rounded-lg font-mono font-black text-xs sm:text-sm border shrink-0 ${itemTheme.badge}`}
-                              >
-                                {item.storage}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
                   )}
                 </div>
 
-                {/* ========================================================= */}
-                {/* MÁS BUSCADOS (DEBAJO DEL ESCÁNER CUANDO NO HAY BÚSQUEDA)  */}
-                {/* ========================================================= */}
-                {!query && !isHudMode && (
-                  <div className="rounded-3xl pro-panel p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-[#3FD86A] flex items-center gap-1.5">
-                        <TrendingUp className="w-4 h-4 shrink-0" />
-                        <span>Chips Más Consultados en Operación</span>
-                      </span>
+                {/* Prefijos rápidos */}
+                {!activeResult && !cpuWarning && (
+                  <div className="space-y-2 pt-0.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                      <span className="font-bold text-emerald-200/80">Prefijos frecuentes:</span>
                       <button
                         type="button"
-                        onClick={() => setActiveTab('tables')}
-                        className="text-xs font-bold text-emerald-300 hover:text-white flex items-center gap-0.5"
+                        onClick={() => setActiveTab('tutorial')}
+                        className="text-[#3FD86A] hover:underline font-bold inline-flex items-center gap-0.5"
                       >
-                        <span>Ver catálogo completo</span>
+                        <span>¿Dónde leer el chip?</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
+                    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+                      {adaptivePrefixes.slice(0, 12).map((p) => (
+                        <button
+                          key={p.prefix}
+                          type="button"
+                          onClick={() => handleSelectPrefix(p.prefix)}
+                          className="px-2 py-2.5 rounded-xl pro-inset hover:border-[#3FD86A]/60 flex flex-col items-center justify-center text-center transition active:scale-95 min-w-0"
+                        >
+                          <span className="font-mono font-black text-sm text-white leading-tight">
+                            {p.prefix}
+                          </span>
+                          <span className="text-[11px] text-emerald-200/70 truncate max-w-full mt-0.5">
+                            {p.brand}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* ALERTA CPU / SOLO RAM */}
+                {cpuWarning && (
+                  <div
+                    role="alert"
+                    className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-rose-950/95 to-[#16070b] border-2 border-rose-500/80 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2.5 flex-wrap">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center shrink-0">
+                          <AlertTriangle className="w-5 h-5 text-rose-400" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="inline-block px-2 py-0.5 rounded bg-rose-500 text-white font-mono font-black text-xs uppercase">
+                            {cpuWarning.isRamOnlyWarning ? 'Chip de pura RAM' : 'Es Procesador / CPU'}
+                          </span>
+                          <div className="text-sm sm:text-base font-black text-white mt-1 break-words">
+                            {cpuWarning.isRamOnlyWarning
+                              ? `Solo Memoria RAM (${cpuWarning.ramDetected || cpuWarning.cpuBrand})`
+                              : `${cpuWarning.cpuType} (${cpuWarning.cpuBrand})`}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="px-3 py-1 rounded-xl bg-rose-500 text-white font-mono font-black text-sm shrink-0">
+                        0 GB
+                      </span>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-rose-100/95 leading-relaxed bg-black/40 p-3 rounded-xl border border-rose-400/25">
+                      Este chip <strong>no contiene los Gigabytes del equipo</strong>. Busca el chip
+                      de memoria que inicia con:{' '}
+                      <strong className="font-mono text-emerald-300 break-words">
+                        KLM · KLU · KM · H9 · HN8T · JZ · JW · SDIN · THG · KICM
+                      </strong>
+                    </p>
+                  </div>
+                )}
+
+                {/* TARJETA DE RESULTADO LIMPIA Y ENFOCADA */}
+                {activeResult && theme && activeTypeInfo && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className={`rounded-3xl border-2 p-4 sm:p-5 space-y-4 ${theme.card}`}
+                  >
+                    {/* 1. Clasificación tecnológica */}
+                    {activeBoardTier && (
+                      <div
+                        className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 ${activeBoardTier.boxClass}`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Cpu className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                          <span className="font-mono font-black text-xs sm:text-sm uppercase leading-snug break-words">
+                            {activeBoardTier.categoryLabel}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {(activeResult.isCustom || activeResult.source === 'custom-db') && (
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-400 text-black font-mono font-black text-xs">
+                              Nube
+                            </span>
+                          )}
+                          <span className="px-2.5 py-0.5 rounded-lg bg-black/70 font-mono text-xs font-bold text-white">
+                            {activeBoardTier.tierName}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 2. Capacidad Gigante + Identidad del Chip */}
+                    <div className="scale-stack-lg flex items-center gap-4">
+                      <div
+                        className={`px-5 py-3.5 rounded-2xl border-2 font-mono font-black text-4xl sm:text-5xl tracking-tight leading-none text-center shrink-0 shadow-lg ${theme.badge}`}
+                      >
+                        {activeResult.storage}
+                      </div>
+
+                      <div className="min-w-0 space-y-1 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-md bg-black/70 border border-emerald-400/50 font-mono font-black text-xs text-[#3FD86A]">
+                            {activeTypeInfo.badge}
+                          </span>
+                          <span className="text-xs font-semibold text-emerald-200/90">
+                            {activeTypeInfo.desc}
+                          </span>
+                        </div>
+                        <div className="font-black text-lg sm:text-xl text-white leading-snug break-words">
+                          {activeResult.manufacturer}
+                        </div>
+                        <p className="text-xs sm:text-sm text-gray-300 leading-snug break-words">
+                          {hasDualMemoryInChip
+                            ? `Incluye ${activeResult.ram} RAM (clasifica por ${activeResult.storage})`
+                            : 'Memoria pura de almacenamiento'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 3. Acciones Limpias (Solo Escuchar y Editar GB) */}
+                    <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => speakChipResult(activeResult, true, false, false)}
+                        className="touch-target py-2.5 px-3 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+                      >
+                        <Volume2 className="w-4 h-4 shrink-0" />
+                        <span>Escuchar</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditChipModal(activeResult)}
+                        className="touch-target py-2.5 px-3 rounded-xl bg-black/65 hover:bg-white/10 border border-white/20 text-emerald-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+                      >
+                        <Pencil className="w-4 h-4 text-[#3FD86A] shrink-0" />
+                        <span>Editar GB</span>
+                      </button>
+                    </div>
+
+                    {/* 4. Lectura Visual sobre el Chip */}
+                    <div className="p-3.5 rounded-2xl chip-silicon-surface space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wide text-emerald-300 flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
+                          <span>Clave en el chip físico</span>
+                        </span>
+                        {activeDiff?.why && (
+                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-mono text-xs font-black">
+                            {activeDiff.why}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="font-mono flex items-center gap-1 flex-wrap break-all">
+                        {activeDiff && activeDiff.highlight ? (
+                          <>
+                            {activeDiff.pre && (
+                              <span className="px-2 py-1 rounded-lg bg-white/5 border border-white/15 text-gray-200 font-bold text-sm sm:text-base">
+                                {activeDiff.pre}
+                              </span>
+                            )}
+                            <span
+                              className={`px-2.5 py-1 rounded-lg font-black text-sm sm:text-base border-2 ${theme.badge}`}
+                            >
+                              {activeDiff.highlight}
+                            </span>
+                            {activeDiff.post && (
+                              <span className="px-2 py-1 rounded-lg bg-white/5 border border-white/15 text-gray-300 font-bold text-sm sm:text-base break-all">
+                                {activeDiff.post}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="font-mono font-black text-base text-white break-all">
+                            {activeResult.code}
+                          </span>
+                        )}
+                      </div>
+
+                      {activeDiff?.ruleDetail && (
+                        <p className="text-xs text-emerald-100/85 leading-relaxed">
+                          {activeDiff.ruleDetail}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* 5. Fichas Técnicas Claras */}
+                    <div className="scale-cols-adapt grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div className="p-2.5 rounded-xl bg-emerald-950/55 border border-emerald-400/40">
+                        <span className="text-[11px] font-mono font-bold text-[#3FD86A] uppercase block">
+                          Capacidad
+                        </span>
+                        <span className="font-mono font-black text-base text-white block mt-0.5">
+                          {activeResult.storage}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-black/55 border border-white/15">
+                        <span className="text-[11px] font-mono font-bold text-emerald-300 uppercase block">
+                          Tipo IC
+                        </span>
+                        <span className="font-mono font-bold text-xs sm:text-sm text-sky-300 block mt-0.5 break-words">
+                          {activeTypeInfo.badge}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
+                        <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
+                          RAM (No cuenta)
+                        </span>
+                        <span className="font-mono font-bold text-xs sm:text-sm text-gray-200 block mt-0.5 break-words leading-snug">
+                          {hasDualMemoryInChip ? activeResult.ram : 'Sin RAM'}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
+                        <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
+                          Fabricante
+                        </span>
+                        <span className="font-bold text-xs sm:text-sm text-white block mt-0.5 break-words leading-snug">
+                          {activeResult.manufacturer}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 6. Variantes de Terminación */}
+                    {variantReport &&
+                      (variantReport.sameCapacityVariants.length > 1 ||
+                        variantReport.differentCapacityVariants.length > 0) && (
+                        <div className="pt-2 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {variantReport.sameCapacityVariants.length > 1 && (
+                            <div className="p-3 rounded-xl bg-black/45 border border-emerald-400/35 space-y-2">
+                              <span className="text-xs font-mono font-extrabold text-emerald-300 flex items-center gap-1.5">
+                                <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                                <span>Misma capacidad ({activeResult.storage})</span>
+                              </span>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {variantReport.sameCapacityVariants.map((v) => (
+                                  <button
+                                    key={v.code}
+                                    type="button"
+                                    onClick={() => handleSelectChip(v)}
+                                    className={`px-2 py-1 rounded-lg font-mono text-xs border transition flex items-center gap-1 break-all ${
+                                      v.isCurrent
+                                        ? 'bg-emerald-500/25 border-emerald-400 text-white'
+                                        : 'bg-black/60 hover:bg-black/80 border-white/15 text-gray-300'
+                                    }`}
+                                  >
+                                    <span className="text-gray-400">{v.basePart}</span>
+                                    <span className="px-1 rounded bg-emerald-400/20 font-black text-emerald-300">
+                                      {v.diffTermination}
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {variantReport.differentCapacityVariants.length > 0 && (
+                            <div className="p-3 rounded-xl bg-black/45 border border-amber-400/35 space-y-2">
+                              <span className="text-xs font-mono font-extrabold text-amber-300 flex items-center gap-1.5">
+                                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                                <span>Terminación cambia GB</span>
+                              </span>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {variantReport.differentCapacityVariants.map((v) => {
+                                  const vTheme = getCapacityTheme(v.storage);
+                                  return (
+                                    <button
+                                      key={v.code}
+                                      type="button"
+                                      onClick={() => handleSelectChip(v)}
+                                      className="px-2 py-1 rounded-lg bg-black/65 hover:bg-black/90 border border-white/15 font-mono text-xs flex items-center gap-1.5 flex-wrap transition"
+                                    >
+                                      <span className="break-all">
+                                        <span className="text-gray-400">{v.basePart}</span>
+                                        <span className="px-1 mx-0.5 rounded bg-white/10 font-black text-white underline decoration-amber-400">
+                                          {v.diffTermination}
+                                        </span>
+                                      </span>
+                                      <span
+                                        className={`px-1.5 py-0.5 rounded text-xs font-black border ${vTheme.badge}`}
+                                      >
+                                        {v.storage}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                  </div>
+                )}
+
+                {/* Sin coincidencias */}
+                {query.trim().length >= 2 &&
+                  !activeResult &&
+                  suggestions.length === 0 &&
+                  !cpuWarning && (
+                    <div className="p-4 rounded-2xl pro-inset border border-amber-400/40 space-y-3">
+                      <div className="space-y-1">
+                        <div className="text-sm font-mono font-bold text-white flex items-center gap-2">
+                          {isSearchingOnline && (
+                            <RefreshCw className="w-4 h-4 text-[#3FD86A] animate-spin shrink-0" />
+                          )}
+                          <span className="break-all">
+                            {isSearchingOnline
+                              ? `Buscando "${query}" en la base...`
+                              : `El código "${query}" aún no está registrado`}
+                          </span>
+                        </div>
+                        <p className="text-xs text-emerald-200/80 leading-relaxed">
+                          {searchErrorMsg ||
+                            (!isOnline
+                              ? 'Estás sin internet. Puedes agregarlo localmente y se sincronizará al volver la señal.'
+                              : 'Agrégalo ahora para tenerlo disponible en todos tus equipos.')}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={openAddModal}
+                        className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs sm:text-sm transition"
+                      >
+                        + Agregar &ldquo;{query}&rdquo; a la Base
+                      </button>
+                    </div>
+                  )}
+
+                {/* Sugerencias en vivo */}
+                {visibleSuggestions.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300/85 block">
+                      Coincidencias cercanas:
+                    </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {mostSearchedChips.slice(0, 6).map((item) => {
-                        const cap = item.storage || item.capacity || '64GB';
-                        const itemTheme = getCapacityTheme(cap);
+                      {visibleSuggestions.map((item, idx) => {
+                        const itemTheme = getCapacityTheme(item.storage);
                         const diff = highlightCodeDifference(item);
                         const tInfo = getChipTypeInfo(item);
                         return (
-                          <div
-                            key={item.code}
-                            className="p-2.5 rounded-2xl pro-inset hover:border-[#3FD86A]/50 flex items-center justify-between gap-2 transition"
+                          <button
+                            key={`${item.code}-${item.partNumber || idx}-${idx}`}
+                            type="button"
+                            onClick={() => handleSelectChip(item)}
+                            className="p-3 rounded-xl pro-inset hover:border-[#3FD86A]/60 flex items-center justify-between gap-2 text-left transition"
                           >
-                            <button
-                              type="button"
-                              onClick={() => handleSelectChip(item)}
-                              className="min-w-0 flex-1 text-left"
-                            >
-                              <div className="font-mono font-bold text-xs sm:text-sm flex items-center flex-wrap break-all">
+                            <div className="min-w-0 flex-1">
+                              <div className="font-mono font-bold text-sm flex items-center flex-wrap break-all">
                                 <span className="text-gray-300">{diff.pre}</span>
-                                <span className={`px-1 rounded font-black ${itemTheme.badge}`}>
+                                <span className={`px-1 mx-0.5 rounded font-black ${itemTheme.badge}`}>
                                   {diff.highlight}
                                 </span>
                                 <span className="text-gray-300">{diff.post}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                <span className="text-[10px] text-emerald-200/80 truncate">
-                                  {item.manufacturer || item.brand}
-                                </span>
-                                <span className="px-1.5 py-0.2 rounded bg-white/10 text-emerald-300 font-mono font-bold text-[9px]">
+                              <div className="flex items-center gap-1.5 text-xs text-emerald-200/75 mt-1 flex-wrap">
+                                <span>{item.manufacturer}</span>
+                                <span className="px-1.5 py-0.5 rounded bg-black/50 border border-emerald-400/30 text-emerald-300 font-mono text-[11px] font-bold leading-none">
                                   {tInfo.badge}
                                 </span>
                               </div>
-                            </button>
-
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => handleSelectChip(item)}
-                                className={`px-2.5 py-1 rounded-xl font-mono font-black text-xs border ${itemTheme.badge}`}
-                              >
-                                {cap}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => addChipToBatch(item)}
-                                title={`Sumar 1 (${cap}) al lote`}
-                                aria-label={`Sumar ${cap} al lote`}
-                                className="p-2 rounded-xl bg-white/10 hover:bg-[#3FD86A] hover:text-black text-emerald-300 transition"
-                              >
-                                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                              </button>
                             </div>
-                          </div>
+
+                            <span
+                              className={`px-2.5 py-1 rounded-lg font-mono font-black text-xs sm:text-sm border shrink-0 ${itemTheme.badge}`}
+                            >
+                              {item.storage}
+                            </span>
+                          </button>
                         );
                       })}
                     </div>
                   </div>
                 )}
-              </div>
+              </section>
 
-              {/* ============================================================= */}
-              {/* COLUMNA LATERAL (5 COLS EN PC): BOLSAS / LOTE + RECIENTES     */}
-              {/* ============================================================= */}
-              {!isHudMode && (
-                <div className="lg:col-span-5 space-y-3.5">
-                  {/* PANEL EN VIVO DE CONTEO DE BOLSAS / LOTE */}
-                  <div className="rounded-3xl pro-panel p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-[#3FD86A]/15 border border-[#3FD86A]/40 flex items-center justify-center text-[#3FD86A]">
-                          <PackageCheck className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-white block leading-none">
-                            Separación por Bolsas (GB)
-                          </span>
-                          <span className="text-[10px] text-emerald-200/75">
-                            Suma piezas mientras escaneas
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#3FD86A] text-black font-mono font-black text-xs">
-                          {totalBatchPieces} pzas
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('batch')}
-                          className="text-xs font-bold text-[#3FD86A] hover:underline flex items-center gap-0.5"
-                        >
-                          <span>WhatsApp</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {QUICK_LOT_BUCKETS.map((b) => {
-                        const count = batchCounts[b.key] || 0;
-                        return (
-                          <div
-                            key={b.key}
-                            className={`rounded-2xl p-2.5 border ${b.border} flex flex-col justify-between gap-2`}
-                          >
-                            <div className="flex items-center justify-between gap-1">
-                              <span
-                                className={`px-2 py-0.5 rounded-md font-mono font-black text-xs border ${b.pill}`}
-                              >
-                                {b.label}
-                              </span>
-                              <span className="font-mono font-black text-lg text-white">
-                                {count}
-                              </span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-1">
-                              <button
-                                type="button"
-                                onClick={() => handleAdjustBatchCount(b.key, -1)}
-                                disabled={count <= 0}
-                                aria-label={`Restar 1 a ${b.label}`}
-                                className="py-1.5 rounded-lg bg-black/55 hover:bg-black/80 disabled:opacity-25 text-white flex items-center justify-center transition"
-                              >
-                                <Minus className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleAdjustBatchCount(b.key, 1)}
-                                aria-label={`Sumar 1 a ${b.label}`}
-                                className="py-1.5 rounded-lg bg-white/15 hover:bg-[#3FD86A] hover:text-black text-white flex items-center justify-center transition"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* ÚLTIMOS CHIPS CONSULTADOS + ACCESO A BASE SINCRONIZADA */}
-                  <div className="rounded-3xl pro-panel p-4 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300">
-                        Últimos Chips Consultados
-                      </span>
+              {/* ACCESO RÁPIDO EN MÓVIL (Más consultados / Recientes) */}
+              {!query && (
+                <section className="lg:hidden rounded-3xl pro-panel p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center p-1 rounded-xl pro-inset gap-1 w-full sm:w-auto">
                       <button
                         type="button"
-                        onClick={openAddModal}
-                        className="text-xs font-bold text-[#3FD86A] hover:underline flex items-center gap-1"
+                        onClick={() => setMobileListTab('popular')}
+                        className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                          mobileListTab === 'popular'
+                            ? 'bg-[#3FD86A] text-black'
+                            : 'text-emerald-200/80 hover:text-white'
+                        }`}
                       >
-                        <Pencil className="w-3 h-3" />
-                        <span>Sugerir / Editar</span>
+                        <TrendingUp className="w-3.5 h-3.5" />
+                        <span>Más consultados</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMobileListTab('recent')}
+                        className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                          mobileListTab === 'recent'
+                            ? 'bg-[#3FD86A] text-black'
+                            : 'text-emerald-200/80 hover:text-white'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Recientes</span>
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {recentHistory.map((item) => {
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('tables')}
+                      className="text-xs font-bold text-[#3FD86A] hover:underline inline-flex items-center gap-0.5 ml-auto"
+                    >
+                      <span>Explorar Catálogo</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(mobileListTab === 'recent' ? recentHistory : mostSearchedChips)
+                      .slice(0, 6)
+                      .map((item) => {
                         const cap = item.storage || item.capacity || '64GB';
                         const itemTheme = getCapacityTheme(cap);
                         const diff = highlightCodeDifference(item);
+                        const tInfo = getChipTypeInfo(item);
                         return (
                           <button
-                            key={item.code}
+                            key={`${mobileListTab}-${item.code}`}
                             type="button"
                             onClick={() => handleSelectChip(item)}
-                            className="p-2.5 rounded-xl pro-inset hover:border-[#3FD86A]/50 flex items-center justify-between gap-2 text-left transition"
+                            className="p-3 rounded-2xl pro-inset hover:border-[#3FD86A]/55 flex items-center justify-between gap-2 text-left transition"
                           >
-                            <div className="min-w-0">
-                              <div className="font-mono font-bold text-xs flex items-center flex-wrap break-all">
+                            <div className="min-w-0 flex-1">
+                              <div className="font-mono font-bold text-sm flex items-center flex-wrap break-all">
                                 <span className="text-gray-300">{diff.pre}</span>
                                 <span className={`px-1 rounded font-black ${itemTheme.badge}`}>
                                   {diff.highlight}
                                 </span>
                                 <span className="text-gray-300">{diff.post}</span>
                               </div>
-                              <span className="text-[10px] text-emerald-200/70 block truncate mt-0.5">
-                                {item.manufacturer || item.brand}
-                              </span>
+                              <div className="flex items-center gap-1.5 mt-1 flex-wrap text-xs text-emerald-200/80">
+                                <span>{item.manufacturer || item.brand}</span>
+                                <span className="px-1.5 py-0.5 rounded bg-white/10 text-emerald-300 font-mono font-bold text-[11px] leading-none">
+                                  {tInfo.badge}
+                                </span>
+                                {item.totalUses > 0 && mobileListTab === 'popular' && (
+                                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[11px] leading-none inline-flex items-center gap-0.5">
+                                    <Globe className="w-2.5 h-2.5" />
+                                    {item.totalUses}×
+                                  </span>
+                                )}
+                              </div>
                             </div>
+
                             <span
-                              className={`px-2 py-0.5 rounded-lg font-mono font-black text-xs border shrink-0 ${itemTheme.badge}`}
+                              className={`px-2.5 py-1.5 rounded-xl font-mono font-black text-xs border shrink-0 ${itemTheme.badge}`}
                             >
                               {cap}
                             </span>
                           </button>
                         );
                       })}
-                    </div>
                   </div>
-                </div>
+                </section>
               )}
             </div>
+
+            {/* COLUMNA LATERAL EN ESCRITORIO (lg+): RECIENTES + MÁS CONSULTADOS */}
+            <aside className="hidden lg:block lg:col-span-5 space-y-3.5 min-w-0">
+              {/* Últimos consultados */}
+              <div className="rounded-3xl pro-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-[#3FD86A]" />
+                    <span>Últimos Consultados</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openAddModal}
+                    className="text-xs font-bold text-[#3FD86A] hover:underline flex items-center gap-1"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>Sugerir / Editar</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {recentHistory.slice(0, 6).map((item) => {
+                    const cap = item.storage || item.capacity || '64GB';
+                    const itemTheme = getCapacityTheme(cap);
+                    const diff = highlightCodeDifference(item);
+                    return (
+                      <button
+                        key={`rec-${item.code}`}
+                        type="button"
+                        onClick={() => handleSelectChip(item)}
+                        className="p-2.5 rounded-xl pro-inset hover:border-[#3FD86A]/50 flex items-center justify-between gap-2 text-left transition"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-mono font-bold text-xs flex items-center flex-wrap break-all">
+                            <span className="text-gray-300">{diff.pre}</span>
+                            <span className={`px-1 rounded font-black ${itemTheme.badge}`}>
+                              {diff.highlight}
+                            </span>
+                            <span className="text-gray-300">{diff.post}</span>
+                          </div>
+                          <span className="text-xs text-emerald-200/70 block truncate mt-0.5">
+                            {item.manufacturer || item.brand}
+                          </span>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-lg font-mono font-black text-xs border shrink-0 ${itemTheme.badge}`}
+                        >
+                          {cap}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Chips Más Consultados (Global) */}
+              <div className="rounded-3xl pro-panel p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-[#3FD86A] flex items-center gap-1.5">
+                    <Globe className="w-4 h-4 shrink-0" />
+                    <span>Más Buscados (Global)</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCatalogInitialScope('MOST_SEARCHED');
+                      setActiveTab('tables');
+                    }}
+                    className="text-xs font-bold text-emerald-300 hover:text-white inline-flex items-center gap-0.5"
+                  >
+                    <span>Ver top{missingDemandedCodes.length > 0 ? ` (+${missingDemandedCodes.length})` : ''}</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {mostSearchedChips.slice(0, 6).map((item) => {
+                    const cap = item.storage || item.capacity || '64GB';
+                    const itemTheme = getCapacityTheme(cap);
+                    const diff = highlightCodeDifference(item);
+                    return (
+                      <button
+                        key={`pop-${item.code}`}
+                        type="button"
+                        onClick={() => handleSelectChip(item)}
+                        className="p-2.5 rounded-xl pro-inset hover:border-[#3FD86A]/50 flex items-center justify-between gap-2 text-left transition"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-mono font-bold text-xs flex items-center flex-wrap break-all">
+                            <span className="text-gray-300">{diff.pre}</span>
+                            <span className={`px-1 rounded font-black ${itemTheme.badge}`}>
+                              {diff.highlight}
+                            </span>
+                            <span className="text-gray-300">{diff.post}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <span className="text-xs text-emerald-200/70 truncate">
+                              {item.manufacturer || item.brand}
+                            </span>
+                            {item.totalUses > 0 && (
+                              <span className="text-[11px] font-mono font-bold text-[#3FD86A] shrink-0">
+                                {item.totalUses}×
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-lg font-mono font-black text-xs border shrink-0 ${itemTheme.badge}`}
+                        >
+                          {cap}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
           </div>
         )}
 
         {/* ================================================================= */}
-        {/* 2. VISTA CATÁLOGO POR MARCA                                       */}
+        {/* 2. CATÁLOGO SECCIONADO POR MARCAS Y CAPACIDADES                   */}
         {/* ================================================================= */}
         {activeTab === 'tables' && (
           <BrandTablesView
             onSelectChip={handleSelectChip}
-            onAddChipToBatch={addChipToBatch}
             onEditChip={openEditChipModal}
+            onAddMissingCode={openAddModalWithCode}
+            onRefreshTrends={() => handleRefreshGlobalTrends(true)}
+            isRefreshingTrends={isRefreshingTrends}
+            missingDemandedCodes={missingDemandedCodes}
+            initialScope={catalogInitialScope}
             catalogVersion={catalogVersion}
             usageVersion={usageVersion}
+            trendsVersion={trendsVersion}
           />
         )}
 
         {/* ================================================================= */}
-        {/* 3. VISTA GUÍA VISUAL                                              */}
+        {/* 3. GUÍA VISUAL IC                                                 */}
         {/* ================================================================= */}
         {activeTab === 'tutorial' && <VisualTutorialView onSelectChip={handleSelectChip} />}
-
-        {/* ================================================================= */}
-        {/* 4. VISTA LOTE                                                     */}
-        {/* ================================================================= */}
-        {activeTab === 'batch' && (
-          <BatchCounterPanel
-            counts={batchCounts}
-            onAdjustCount={handleAdjustBatchCount}
-            onSetCount={handleSetBatchCount}
-            onResetBatch={handleResetBatch}
-            clientName={clientName}
-            setClientName={setClientName}
-          />
-        )}
       </main>
 
       {/* ===================================================================== */}
-      {/* BARRA INFERIOR MÓVIL — SE OCULTA AL ABRIR EL TECLADO                  */}
+      {/* BARRA INFERIOR MÓVIL DE 3 PESTAÑAS (SIN DUPLICARSE EN AJUSTES)        */}
       {/* ===================================================================== */}
-      {!compactKeyboardMode && (
+      {!isKeyboardOpen && (
         <nav
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#030906]/95 backdrop-blur-lg border-t border-emerald-500/25 px-2.5 pt-1.5 ios-bottom-dock shadow-[0_-10px_30px_rgba(0,0,0,0.95)]"
+          className="app-bottomnav-shell md:hidden fixed bottom-0 inset-x-0 z-40 safe-bottom-bar pt-1.5 border-t border-emerald-500/25 shadow-[0_-10px_28px_rgba(0,0,0,0.92)]"
           role="tablist"
-          aria-label="Navegación móvil"
+          aria-label="Navegación principal"
         >
-          <div className="grid grid-cols-4 gap-1.5 max-w-md mx-auto p-1 rounded-2xl pro-panel">
+          <div className="grid grid-cols-3 gap-1.5 max-w-md mx-auto p-1 rounded-2xl pro-panel">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -2013,24 +1964,23 @@ export default function App() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`relative py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
+                  onClick={() => {
+                    if (item.id === 'tables') setCatalogInitialScope('ALL');
+                    setActiveTab(item.id);
+                    try {
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } catch {
+                      window.scrollTo(0, 0);
+                    }
+                  }}
+                  className={`min-h-[52px] py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-1 transition ${
                     active
                       ? 'bg-[#3FD86A] text-black font-black shadow-[0_0_14px_rgba(63,216,106,0.35)]'
-                      : 'text-emerald-100/75 hover:text-white font-semibold'
+                      : 'text-emerald-100/80 hover:text-white font-semibold'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span className="text-[11px] leading-none">{item.label}</span>
-                  {item.badge > 0 && (
-                    <span
-                      className={`absolute top-1 right-2 px-1.5 py-0.2 rounded-full font-mono font-black text-[10px] ${
-                        active ? 'bg-black text-[#3FD86A]' : 'bg-[#3FD86A] text-black'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
+                  <Icon className="w-[19px] h-[19px] shrink-0" />
+                  <span className="text-[12px] leading-none truncate max-w-full">{item.label}</span>
                 </button>
               );
             })}
@@ -2038,12 +1988,37 @@ export default function App() {
         </nav>
       )}
 
+      {/* PANEL DE AJUSTES (LETRA, VOZ, NUBE, +CHIP E INSTALACIÓN) */}
+      <AppSettingsDrawer
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        textScale={textScale}
+        onSelectTextScale={handleSelectTextScale}
+        voiceEnabled={voiceEnabled}
+        onToggleVoice={() => setVoiceEnabled((v) => !v)}
+        isOnline={isOnline}
+        isCloudSyncing={isCloudSyncing}
+        onInstantCloudSync={handleInstantCloudSync}
+        dbStats={dbStats}
+        cloudSyncStatus={cloudSyncStatus}
+        onOpenAdminModal={openAddModal}
+        missingDemandedCount={missingDemandedCodes.length}
+        onViewMissingDemanded={() => {
+          setCatalogInitialScope('MOST_SEARCHED');
+          setActiveTab('tables');
+        }}
+        isStandalone={isStandalone}
+        onOpenInstallModal={() => setIsInstallModalOpen(true)}
+        onRepairCache={handleRepairCache}
+      />
+
       {/* MODAL DE INSTALACIÓN */}
       {isInstallModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
           role="dialog"
           aria-modal="true"
+          aria-label="Instalar aplicación"
           onClick={() => setIsInstallModalOpen(false)}
         >
           <div
@@ -2055,14 +2030,13 @@ export default function App() {
                 <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
                   <Smartphone className="w-5 h-5" />
                 </div>
-                <h3 className="font-black text-white text-sm sm:text-base">
-                  Instalar Aplicación
-                </h3>
+                <h3 className="font-black text-white text-base">Instalar Aplicación</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsInstallModalOpen(false)}
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 transition"
+                aria-label="Cerrar ventana"
+                className="touch-target p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2106,7 +2080,7 @@ export default function App() {
               </div>
 
               {installPlatformTab === 'android' && (
-                <div className="space-y-3 text-xs sm:text-sm text-emerald-100">
+                <div className="space-y-3 text-sm text-emerald-100">
                   {deferredPrompt && (
                     <button
                       type="button"
@@ -2116,7 +2090,7 @@ export default function App() {
                       <Download className="w-4 h-4" /> Instalar ahora
                     </button>
                   )}
-                  <div className="p-3.5 rounded-2xl pro-inset space-y-2">
+                  <div className="p-3.5 rounded-2xl pro-inset space-y-2 leading-relaxed">
                     <p>1. Abre el menú de Chrome (⋮) arriba a la derecha.</p>
                     <p>
                       2. Toca <strong>Instalar aplicación</strong> o{' '}
@@ -2127,10 +2101,10 @@ export default function App() {
               )}
 
               {installPlatformTab === 'ios' && (
-                <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-xs sm:text-sm text-emerald-100">
+                <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-sm text-emerald-100 leading-relaxed">
                   <p className="flex items-center gap-1 flex-wrap">
                     1. En Safari, toca <strong>Compartir</strong>{' '}
-                    <Share className="w-3.5 h-3.5 inline text-emerald-400" /> en la barra inferior.
+                    <Share className="w-4 h-4 inline text-emerald-400" /> en la barra inferior.
                   </p>
                   <p>
                     2. Elige <strong>Agregar a inicio</strong> y confirma en{' '}
@@ -2140,7 +2114,7 @@ export default function App() {
               )}
 
               {installPlatformTab === 'pc' && (
-                <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-xs sm:text-sm text-emerald-100">
+                <div className="p-3.5 rounded-2xl pro-inset space-y-2 text-sm text-emerald-100 leading-relaxed">
                   <p>
                     1. En Chrome o Edge, haz clic en el ícono de instalar en la barra de
                     direcciones.
@@ -2155,39 +2129,21 @@ export default function App() {
         </div>
       )}
 
-      {/* AVISO DE ALMACENAMIENTO LOCAL */}
-      {!cookieAccepted && !compactKeyboardMode && (
-        <aside
-          role="region"
-          className="fixed bottom-16 md:bottom-4 left-3 right-3 z-50 max-w-3xl mx-auto p-3.5 rounded-2xl pro-panel-elevated flex items-center justify-between gap-3 flex-wrap"
-        >
-          <p className="text-xs text-emerald-100/90">
-            Usamos almacenamiento local y sincronización en la nube para mantener tus chips y lotes
-            actualizados.
-          </p>
-          <button
-            type="button"
-            onClick={() => handleAcceptCookies('accepted')}
-            className="px-4 py-1.5 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs"
-          >
-            Aceptar
-          </button>
-        </aside>
-      )}
-
       {/* MODAL BASE DE DATOS Y EDICIÓN CON PIN ADMIN */}
       <AdminDatabaseModal
         isOpen={isAdminOpen}
         onClose={() => {
           setIsAdminOpen(false);
           setEditingChipTarget(null);
+          setPrefillAddCode('');
         }}
-        initialCode={activeResult ? '' : query}
+        initialCode={prefillAddCode || (activeResult ? '' : query)}
         initialEditChip={editingChipTarget}
         onDatabaseUpdated={() => {
           refreshCatalogStateAfterSync();
+          setTrendsVersion((v) => v + 1);
           if (query) {
-            const refreshed = decodeChipOffline(query);
+            const refreshed = safeDecodeChip(query);
             if (refreshed) setActiveResult(refreshed);
           }
         }}
