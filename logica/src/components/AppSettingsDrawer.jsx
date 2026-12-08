@@ -15,6 +15,8 @@ import {
   ChevronRight,
   SlidersHorizontal,
   Globe,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 const TEXT_SCALE_ITEMS = [
@@ -29,6 +31,8 @@ export default function AppSettingsDrawer({
   onClose,
   textScale,
   onSelectTextScale,
+  themeMode = 'dark',
+  onSelectThemeMode,
   voiceEnabled,
   onToggleVoice,
   isOnline,
@@ -71,7 +75,7 @@ export default function AppSettingsDrawer({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm h-full bg-[#05120b] border-l border-emerald-500/30 shadow-2xl flex flex-col animate-drawer-in safe-drawer-pad overflow-hidden"
+        className="w-full max-w-sm h-full drawer-surface border-l border-emerald-500/30 shadow-2xl flex flex-col animate-drawer-in safe-drawer-pad overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabecera de Ajustes */}
@@ -114,7 +118,51 @@ export default function AppSettingsDrawer({
 
         {/* Contenido Organizado (Cero enlaces duplicados con la barra de pestañas) */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-          {/* 1. TAMAÑO DE LETRA */}
+          {/* 1. TEMA VISUAL (MODO OSCURO / MODO CLARO ALTO CONTRASTE) */}
+          <section className="space-y-2">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 flex items-center gap-1.5">
+                {themeMode === 'light' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                <span>Apariencia</span>
+              </h2>
+              <span className="text-xs font-mono text-emerald-200/75">
+                {themeMode === 'light' ? 'Claro (Día)' : 'Oscuro'}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl pro-inset">
+              <button
+                type="button"
+                onClick={() => onSelectThemeMode?.('dark')}
+                aria-pressed={themeMode === 'dark'}
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+                  themeMode === 'dark'
+                    ? 'bg-[#3FD86A] text-black shadow'
+                    : 'text-emerald-100/80 hover:bg-white/5'
+                }`}
+              >
+                <Moon className="w-4 h-4 shrink-0" />
+                <span>Oscuro</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectThemeMode?.('light')}
+                aria-pressed={themeMode === 'light'}
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+                  themeMode === 'light'
+                    ? 'bg-[#3FD86A] text-black shadow'
+                    : 'text-emerald-100/80 hover:bg-white/5'
+                }`}
+              >
+                <Sun className="w-4 h-4 shrink-0" />
+                <span>Claro (Luz)</span>
+              </button>
+            </div>
+            <p className="text-xs text-emerald-200/65 px-1 leading-relaxed">
+              Usa <strong>Claro</strong> en mostradores con mucha luz o sol directo.
+            </p>
+          </section>
+
+          {/* 2. TAMAÑO DE LETRA */}
           <section className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <h2 className="text-xs font-mono font-extrabold uppercase tracking-wider text-emerald-300/85 flex items-center gap-1.5">

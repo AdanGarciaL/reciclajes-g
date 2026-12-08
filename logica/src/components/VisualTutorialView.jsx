@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, XCircle, Search, Eye } from 'lucide-react';
+import BrandLogoBadge from './BrandLogos';
 
 // Guía Maestra 100% Visual, Directa e Interactiva (De 4GB a 2TB en todas las marcas)
 const VISUAL_BRANDS = [
@@ -319,13 +320,14 @@ export default function VisualTutorialView({ onSelectChip }) {
               role="tab"
               aria-selected={activeId === b.id}
               onClick={() => setActiveId(b.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap border transition shrink-0 ${
+              className={`px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap border transition shrink-0 inline-flex items-center gap-1.5 ${
                 activeId === b.id
                   ? 'bg-[#3FD86A] text-black border-emerald-200 shadow-[0_0_14px_rgba(63,216,106,0.3)]'
                   : 'pro-inset text-emerald-100/80 hover:border-emerald-400/50'
               }`}
             >
-              {b.name}
+              <BrandLogoBadge brand={b.name} size="sm" />
+              <span>{b.name}</span>
             </button>
           ))}
         </div>
@@ -345,7 +347,7 @@ export default function VisualTutorialView({ onSelectChip }) {
           <button
             type="button"
             onClick={() => handleStepClick(brand.chip.sampleCode)}
-            className="w-full max-w-[20rem] rounded-2xl bg-gradient-to-b from-neutral-800 to-neutral-950 border-2 border-neutral-700 hover:border-emerald-400/60 shadow-2xl p-4 flex flex-col justify-between gap-3 transition group"
+            className="keep-dark w-full max-w-[20rem] rounded-2xl bg-gradient-to-b from-neutral-800 to-neutral-950 border-2 border-neutral-700 hover:border-emerald-400/60 shadow-2xl p-4 flex flex-col justify-between gap-3 transition group"
             title="Probar este chip en el escáner"
           >
             <div className="flex items-center justify-between w-full">

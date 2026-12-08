@@ -21,6 +21,7 @@ import {
   getMostSearchedChips,
   normalizeCode,
 } from '../services/icEngine';
+import BrandLogoBadge from './BrandLogos';
 
 // Extrae la anatomía exacta del código (Inicio + Clave de Capacidad + Terminación) y explicación técnica MIC
 export function highlightCodeDifference(item) {
@@ -549,24 +550,24 @@ export default function BrandTablesView({
   return (
     <div className="space-y-4">
       {/* ================================================================= */}
-      {/* CABECERA Y FILTROS DEL CATÁLOGO                                   */}
+      {/* CABECERA Y BARRA COMPACTA FIJA AL BAJAR (BUSCADOR + MARCA + GB)   */}
       {/* ================================================================= */}
-      <section className="rounded-3xl pro-panel-elevated p-4 sm:p-5 space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[#3FD86A] flex items-center justify-center shrink-0">
+      <section className="catalog-sticky-bar rounded-3xl pro-panel-elevated p-3.5 sm:p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[#3FD86A] flex items-center justify-center shrink-0">
               <Layers className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-base sm:text-lg font-black text-white leading-tight">
-                  Catálogo de Chips IC
+                  Catálogo IC
                 </h1>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-mono text-xs font-bold">
-                  {filteredItems.length} familias
+                  {filteredItems.length}
                 </span>
               </div>
-              <p className="text-xs text-emerald-200/75 mt-0.5 leading-snug">
+              <p className="text-xs text-emerald-200/75 hidden sm:block">
                 Organizado por marca y capacidad en GB · Toca un chip para ver su lectura
               </p>
             </div>
@@ -581,7 +582,7 @@ export default function BrandTablesView({
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Buscar código, marca o equipo..."
               aria-label="Buscar en el catálogo"
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl pro-inset text-base sm:text-sm font-mono text-white focus:outline-none focus:border-[#3FD86A]"
+              className="w-full pl-10 pr-10 py-2 rounded-xl pro-inset text-base sm:text-sm font-mono text-white focus:outline-none focus:border-[#3FD86A]"
             />
             {searchText && (
               <button
@@ -596,110 +597,93 @@ export default function BrandTablesView({
           </div>
         </div>
 
-        {/* Selector de Marca (horizontal limpio con conteos) */}
-        <div className="space-y-1.5">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300/80 block">
-            1. Elige una marca o vista:
-          </span>
-          <div
-            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
-            role="tablist"
-            aria-label="Filtrar por marca"
+        {/* Selector de Marca con Emblemas Reales */}
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+          role="tablist"
+          aria-label="Filtrar por marca"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedScope === 'ALL'}
+            onClick={() => setSelectedScope('ALL')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 ${
+              selectedScope === 'ALL'
+                ? 'bg-[#3FD86A] text-black border-emerald-200'
+                : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
+            }`}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedScope === 'ALL'}
-              onClick={() => setSelectedScope('ALL')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 ${
-                selectedScope === 'ALL'
-                  ? 'bg-[#3FD86A] text-black border-emerald-200'
-                  : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
-              }`}
-            >
-              Todas ({allCatalog.length})
-            </button>
+            Todas ({allCatalog.length})
+          </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedScope === 'MOST_SEARCHED'}
-              onClick={() => setSelectedScope('MOST_SEARCHED')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 inline-flex items-center gap-1.5 ${
-                selectedScope === 'MOST_SEARCHED'
-                  ? 'bg-[#3FD86A] text-black border-emerald-200'
-                  : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
-              }`}
-            >
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>Más Buscados</span>
-              {missingDemandedCodes.length > 0 && (
-                <span
-                  className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-black leading-none ${
-                    selectedScope === 'MOST_SEARCHED'
-                      ? 'bg-black text-amber-300'
-                      : 'bg-amber-400 text-black'
-                  }`}
-                >
-                  +{missingDemandedCodes.length}
-                </span>
-              )}
-            </button>
-
-            {customChips.length > 0 && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedScope === 'CUSTOM_SYNCED'}
-                onClick={() => setSelectedScope('CUSTOM_SYNCED')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 inline-flex items-center gap-1.5 ${
-                  selectedScope === 'CUSTOM_SYNCED'
-                    ? 'bg-amber-400 text-black border-amber-200'
-                    : 'pro-inset text-amber-200 border-amber-400/35 hover:border-amber-400/60'
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedScope === 'MOST_SEARCHED'}
+            onClick={() => setSelectedScope('MOST_SEARCHED')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 inline-flex items-center gap-1.5 ${
+              selectedScope === 'MOST_SEARCHED'
+                ? 'bg-[#3FD86A] text-black border-emerald-200'
+                : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
+            }`}
+          >
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>Más Buscados</span>
+            {missingDemandedCodes.length > 0 && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-black leading-none ${
+                  selectedScope === 'MOST_SEARCHED'
+                    ? 'bg-black text-amber-300 keep-dark'
+                    : 'bg-amber-400 text-black'
                 }`}
               >
-                <Cloud className="w-3.5 h-3.5" />
-                <span>Nube ({customChips.length})</span>
-              </button>
+                +{missingDemandedCodes.length}
+              </span>
             )}
+          </button>
 
-            {BRAND_GROUPS.map((bg) => (
-              <button
-                key={bg.id}
-                type="button"
-                role="tab"
-                aria-selected={selectedScope === bg.id}
-                onClick={() => setSelectedScope(bg.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 ${
-                  selectedScope === bg.id
-                    ? 'bg-[#3FD86A] text-black border-emerald-200'
-                    : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
-                }`}
-              >
-                {bg.label} ({brandCounts[bg.id] || 0})
-              </button>
-            ))}
-          </div>
+          {customChips.length > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedScope === 'CUSTOM_SYNCED'}
+              onClick={() => setSelectedScope('CUSTOM_SYNCED')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 inline-flex items-center gap-1.5 ${
+                selectedScope === 'CUSTOM_SYNCED'
+                  ? 'bg-amber-400 text-black border-amber-200'
+                  : 'pro-inset text-amber-200 border-amber-400/35 hover:border-amber-400/60'
+              }`}
+            >
+              <Cloud className="w-3.5 h-3.5" />
+              <span>Nube ({customChips.length})</span>
+            </button>
+          )}
+
+          {BRAND_GROUPS.map((bg) => (
+            <button
+              key={bg.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedScope === bg.id}
+              onClick={() => setSelectedScope(bg.id)}
+              className={`px-2 py-1 rounded-xl text-xs font-black whitespace-nowrap border transition shrink-0 inline-flex items-center gap-1.5 ${
+                selectedScope === bg.id
+                  ? 'bg-[#3FD86A] text-black border-emerald-200 shadow-sm'
+                  : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
+              }`}
+            >
+              <BrandLogoBadge brand={bg.id} size="sm" />
+              <span className="font-mono text-[11px] opacity-85 pr-1">
+                ({brandCounts[bg.id] || 0})
+              </span>
+            </button>
+          ))}
         </div>
 
-        {/* Filtro rápido por Capacidad GB (con puntos de color) */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300/80">
-              2. Filtra por capacidad (GB):
-            </span>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-xs font-bold text-[#3FD86A] hover:underline"
-              >
-                Limpiar filtros
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        {/* Filtro rápido por Capacidad GB */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1">
             {CAPACITY_FILTER_PILLS.map((pill) => {
               const active = selectedCapTier === pill.id;
               return (
@@ -707,9 +691,9 @@ export default function BrandTablesView({
                   key={pill.id}
                   type="button"
                   onClick={() => setSelectedCapTier(pill.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-black border transition shrink-0 inline-flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-xl text-xs font-mono font-black border transition shrink-0 inline-flex items-center gap-1.5 ${
                     active
-                      ? 'bg-white text-black border-white'
+                      ? 'bg-[#3FD86A] text-black border-emerald-300'
                       : 'pro-inset text-emerald-100/85 hover:border-emerald-400/50'
                   }`}
                 >
@@ -721,6 +705,16 @@ export default function BrandTablesView({
               );
             })}
           </div>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-xs font-bold text-[#3FD86A] hover:underline whitespace-nowrap shrink-0"
+            >
+              Limpiar
+            </button>
+          )}
         </div>
       </section>
 
@@ -913,10 +907,11 @@ export default function BrandTablesView({
 
             return (
               <section key={section.id} className="rounded-3xl pro-panel p-4 sm:p-5 space-y-3.5">
-                {/* Encabezado de Marca con guía de 1 línea */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-emerald-500/20">
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
+                {/* Encabezado de Marca con Logo Real + guía de 1 línea */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-emerald-500/20">
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <BrandLogoBadge brand={section.id} size="md" />
                       <h2 className="text-base sm:text-lg font-black text-white leading-tight">
                         {section.label}
                       </h2>
@@ -984,8 +979,8 @@ export default function BrandTablesView({
           {activeBrandMeta && (
             <div className="rounded-2xl pro-panel border-emerald-400/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Cpu className="w-4 h-4 text-[#3FD86A] shrink-0" />
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <BrandLogoBadge brand={activeBrandMeta.id} size="md" />
                   <h2 className="font-black text-base text-white">{activeBrandMeta.label}</h2>
                   <span className="text-xs text-emerald-300 font-mono font-bold">
                     {activeBrandMeta.shortDesc}

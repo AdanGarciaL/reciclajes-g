@@ -18,52 +18,30 @@
 
 /* ==========================================================================
    SISTEMA ACCESIBLE Y ADAPTATIVO DE TAMAÑO DE TEXTO (A- / A / A+ / A++)
-   Usa porcentajes relativos para respetar la accesibilidad nativa de Android
-   e iOS sin desbordar pantallas chicas ni romper botones.
    ========================================================================== */
 html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  overflow-x: clip;
   overscroll-behavior-y: none;
 }
 
-html[data-text-scale="compact"] {
-  font-size: 92%;
-}
+html[data-text-scale="compact"] { font-size: 92%; }
+html[data-text-scale="normal"] { font-size: 100%; }
+html[data-text-scale="large"] { font-size: 112.5%; }
+html[data-text-scale="xlarge"] { font-size: 125%; }
 
-html[data-text-scale="normal"] {
-  font-size: 100%;
-}
-
-html[data-text-scale="large"] {
-  font-size: 112.5%;
-}
-
-html[data-text-scale="xlarge"] {
-  font-size: 125%;
-}
-
-/* En teléfonos muy angostos (<= 380px) limitamos suavemente A++ para evitar cortes */
 @media (max-width: 380px) {
-  html[data-text-scale="large"] {
-    font-size: 107%;
-  }
-  html[data-text-scale="xlarge"] {
-    font-size: 116%;
-  }
+  html[data-text-scale="large"] { font-size: 107%; }
+  html[data-text-scale="xlarge"] { font-size: 116%; }
 }
 
-/* Mantener la barra superior y la barra inferior siempre dentro del viewport
-   aunque el usuario elija A++ o tenga texto gigante en el sistema */
+/* Barra superior e inferior siempre estables incluso en A++ */
 .app-topbar-shell,
 .app-bottomnav-shell {
   font-size: 16px;
 }
 
-/* En pantallas pequeñas con texto Grande/Extra Grande, los bloques de datos
-   se apilan verticalmente en lugar de aplastarse lado a lado */
 html[data-text-scale="large"] .scale-stack-lg,
 html[data-text-scale="xlarge"] .scale-stack-lg {
   flex-direction: column;
@@ -80,7 +58,7 @@ html[data-text-scale="xlarge"] .scale-cols-adapt {
   }
 }
 
-/* Evitar auto-zoom molesto de iOS Safari al tocar cualquier campo de texto */
+/* Evitar auto-zoom de iOS Safari al enfocar inputs */
 @media (pointer: coarse) {
   input,
   select,
@@ -97,21 +75,18 @@ body {
     linear-gradient(180deg, rgba(7, 21, 13, 0.72) 0%, rgba(3, 9, 6, 0.98) 100%);
   min-height: 100dvh;
   width: 100%;
-  max-width: 100vw;
-  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   word-wrap: break-word;
   overflow-wrap: break-word;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #root {
   width: 100%;
-  max-width: 100vw;
   overflow-x: clip;
 }
 
-/* Línea superior institucional limpia (verde esmeralda corporativo) */
 .brand-top-accent {
   position: absolute;
   top: 0;
@@ -130,7 +105,7 @@ body {
   pointer-events: none;
 }
 
-/* Superficies corporativas Eco Lógica García */
+/* Superficies corporativas (Modo Oscuro) */
 .pro-panel {
   background: linear-gradient(165deg, rgba(11, 29, 19, 0.96) 0%, rgba(6, 15, 10, 0.98) 100%);
   border: 1px solid rgba(63, 216, 106, 0.22);
@@ -158,43 +133,66 @@ body {
     0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-/* Superficie de Chip BGA Físico */
-.chip-silicon-surface {
-  background:
-    radial-gradient(circle at 14px 14px, rgba(255, 255, 255, 0.18) 2px, transparent 3px),
-    linear-gradient(145deg, #161d19 0%, #0a0f0c 55%, #050806 100%);
-  border: 1.5px solid rgba(148, 163, 184, 0.32);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.12),
-    0 10px 24px rgba(0, 0, 0, 0.82);
+.drawer-surface {
+  background-color: #05120b;
 }
 
-/* Pulso vivo para estado de sincronización */
-@keyframes ecoLivePulse {
-  0%, 100% {
-    transform: scale(1);
+/* ==========================================================================
+   CHIP BGA FÍSICO REALISTA (SIEMPRE SILICIO OSCURO AUTÉNTICO)
+   ========================================================================== */
+.chip-silicon-surface {
+  position: relative;
+  background:
+    radial-gradient(circle at 16px 16px, rgba(255, 255, 255, 0.26) 3.5px, rgba(255, 255, 255, 0.06) 5px, transparent 6px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(145deg, #1b221e 0%, #0d120f 55%, #060907 100%);
+  border: 2px solid rgba(148, 163, 184, 0.38);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.7),
+    0 12px 26px rgba(0, 0, 0, 0.55);
+  color: #f8fafc;
+}
+
+.bga-solder-dots {
+  background-image: radial-gradient(rgba(203, 213, 225, 0.32) 1.5px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+
+/* Animación de aparición suave al detectar chip */
+@keyframes resultPop {
+  0% {
+    opacity: 0.5;
+    transform: translateY(4px) scale(0.99);
+  }
+  100% {
     opacity: 1;
+    transform: translateY(0) scale(1);
   }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.65;
-  }
+}
+
+.animate-result-pop {
+  animation: resultPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ecoLivePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.65; }
 }
 
 .eco-live-dot {
   animation: ecoLivePulse 2.2s ease-in-out infinite;
 }
 
-/* Animación suave para el menú lateral y toasts */
 @keyframes ecoSlideInRight {
-  from {
-    transform: translateX(100%);
-    opacity: 0.7;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
+  from { transform: translateX(100%); opacity: 0.7; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 .animate-drawer-in {
@@ -202,8 +200,7 @@ body {
 }
 
 /* ==========================================================================
-   SAFE AREAS REALES PARA iOS (iPhone SE a 16 Pro / Dynamic Island / PWA)
-   Y ANDROID (Notch, Punch-Hole, Barra de Gestos)
+   SAFE AREAS REALES PARA iOS Y ANDROID
    ========================================================================== */
 .safe-header-bar {
   background-color: rgba(3, 9, 6, 0.94);
@@ -238,40 +235,206 @@ body {
   }
 }
 
-/* Targets táctiles cómodos en iOS y Android (mínimo 40-44px en acciones principales) */
 .touch-target {
   min-height: 40px;
   min-width: 40px;
 }
 
+/* Barra pegajosa inteligente en Catálogo */
+.catalog-sticky-bar {
+  position: sticky;
+  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  z-index: 20;
+}
+
+/* ==========================================================================
+   MODO CLARO / ALTO CONTRASTE (IDEAL PARA MOSTRADORES CON MUCHA LUZ O SOL)
+   ========================================================================== */
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background-color: #edf4ef;
+  background-image:
+    radial-gradient(ellipse 90% 40% at 50% -10%, rgba(27, 127, 58, 0.12) 0%, transparent 65%),
+    linear-gradient(180deg, #f5faf7 0%, #e9f2ec 100%);
+  color: #082012;
+}
+
+html[data-theme="light"] .safe-header-bar {
+  background-color: rgba(242, 248, 244, 0.94);
+  border-bottom-color: rgba(15, 118, 56, 0.2) !important;
+  box-shadow: 0 6px 22px rgba(6, 36, 18, 0.1) !important;
+}
+
+html[data-theme="light"] .safe-bottom-bar {
+  background-color: rgba(245, 250, 247, 0.96);
+  border-top-color: rgba(15, 118, 56, 0.22) !important;
+  box-shadow: 0 -6px 20px rgba(6, 36, 18, 0.1) !important;
+}
+
+html[data-theme="light"] .pro-panel {
+  background: #ffffff;
+  border: 1px solid rgba(15, 118, 56, 0.22);
+  border-top-color: rgba(15, 118, 56, 0.28);
+  box-shadow: 0 6px 20px -8px rgba(6, 36, 18, 0.12);
+}
+
+html[data-theme="light"] .pro-panel-elevated {
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 118, 56, 0.3);
+  box-shadow: 0 12px 30px -10px rgba(6, 36, 18, 0.16);
+}
+
+html[data-theme="light"] .pro-inset {
+  background: #f2f7f4;
+  border: 1px solid rgba(15, 118, 56, 0.24);
+  box-shadow: inset 0 1px 3px rgba(6, 36, 18, 0.06);
+}
+
+html[data-theme="light"] .drawer-surface {
+  background-color: #ffffff;
+  border-left-color: rgba(15, 118, 56, 0.25) !important;
+}
+
+/* Tarjeta de resultado nítida en modo claro */
+html[data-theme="light"] .result-card-shell {
+  background: #ffffff !important;
+  box-shadow: 0 14px 34px -10px rgba(6, 36, 18, 0.18);
+}
+
+/* Textos oscuros de alto contraste en modo claro (respetando zonas .keep-dark y badges sólidos) */
+html[data-theme="light"] .text-white:not(.keep-dark):not(.keep-dark *):not(.brand-logo-chip):not(.brand-logo-chip *):not(.chip-silicon-surface):not(.chip-silicon-surface *):not(.bg-rose-500):not(.bg-rose-600):not(.bg-rose-700):not(.bg-purple-500) {
+  color: #082012 !important;
+}
+
+html[data-theme="light"] .text-emerald-100:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-100\/90:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-100\/85:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-100\/80:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-200:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-200\/90:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-200\/85:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-200\/80:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-200\/75:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-200\/70:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-200\/65:not(.keep-dark *):not(.chip-silicon-surface *) {
+  color: #1f4d32 !important;
+}
+
+html[data-theme="light"] .text-emerald-300:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-300\/85:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-300\/80:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-300\/75:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-emerald-300\/60:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-\[\#3FD86A\]:not(.keep-dark *):not(.chip-silicon-surface *) {
+  color: #0f7634 !important;
+}
+
+html[data-theme="light"] .text-gray-200:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-gray-300:not(.keep-dark *):not(.chip-silicon-surface *) {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .text-gray-400:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .text-gray-500:not(.keep-dark *):not(.chip-silicon-surface *) {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .text-sky-300:not(.keep-dark *),
+html[data-theme="light"] .text-sky-200:not(.keep-dark *) {
+  color: #0369a1 !important;
+}
+
+html[data-theme="light"] .text-amber-200:not(.keep-dark *),
+html[data-theme="light"] .text-amber-200\/80:not(.keep-dark *),
+html[data-theme="light"] .text-amber-200\/75:not(.keep-dark *),
+html[data-theme="light"] .text-amber-300:not(.keep-dark *) {
+  color: #92400e !important;
+}
+
+html[data-theme="light"] .text-rose-100:not(.keep-dark *),
+html[data-theme="light"] .text-rose-200:not(.keep-dark *),
+html[data-theme="light"] .text-rose-300:not(.keep-dark *),
+html[data-theme="light"] .text-rose-300\/90:not(.keep-dark *) {
+  color: #9f1239 !important;
+}
+
+/* Fondos semitransparentes oscuros -> superficies limpias claras */
+html[data-theme="light"] .bg-black\/40:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-black\/45:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-black\/50:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-black\/55:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-black\/60:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-black\/65:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-black\/70:not(.keep-dark *):not(.chip-silicon-surface *) {
+  background-color: #eaf3ed !important;
+  border-color: rgba(15, 118, 56, 0.22) !important;
+}
+
+html[data-theme="light"] .bg-emerald-950\/55:not(.keep-dark *),
+html[data-theme="light"] .bg-emerald-950\/45:not(.keep-dark *) {
+  background-color: #dff5e6 !important;
+}
+
+html[data-theme="light"] .bg-sky-950\/40:not(.keep-dark *) {
+  background-color: #e0f2fe !important;
+}
+
+html[data-theme="light"] .bg-amber-950\/45:not(.keep-dark *) {
+  background-color: #fef3c7 !important;
+}
+
+html[data-theme="light"] .bg-white\/5:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-white\/10:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-white\/15:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .bg-white\/\[0\.03\]:not(.keep-dark *) {
+  background-color: rgba(11, 59, 34, 0.08) !important;
+}
+
+html[data-theme="light"] .border-white\/10:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .border-white\/15:not(.keep-dark *):not(.chip-silicon-surface *),
+html[data-theme="light"] .border-white\/20:not(.keep-dark *):not(.chip-silicon-surface *) {
+  border-color: rgba(11, 59, 34, 0.16) !important;
+}
+
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: #5b7867 !important;
+}
+
+/* Modal Admin en modo claro */
+html[data-theme="light"] .bg-\[\#051a0e\],
+html[data-theme="light"] .bg-\[\#031209\],
+html[data-theme="light"] .bg-\[\#072414\],
+html[data-theme="light"] .bg-\[\#062011\] {
+  background-color: #f0f6f2 !important;
+}
+
+/* Alerta CPU/RAM en modo claro con alto contraste */
+html[data-theme="light"] .cpu-alert-card {
+  background: #fff1f2 !important;
+  border-color: #e11d48 !important;
+}
+html[data-theme="light"] .cpu-alert-card p {
+  background: #ffe4e6 !important;
+  color: #881337 !important;
+}
+
 /* Custom thin scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(63, 216, 106, 0.28);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(63, 216, 106, 0.55);
-}
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(27, 127, 58, 0.32); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(27, 127, 58, 0.58); }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Respetar preferencia del sistema de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
   .eco-live-dot,
-  .animate-drawer-in {
+  .animate-drawer-in,
+  .animate-result-pop {
     animation: none !important;
   }
 }

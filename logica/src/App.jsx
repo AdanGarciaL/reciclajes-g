@@ -24,6 +24,8 @@ import {
   Clock,
   Info,
   Globe,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   decodeChipOffline,
@@ -55,6 +57,7 @@ import AdminDatabaseModal from './components/AdminDatabaseModal';
 import BrandTablesView, { highlightCodeDifference } from './components/BrandTablesView';
 import VisualTutorialView from './components/VisualTutorialView';
 import AppSettingsDrawer from './components/AppSettingsDrawer';
+import BrandLogoBadge from './components/BrandLogos';
 
 const TEXT_SCALE_OPTIONS = [
   { id: 'compact', shortLabel: 'A-', fullLabel: 'Letra Chica' },
@@ -63,60 +66,76 @@ const TEXT_SCALE_OPTIONS = [
   { id: 'xlarge', shortLabel: 'A++', fullLabel: 'Letra Extra Grande' },
 ];
 
+function triggerHaptic(pattern) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch {
+    // ignore on unsupported devices (iOS / Desktop)
+  }
+}
+
 export function getCapacityTheme(storageStr) {
   const s = String(storageStr || '').toUpperCase().trim();
   const num = parseInt(s.replace(/\D/g, ''), 10) || 0;
   if (s.includes('TB') || num >= 512) {
     return {
       badge: 'bg-rose-500 text-white border-rose-300 shadow-[0_0_24px_rgba(244,63,94,0.42)]',
-      card: 'border-rose-500/80 bg-gradient-to-br from-[#280914] via-[#0d1812] to-[#050b07]',
+      band: 'bg-rose-500 text-white keep-dark',
+      card: 'border-rose-500/85 bg-gradient-to-br from-[#280914] via-[#0d1812] to-[#050b07]',
       accentText: 'text-rose-300',
       dot: 'bg-rose-400',
-      tierLabel: 'Alta capacidad (512GB – 2TB)',
+      tierLabel: 'ALTA CAPACIDAD (512GB–2TB)',
     };
   }
   if (num === 256) {
     return {
       badge: 'bg-purple-500 text-white border-purple-300 shadow-[0_0_24px_rgba(168,85,247,0.42)]',
-      card: 'border-purple-500/80 bg-gradient-to-br from-[#1f0b33] via-[#0d1812] to-[#050b07]',
+      band: 'bg-purple-500 text-white keep-dark',
+      card: 'border-purple-500/85 bg-gradient-to-br from-[#1f0b33] via-[#0d1812] to-[#050b07]',
       accentText: 'text-purple-300',
       dot: 'bg-purple-400',
-      tierLabel: 'Capacidad superior (256 GB)',
+      tierLabel: 'CAPACIDAD SUPERIOR (256 GB)',
     };
   }
   if (num === 128) {
     return {
       badge: 'bg-amber-400 text-black border-amber-200 shadow-[0_0_24px_rgba(251,191,36,0.4)]',
-      card: 'border-amber-400/85 bg-gradient-to-br from-[#281b05] via-[#0d1812] to-[#050b07]',
+      band: 'bg-amber-400 text-black',
+      card: 'border-amber-400/90 bg-gradient-to-br from-[#281b05] via-[#0d1812] to-[#050b07]',
       accentText: 'text-amber-300',
       dot: 'bg-amber-400',
-      tierLabel: 'Capacidad alta (128 GB)',
+      tierLabel: 'CAPACIDAD ALTA (128 GB)',
     };
   }
   if (num === 64) {
     return {
       badge: 'bg-emerald-400 text-black border-emerald-200 shadow-[0_0_26px_rgba(52,211,153,0.45)]',
-      card: 'border-emerald-400/85 bg-gradient-to-br from-[#07301d] via-[#0b1a11] to-[#050a07]',
+      band: 'bg-emerald-400 text-black',
+      card: 'border-emerald-400/90 bg-gradient-to-br from-[#07301d] via-[#0b1a11] to-[#050a07]',
       accentText: 'text-emerald-300',
       dot: 'bg-emerald-400',
-      tierLabel: 'Capacidad estándar (64 GB)',
+      tierLabel: 'CAPACIDAD ESTÁNDAR (64 GB)',
     };
   }
   if (num === 32) {
     return {
       badge: 'bg-cyan-400 text-black border-cyan-200 shadow-[0_0_22px_rgba(34,211,238,0.4)]',
-      card: 'border-cyan-400/80 bg-gradient-to-br from-[#062830] via-[#0b1812] to-[#050a07]',
+      band: 'bg-cyan-400 text-black',
+      card: 'border-cyan-400/85 bg-gradient-to-br from-[#062830] via-[#0b1812] to-[#050a07]',
       accentText: 'text-cyan-300',
       dot: 'bg-cyan-400',
-      tierLabel: 'Capacidad media (32 GB)',
+      tierLabel: 'CAPACIDAD MEDIA (32 GB)',
     };
   }
   return {
     badge: 'bg-sky-400 text-black border-sky-200 shadow-[0_0_22px_rgba(56,189,248,0.4)]',
-    card: 'border-sky-400/80 bg-gradient-to-br from-[#072233] via-[#0b1812] to-[#050a07]',
+    band: 'bg-sky-400 text-black',
+    card: 'border-sky-400/85 bg-gradient-to-br from-[#072233] via-[#0b1812] to-[#050a07]',
     accentText: 'text-sky-300',
     dot: 'bg-sky-400',
-    tierLabel: 'Capacidad básica (4 – 16 GB)',
+    tierLabel: 'CAPACIDAD BÁSICA (4–16 GB)',
   };
 }
 
@@ -245,6 +264,16 @@ export default function App() {
     return 'normal';
   });
 
+  const [themeMode, setThemeMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('eco_theme_mode_v1');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // ignore
+    }
+    return 'dark';
+  });
+
   const [toast, setToast] = useState({ msg: '', type: 'success' });
   const toastTimerRef = useRef(null);
 
@@ -278,6 +307,24 @@ export default function App() {
       // ignore
     }
   }, [textScale]);
+
+  useEffect(() => {
+    try {
+      document.documentElement.setAttribute('data-theme', themeMode);
+      localStorage.setItem('eco_theme_mode_v1', themeMode);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', themeMode === 'light' ? '#edf4ef' : '#030906');
+      }
+    } catch {
+      // ignore
+    }
+  }, [themeMode]);
+
+  function handleSelectThemeMode(nextTheme) {
+    setThemeMode(nextTheme);
+    showToast(nextTheme === 'light' ? 'Modo Claro activado' : 'Modo Oscuro activado', 'info', 1400);
+  }
 
   useEffect(() => {
     safeSetStorage('eco_voice_enabled_v1', voiceEnabled);
@@ -819,11 +866,15 @@ export default function App() {
       cpuDetected = null;
     }
     setCpuWarning(cpuDetected);
+    if (cpuDetected) {
+      triggerHaptic([40, 40, 40]);
+    }
 
     const direct = safeDecodeChip(clean);
     if (direct) {
       if (direct.isPureDram || (!direct.storage && direct.ram)) {
         setActiveResult(null);
+        triggerHaptic([40, 40, 40]);
         setCpuWarning({
           isCpuWarning: true,
           isRamOnlyWarning: true,
@@ -849,8 +900,9 @@ export default function App() {
 
         if (isStrongMatch && lastSpokenCodeRef.current !== `${clean}:${direct.storage}`) {
           lastSpokenCodeRef.current = `${clean}:${direct.storage}`;
+          triggerHaptic(25);
           playDetectionBeep(direct.storage, voiceEnabled);
-          speakChipResult(direct, voiceEnabled, false, false);
+          speakChipResult(direct, voiceEnabled);
           pushToRecent(direct);
         }
         return;
@@ -1001,8 +1053,9 @@ export default function App() {
           if (sent) setTrendsVersion((v) => v + 1);
         })
         .catch(() => {});
+      triggerHaptic(25);
       playDetectionBeep(full.storage, voiceEnabled);
-      speakChipResult(full, voiceEnabled, false, false);
+      speakChipResult(full, voiceEnabled);
       pushToRecent(full);
       try {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1066,7 +1119,7 @@ export default function App() {
     TEXT_SCALE_OPTIONS.find((o) => o.id === textScale)?.shortLabel || 'A';
 
   return (
-    <div className="min-h-dvh w-full max-w-[100vw] overflow-x-clip flex flex-col text-white safe-main-bottom">
+    <div className="min-h-dvh w-full flex flex-col text-white safe-main-bottom">
       {/* ===================================================================== */}
       {/* BARRA SUPERIOR LIMPIA — CERO DUPLICIDAD Y CERO DESBORDES              */}
       {/* ===================================================================== */}
@@ -1153,6 +1206,16 @@ export default function App() {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
+                onClick={() => handleSelectThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
+                aria-label={themeMode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                title={themeMode === 'dark' ? 'Modo Claro (Luz)' : 'Modo Oscuro'}
+                className="hidden sm:inline-flex touch-target p-2 rounded-xl pro-inset hover:border-emerald-400/50 text-emerald-300 items-center justify-center transition"
+              >
+                {themeMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
                 onClick={cycleTextScale}
                 title="Cambiar tamaño de letra (A- / A / A+ / A++)"
                 className="hidden sm:inline-flex touch-target px-2.5 rounded-xl pro-inset hover:border-emerald-400/50 font-mono text-[13px] font-black text-emerald-300 items-center justify-center transition"
@@ -1216,7 +1279,7 @@ export default function App() {
                 : toast.type === 'error'
                   ? 'bg-rose-500 text-white border-rose-300'
                   : toast.type === 'info'
-                    ? 'bg-[#0c2618] text-emerald-100 border-emerald-400/60'
+                    ? 'bg-[#0c2618] text-white border-emerald-400/60 keep-dark'
                     : 'bg-[#3FD86A] text-black border-emerald-200'
             }`}
           >
@@ -1361,7 +1424,7 @@ export default function App() {
                 {cpuWarning && (
                   <div
                     role="alert"
-                    className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-rose-950/95 to-[#16070b] border-2 border-rose-500/80 space-y-2.5"
+                    className="cpu-alert-card animate-result-pop p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-rose-950/95 to-[#16070b] border-2 border-rose-500/80 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2.5 flex-wrap">
                       <div className="flex items-start gap-2.5 min-w-0 flex-1">
@@ -1394,239 +1457,240 @@ export default function App() {
                   </div>
                 )}
 
-                {/* TARJETA DE RESULTADO LIMPIA Y ENFOCADA */}
+                {/* TARJETA DE RESULTADO ULTRA VISUAL (FRANJA GB + CHIP BGA REALISTA) */}
                 {activeResult && theme && activeTypeInfo && (
                   <div
+                    key={activeResult.code}
                     role="status"
                     aria-live="polite"
-                    className={`rounded-3xl border-2 p-4 sm:p-5 space-y-4 ${theme.card}`}
+                    className={`result-card-shell animate-result-pop rounded-3xl border-2 overflow-hidden ${theme.card}`}
                   >
-                    {/* 1. Clasificación tecnológica */}
-                    {activeBoardTier && (
-                      <div
-                        className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 ${activeBoardTier.boxClass}`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Cpu className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                          <span className="font-mono font-black text-xs sm:text-sm uppercase leading-snug break-words">
-                            {activeBoardTier.categoryLabel}
+                    {/* FRANJA SUPERIOR SÓLIDA DE COLOR POR GB (LEGIBLE A DISTANCIA) */}
+                    <div className={`px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap ${theme.band}`}>
+                      <span className="font-mono font-black text-xs sm:text-sm tracking-wide uppercase flex items-center gap-2">
+                        <Cpu className="w-4 h-4 shrink-0" />
+                        <span>{theme.tierLabel}</span>
+                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {(activeResult.isCustom || activeResult.source === 'custom-db') && (
+                          <span className="px-2 py-0.5 rounded-md bg-black/80 text-white keep-dark font-mono font-black text-[11px]">
+                            Nube
                           </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {(activeResult.isCustom || activeResult.source === 'custom-db') && (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-400 text-black font-mono font-black text-xs">
-                              Nube
-                            </span>
-                          )}
-                          <span className="px-2.5 py-0.5 rounded-lg bg-black/70 font-mono text-xs font-bold text-white">
+                        )}
+                        {activeBoardTier && (
+                          <span className="px-2.5 py-0.5 rounded-md bg-black/80 text-white keep-dark font-mono text-xs font-black">
                             {activeBoardTier.tierName}
                           </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5 space-y-4">
+                      {/* 1. Capacidad Gigante + Logo Real + Identidad del Chip */}
+                      <div className="scale-stack-lg flex items-center gap-4">
+                        <div
+                          className={`px-5 py-3.5 rounded-2xl border-2 font-mono font-black text-4xl sm:text-5xl tracking-tight leading-none text-center shrink-0 shadow-lg ${theme.badge}`}
+                        >
+                          {activeResult.storage}
+                        </div>
+
+                        <div className="min-w-0 space-y-1.5 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <BrandLogoBadge brand={activeResult.manufacturer} size="sm" />
+                            <span className="px-2 py-0.5 rounded-md bg-black/70 border border-emerald-400/50 font-mono font-black text-xs text-[#3FD86A]">
+                              {activeTypeInfo.badge}
+                            </span>
+                            <span className="text-xs font-semibold text-emerald-200/90">
+                              {activeTypeInfo.desc}
+                            </span>
+                          </div>
+                          <div className="font-black text-lg sm:text-xl text-white leading-snug break-words">
+                            {activeResult.manufacturer}
+                          </div>
+                          <p className="text-xs sm:text-sm text-gray-300 leading-snug break-words">
+                            {hasDualMemoryInChip
+                              ? `Incluye ${activeResult.ram} RAM (clasifica por ${activeResult.storage})`
+                              : 'Memoria pura de almacenamiento'}
+                          </p>
                         </div>
                       </div>
-                    )}
 
-                    {/* 2. Capacidad Gigante + Identidad del Chip */}
-                    <div className="scale-stack-lg flex items-center gap-4">
-                      <div
-                        className={`px-5 py-3.5 rounded-2xl border-2 font-mono font-black text-4xl sm:text-5xl tracking-tight leading-none text-center shrink-0 shadow-lg ${theme.badge}`}
-                      >
-                        {activeResult.storage}
+                      {/* 2. Acciones Limpias (Solo Escuchar y Editar GB) */}
+                      <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => speakChipResult(activeResult, true)}
+                          className="touch-target py-2.5 px-3 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+                        >
+                          <Volume2 className="w-4 h-4 shrink-0" />
+                          <span>Escuchar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditChipModal(activeResult)}
+                          className="touch-target py-2.5 px-3 rounded-xl bg-black/65 hover:bg-white/10 border border-white/20 text-emerald-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+                        >
+                          <Pencil className="w-4 h-4 text-[#3FD86A] shrink-0" />
+                          <span>Editar GB</span>
+                        </button>
                       </div>
 
-                      <div className="min-w-0 space-y-1 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-md bg-black/70 border border-emerald-400/50 font-mono font-black text-xs text-[#3FD86A]">
+                      {/* 3. CHIP BGA FÍSICO REALISTA (SIEMPRE SILICIO NEGRO CON PIN 1 Y GRABADO LÁSER) */}
+                      <div className="p-2 rounded-2xl bga-solder-dots border border-white/10">
+                        <div className="p-4 rounded-xl chip-silicon-surface keep-dark space-y-3">
+                          <div className="flex items-center justify-between gap-2 flex-wrap pl-4">
+                            <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-neutral-400">
+                              BGA IC · {activeResult.manufacturer}
+                            </span>
+                            {activeDiff?.why && (
+                              <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-mono text-xs font-black">
+                                {activeDiff.why}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="py-2 px-3 rounded-xl bg-black/45 border border-white/10 font-mono flex items-center justify-center gap-1 flex-wrap break-all">
+                            {activeDiff && activeDiff.highlight ? (
+                              <>
+                                {activeDiff.pre && (
+                                  <span className="text-neutral-300 font-bold text-base sm:text-lg tracking-wider">
+                                    {activeDiff.pre}
+                                  </span>
+                                )}
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-lg font-black text-base sm:text-lg border-2 tracking-wider shadow-md ${theme.badge}`}
+                                >
+                                  {activeDiff.highlight}
+                                </span>
+                                {activeDiff.post && (
+                                  <span className="text-neutral-300 font-bold text-base sm:text-lg tracking-wider break-all">
+                                    {activeDiff.post}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="font-mono font-black text-base sm:text-lg text-white tracking-wider break-all">
+                                {activeResult.code}
+                              </span>
+                            )}
+                          </div>
+
+                          {activeDiff?.ruleDetail && (
+                            <p className="text-xs text-neutral-300 leading-relaxed">
+                              {activeDiff.ruleDetail}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* 4. Fichas Técnicas Claras */}
+                      <div className="scale-cols-adapt grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div className="p-2.5 rounded-xl bg-emerald-950/55 border border-emerald-400/40">
+                          <span className="text-[11px] font-mono font-bold text-[#3FD86A] uppercase block">
+                            Capacidad
+                          </span>
+                          <span className="font-mono font-black text-base text-white block mt-0.5">
+                            {activeResult.storage}
+                          </span>
+                        </div>
+
+                        <div className="p-2.5 rounded-xl bg-black/55 border border-white/15">
+                          <span className="text-[11px] font-mono font-bold text-emerald-300 uppercase block">
+                            Tipo IC
+                          </span>
+                          <span className="font-mono font-bold text-xs sm:text-sm text-sky-300 block mt-0.5 break-words">
                             {activeTypeInfo.badge}
                           </span>
-                          <span className="text-xs font-semibold text-emerald-200/90">
-                            {activeTypeInfo.desc}
+                        </div>
+
+                        <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
+                          <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
+                            RAM (No cuenta)
+                          </span>
+                          <span className="font-mono font-bold text-xs sm:text-sm text-gray-200 block mt-0.5 break-words leading-snug">
+                            {hasDualMemoryInChip ? activeResult.ram : 'Sin RAM'}
                           </span>
                         </div>
-                        <div className="font-black text-lg sm:text-xl text-white leading-snug break-words">
-                          {activeResult.manufacturer}
+
+                        <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
+                          <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
+                            Fabricante
+                          </span>
+                          <span className="font-bold text-xs sm:text-sm text-white block mt-0.5 break-words leading-snug">
+                            {activeResult.manufacturer}
+                          </span>
                         </div>
-                        <p className="text-xs sm:text-sm text-gray-300 leading-snug break-words">
-                          {hasDualMemoryInChip
-                            ? `Incluye ${activeResult.ram} RAM (clasifica por ${activeResult.storage})`
-                            : 'Memoria pura de almacenamiento'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 3. Acciones Limpias (Solo Escuchar y Editar GB) */}
-                    <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => speakChipResult(activeResult, true, false, false)}
-                        className="touch-target py-2.5 px-3 rounded-xl bg-[#3FD86A] hover:bg-emerald-300 text-black font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
-                      >
-                        <Volume2 className="w-4 h-4 shrink-0" />
-                        <span>Escuchar</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openEditChipModal(activeResult)}
-                        className="touch-target py-2.5 px-3 rounded-xl bg-black/65 hover:bg-white/10 border border-white/20 text-emerald-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
-                      >
-                        <Pencil className="w-4 h-4 text-[#3FD86A] shrink-0" />
-                        <span>Editar GB</span>
-                      </button>
-                    </div>
-
-                    {/* 4. Lectura Visual sobre el Chip */}
-                    <div className="p-3.5 rounded-2xl chip-silicon-surface space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wide text-emerald-300 flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
-                          <span>Clave en el chip físico</span>
-                        </span>
-                        {activeDiff?.why && (
-                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-mono text-xs font-black">
-                            {activeDiff.why}
-                          </span>
-                        )}
                       </div>
 
-                      <div className="font-mono flex items-center gap-1 flex-wrap break-all">
-                        {activeDiff && activeDiff.highlight ? (
-                          <>
-                            {activeDiff.pre && (
-                              <span className="px-2 py-1 rounded-lg bg-white/5 border border-white/15 text-gray-200 font-bold text-sm sm:text-base">
-                                {activeDiff.pre}
-                              </span>
-                            )}
-                            <span
-                              className={`px-2.5 py-1 rounded-lg font-black text-sm sm:text-base border-2 ${theme.badge}`}
-                            >
-                              {activeDiff.highlight}
-                            </span>
-                            {activeDiff.post && (
-                              <span className="px-2 py-1 rounded-lg bg-white/5 border border-white/15 text-gray-300 font-bold text-sm sm:text-base break-all">
-                                {activeDiff.post}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="font-mono font-black text-base text-white break-all">
-                            {activeResult.code}
-                          </span>
-                        )}
-                      </div>
-
-                      {activeDiff?.ruleDetail && (
-                        <p className="text-xs text-emerald-100/85 leading-relaxed">
-                          {activeDiff.ruleDetail}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* 5. Fichas Técnicas Claras */}
-                    <div className="scale-cols-adapt grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      <div className="p-2.5 rounded-xl bg-emerald-950/55 border border-emerald-400/40">
-                        <span className="text-[11px] font-mono font-bold text-[#3FD86A] uppercase block">
-                          Capacidad
-                        </span>
-                        <span className="font-mono font-black text-base text-white block mt-0.5">
-                          {activeResult.storage}
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-black/55 border border-white/15">
-                        <span className="text-[11px] font-mono font-bold text-emerald-300 uppercase block">
-                          Tipo IC
-                        </span>
-                        <span className="font-mono font-bold text-xs sm:text-sm text-sky-300 block mt-0.5 break-words">
-                          {activeTypeInfo.badge}
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
-                        <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
-                          RAM (No cuenta)
-                        </span>
-                        <span className="font-mono font-bold text-xs sm:text-sm text-gray-200 block mt-0.5 break-words leading-snug">
-                          {hasDualMemoryInChip ? activeResult.ram : 'Sin RAM'}
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-black/55 border border-white/10">
-                        <span className="text-[11px] font-mono font-bold text-gray-400 uppercase block">
-                          Fabricante
-                        </span>
-                        <span className="font-bold text-xs sm:text-sm text-white block mt-0.5 break-words leading-snug">
-                          {activeResult.manufacturer}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* 6. Variantes de Terminación */}
-                    {variantReport &&
-                      (variantReport.sameCapacityVariants.length > 1 ||
-                        variantReport.differentCapacityVariants.length > 0) && (
-                        <div className="pt-2 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {variantReport.sameCapacityVariants.length > 1 && (
-                            <div className="p-3 rounded-xl bg-black/45 border border-emerald-400/35 space-y-2">
-                              <span className="text-xs font-mono font-extrabold text-emerald-300 flex items-center gap-1.5">
-                                <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                                <span>Misma capacidad ({activeResult.storage})</span>
-                              </span>
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                {variantReport.sameCapacityVariants.map((v) => (
-                                  <button
-                                    key={v.code}
-                                    type="button"
-                                    onClick={() => handleSelectChip(v)}
-                                    className={`px-2 py-1 rounded-lg font-mono text-xs border transition flex items-center gap-1 break-all ${
-                                      v.isCurrent
-                                        ? 'bg-emerald-500/25 border-emerald-400 text-white'
-                                        : 'bg-black/60 hover:bg-black/80 border-white/15 text-gray-300'
-                                    }`}
-                                  >
-                                    <span className="text-gray-400">{v.basePart}</span>
-                                    <span className="px-1 rounded bg-emerald-400/20 font-black text-emerald-300">
-                                      {v.diffTermination}
-                                    </span>
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {variantReport.differentCapacityVariants.length > 0 && (
-                            <div className="p-3 rounded-xl bg-black/45 border border-amber-400/35 space-y-2">
-                              <span className="text-xs font-mono font-extrabold text-amber-300 flex items-center gap-1.5">
-                                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                                <span>Terminación cambia GB</span>
-                              </span>
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                {variantReport.differentCapacityVariants.map((v) => {
-                                  const vTheme = getCapacityTheme(v.storage);
-                                  return (
+                      {/* 5. Variantes de Terminación */}
+                      {variantReport &&
+                        (variantReport.sameCapacityVariants.length > 1 ||
+                          variantReport.differentCapacityVariants.length > 0) && (
+                          <div className="pt-2 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {variantReport.sameCapacityVariants.length > 1 && (
+                              <div className="p-3 rounded-xl bg-black/45 border border-emerald-400/35 space-y-2">
+                                <span className="text-xs font-mono font-extrabold text-emerald-300 flex items-center gap-1.5">
+                                  <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Misma capacidad ({activeResult.storage})</span>
+                                </span>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {variantReport.sameCapacityVariants.map((v) => (
                                     <button
                                       key={v.code}
                                       type="button"
                                       onClick={() => handleSelectChip(v)}
-                                      className="px-2 py-1 rounded-lg bg-black/65 hover:bg-black/90 border border-white/15 font-mono text-xs flex items-center gap-1.5 flex-wrap transition"
+                                      className={`px-2 py-1 rounded-lg font-mono text-xs border transition flex items-center gap-1 break-all ${
+                                        v.isCurrent
+                                          ? 'bg-emerald-500/25 border-emerald-400 text-white'
+                                          : 'bg-black/60 hover:bg-black/80 border-white/15 text-gray-300'
+                                      }`}
                                     >
-                                      <span className="break-all">
-                                        <span className="text-gray-400">{v.basePart}</span>
-                                        <span className="px-1 mx-0.5 rounded bg-white/10 font-black text-white underline decoration-amber-400">
-                                          {v.diffTermination}
-                                        </span>
-                                      </span>
-                                      <span
-                                        className={`px-1.5 py-0.5 rounded text-xs font-black border ${vTheme.badge}`}
-                                      >
-                                        {v.storage}
+                                      <span className="text-gray-400">{v.basePart}</span>
+                                      <span className="px-1 rounded bg-emerald-400/20 font-black text-emerald-300">
+                                        {v.diffTermination}
                                       </span>
                                     </button>
-                                  );
-                                })}
+                                  ))}
+                                </div>
                               </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
+                            )}
+
+                            {variantReport.differentCapacityVariants.length > 0 && (
+                              <div className="p-3 rounded-xl bg-black/45 border border-amber-400/35 space-y-2">
+                                <span className="text-xs font-mono font-extrabold text-amber-300 flex items-center gap-1.5">
+                                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Terminación cambia GB</span>
+                                </span>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {variantReport.differentCapacityVariants.map((v) => {
+                                    const vTheme = getCapacityTheme(v.storage);
+                                    return (
+                                      <button
+                                        key={v.code}
+                                        type="button"
+                                        onClick={() => handleSelectChip(v)}
+                                        className="px-2 py-1 rounded-lg bg-black/65 hover:bg-black/90 border border-white/15 font-mono text-xs flex items-center gap-1.5 flex-wrap transition"
+                                      >
+                                        <span className="break-all">
+                                          <span className="text-gray-400">{v.basePart}</span>
+                                          <span className="px-1 mx-0.5 rounded bg-white/10 font-black text-white underline decoration-amber-400">
+                                            {v.diffTermination}
+                                          </span>
+                                        </span>
+                                        <span
+                                          className={`px-1.5 py-0.5 rounded text-xs font-black border ${vTheme.badge}`}
+                                        >
+                                          {v.storage}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                    </div>
                   </div>
                 )}
 
@@ -1994,6 +2058,8 @@ export default function App() {
         onClose={() => setIsSettingsOpen(false)}
         textScale={textScale}
         onSelectTextScale={handleSelectTextScale}
+        themeMode={themeMode}
+        onSelectThemeMode={handleSelectThemeMode}
         voiceEnabled={voiceEnabled}
         onToggleVoice={() => setVoiceEnabled((v) => !v)}
         isOnline={isOnline}

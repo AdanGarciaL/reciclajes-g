@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ecologica-garcia-ic-v29';
+const CACHE_NAME = 'ecologica-garcia-ic-v30';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const ASSETS = [
   './apple-touch-icon.png',
   './assets/icon-192-B3KlBdDv.png',
   './assets/icon-DBmVwXEj.svg',
-  './assets/index-Dr2_UvKZ.js',
+  './assets/index-TcvriEM4.js',
   './assets/manifest-i-u5wQwz.json',
 ];
 
